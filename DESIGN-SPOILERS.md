@@ -2310,3 +2310,41 @@ Sessão sintética de uma hora: 35, 44 e 29 saídas por hora e 9, 11 e 12 apari�
 
 - Se agora corre "o bastante" e se o aviso mais curto deixa tempo de reagir. A janela de reação dos saltos (alpha26) é proporcional à velocidade e continua garantida em conta, mas ninguém correu dele ainda.
 - **O log das duas caçadas de 18/10 não existe.** A próxima sessão precisa do `/sussurros debug on` a cada vez que o jogo for aberto.
+
+# Versão 0.9.0-alpha31 — "Entre os picos"
+
+O dono e um amigo dele, depois de jogar: "demorou pra acontecer" e "fica muito vazio entre esses espaços". A análise de 30/11/2026 (fora do repositório) achou duas causas no código:
+
+- **Ninguém decidia o tamanho do vazio.** Era a soma de portões (fase, saldo, respiro, noite, lugar). Na sessão sintética da alpha30 os maiores silêncios foram de 10m29s, 8m52s e 5m46s (fase 2, fase 4, mundo novo), fora do recuo.
+- **O saldo do ambiente quase não chegava às perturbações.** A 1,5 por minuto, o presságio (14) levava o saldo assim que ele chegava; a perturbação (20), que é o que se vê e se toca, quase nunca saía (11/10/2026: quatorze presságios e uma perturbação).
+
+## O que mudou
+
+- **A lacuna (`Lacuna`).** Seis minutos sem nenhuma saída que passe por `Atencao` até a fase 2, cinco e meio na fase 3, cinco na 4: a Atmosfera põe um presságio por regra. Não espera o saldo do ambiente e não o gasta (`Atencao.saidaSemCusto`), nem o orçamento interno da Atmosfera, e aceita repetir um presságio recente. Respeita o respiro comum e o vazio escolhido: recuo, trégua (também a da oferenda), Véu, criatura presente, cena em andamento, zona da vela, dano recente. Linha de log: `LACUNA paga=P:<tipo> semNada=<s>` ou `LACUNA sem_lugar` (tenta de novo em um minuto). Um presságio, e não outra coisa: preencher o vazio não pode virar o susto, só lembrar que o mundo não está vazio.
+- **A vez da perturbação.** Depois de um presságio, com uma perturbação na hora, o presságio espera o saldo chegar a 20. Se nenhuma perturbação cabe ali (ao ar livre, longe de casa, sem bicho e sem rastro), a vez passa e o presságio volta a poder.
+- **O saldo do ambiente** volta a 0,035 por segundo da fase 1 em diante (2,1 por minuto; era 0,03 na fase 1 e 0,025 depois).
+
+## Medição (sessão sintética de uma hora no GitHub, job `sessao`)
+
+| Jogador | Saídas por hora | Mediana entre saídas | Maior silêncio | Lacunas |
+|---|---|---|---|---|
+| fase 2, alpha30 | 30,0 | 90 s | 10m29s | — |
+| fase 2, alpha31 | 36,2 | 75 s | 5m30s | 2 |
+| fase 4, alpha30 | 44,1 | 67 s | 8m52s | — |
+| fase 4, alpha31 | 54,2 | 49 s | 5m00s | 2 |
+| mundo novo, alpha30 | 30,1 | 85 s | 5m46s | — |
+| mundo novo, alpha31 | 33,2 | 75 s | 5m04s | 2 |
+
+A mistura não mudou de forma: os eventos do Diretor continuam sendo a maior fonte (24, 38 e 15 por hora; eram 22, 33 e 16), e a diferença deles é a variação normal de uma execução para outra, porque o Diretor não foi mexido. As aparições: 13, 12 e 12 por hora (eram 9, 12 e 14).
+
+Uma primeira versão da lacuna, sem passar por cima do orçamento interno da Atmosfera, tentou doze vezes nas três horas e conseguiu duas (o silêncio de 14m33s da fase 4 foi ela parada ali). Por isso o `porRegra`.
+
+## O que a sessão sintética não mede
+
+- **A vez da perturbação quase não aparece nela**: o jogador de mentira não deixa `Rastro`, não está em casa e não tem bicho em volta, então quase nenhuma perturbação tem onde acontecer (uma por hora, antes e depois). O efeito só aparece numa sessão do dono.
+- **Se o vazio que ele sentia era de quantidade ou de força.** A sessão sintética já dava uma saída a cada minuto e meio. Se a sessão do dono continuar parecendo parada com a lacuna funcionando, o problema é que o que sai é sutil demais para ser notado, e a resposta é outra (o que é percebido, não quanto).
+
+## Os testes
+
+- `LacunaTest` (JUnit, novo): os limites por fase, o relógio que não começou e a nova tentativa.
+- Os 112 testes de servidor passam sem mudança.
