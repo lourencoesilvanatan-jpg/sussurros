@@ -38,7 +38,7 @@ import com.sussurros.rede.PacoteEfeito;
  *   /sussurros teste sosia <jogador> [agachado|deitado]    experimento: manequim com a pele de um jogador
  *   /sussurros memoria           mostra o que o mod lembra sobre você (SPOILER)
  *   /sussurros esquecer          apaga tudo e recomeça do zero
- *   /sussurros debug [on|off]    grava as decisões do Diretor em sussurros-debug.log (SPOILER)
+ *   /sussurros debug [on|off]    grava as decisões do Diretor em sussurros-debug.log (SPOILER). Começa ligado (0.9.0-alpha30); a escolha fica guardada
  */
 public final class ComandoSussurros {
 	private ComandoSussurros() {
@@ -244,13 +244,14 @@ public final class ComandoSussurros {
 						return 1;
 					})
 					.then(Commands.literal("on").executes(ctx -> {
-						Diretor.alternarDepuracao(true);
-						ctx.getSource().sendSuccess(() -> Component.literal("[Sussurros] Log ligado: " + Diretor.arquivoDepuracao()), false);
+						Depuracao.definir(true);
+						ctx.getSource().sendSuccess(() -> Component.literal("[Sussurros] Log ligado: " + Diretor.arquivoDepuracao()
+								+ ". Fica ligado nas próximas vezes que você abrir o jogo."), false);
 						return 1;
 					}))
 					.then(Commands.literal("off").executes(ctx -> {
-						Diretor.alternarDepuracao(false);
-						ctx.getSource().sendSuccess(() -> Component.literal("[Sussurros] Log desligado."), false);
+						Depuracao.definir(false);
+						ctx.getSource().sendSuccess(() -> Component.literal("[Sussurros] Log desligado. Fica desligado até você usar /sussurros debug on."), false);
 						return 1;
 					})));
 

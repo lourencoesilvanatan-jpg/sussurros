@@ -17,11 +17,14 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha26 | Como na alpha24: jogar bastante **longe de casa, de noite ou debaixo da terra**, sem comando. Se aquele momento em que alguma coisa vem atrás de você acontecer, **faça o que você faria de verdade**, do jeito que vier à cabeça, e **leia a página que aparecer** nos primeiros minutos da sessão | Deu tempo de reagir? Em algum momento pareceu **injusto**? E o contrário: pareceu **fácil demais** de escapar? Depois, deu para continuar jogando ou você ficou numa situação sem saída? |
 | alpha27 | O mesmo da alpha26, **com som ligado** (fone é melhor) e o volume de "Criaturas hostis" audível | Algum som pareceu **alto demais**, estourado ou de mau gosto? Algum pareceu **falso**, "de filme"? Alguma coisa importante ficou **difícil de ouvir** por causa de outro som? |
 | alpha28 | **Explore cavernas novas**, das que você ainda não acendeu, e passe um tempo longe de casa e volte. Durma em casa de vez em quando | Você reparou em alguma coisa que **não lembra de ter feito**? Teve algo que pareceu **defeito do jogo**, ou que te incomodou de um jeito ruim (e não de um jeito bom)? |
-| alpha29 | O mesmo da alpha26: longe de casa, de noite ou debaixo da terra. **Ligue o `/sussurros debug on` toda vez que abrir o jogo** | Ele ainda pareceu travado no começo? Correu o bastante, ou demais? Deu para escapar de algum jeito? |
+| alpha29 | O mesmo da alpha26: longe de casa, de noite ou debaixo da terra | Ele ainda pareceu travado no começo? Correu o bastante, ou demais? Deu para escapar de algum jeito? |
+| alpha30 | Nada novo para testar: é só jogar. O registro já está ligado | Nada |
 
-De comando, só o `/sussurros debug on`, **toda vez que abrir o jogo** (ele desliga quando o jogo fecha).
+**Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
 
 ## O que entrou (em termos gerais)
+
+Versão 0.9.0-alpha30: **nada muda no jogo.** É o que faltou em 18/10: o registro desligava quando o jogo fechava, e das duas caçadas daquele dia eu só sei o horário. Agora ele fica ligado sozinho, e cada vez que você abre o mundo ele anota a data, para eu separar uma sessão da outra. Você não precisa fazer nada.
 
 Versão 0.9.0-alpha29: **o que você disse da caçada em 18/10** ("ele não corre tanto, e parece meio travado até agir"). Medi num teste e você tinha razão nas duas coisas: ele ficava parado tempo demais no começo e corria menos do que você. Agora fica menos tempo parado e corre mais; correndo de verdade, ainda dá para escapar. Um aviso importante: na sua segunda abertura do jogo em 18/10 o registro estava desligado (o `/sussurros debug on` desliga quando o jogo fecha), então das duas caçadas eu só sei o horário. Ligue toda vez que abrir o jogo. E caçada forçada por comando vale para você ver, mas não conta para o que o mod aprende.
 
@@ -63,7 +66,7 @@ A primeira hora de um mundo novo você já testou (10 e 11/10) e ela funcionou c
 
 - abra o **mesmo mundo** dessa sessão, em vez de criar outro;
 - jogue mais uma hora, ou duas se der, do jeito de sempre: parte do tempo em casa, parte fora, de dia e de noite;
-- o resto vale como está escrito abaixo (só o `/sussurros debug on`, som ligado, ler a dica dos itens).
+- o resto vale como está escrito abaixo (som ligado, ler a dica dos itens; desde a alpha30 o registro liga sozinho).
 
 Os passos abaixo são os da primeira hora. Servem de novo se um dia você começar outro mundo.
 
@@ -72,7 +75,7 @@ Os passos abaixo são os da primeira hora. Servem de novo se um dia você começ
 1. No GitHub Desktop, trocar para a branch `main` e clicar em "Pull origin".
 2. Abrir o jogo de teste (`runClient`).
 3. Criar um **mundo novo**, em **sobrevivência**. Não continue o mundo de 09/10.
-4. Assim que entrar, rodar `/sussurros debug on`. O log fica em `run/sussurros-debug.log`. Não abra esse arquivo.
+4. Desde a alpha30 o registro liga sozinho (antes era preciso rodar `/sussurros debug on`). O log fica em `run/sussurros-debug.log`. Não abra esse arquivo.
 5. Deixar o som ligado (fone é melhor). No menu de som do jogo, "Criaturas hostis" e "Ambiente" precisam estar audíveis: boa parte dos sons do mod sai por aí.
 6. **Jogar uma hora seguida**, do jeito que você jogaria qualquer mundo novo: juntar recurso, fazer um abrigo, explorar um pouco, dormir quando quiser. Não precisa procurar nada.
 7. Se aparecer algum item do mod, **passe o mouse em cima e leia a dica antes de usar**. Depois use do jeito que parecer natural.
@@ -80,7 +83,7 @@ Os passos abaixo são os da primeira hora. Servem de novo se um dia você começ
 
 Para a sessão valer como sessão de verdade:
 
-- de comando do mod, só o `/sussurros debug on`. Os outros (`/sussurros fase`, `estrutura`, `evento`, `cena`, `teste`, `memoria`, `esquecer`) são ferramentas de quem programa: adiantam coisas fora de hora, e alguns mostram o que você pediu para não ver;
+- de comando do mod, nenhum (desde a alpha30 o registro liga sozinho). Os outros (`/sussurros fase`, `estrutura`, `evento`, `cena`, `teste`, `memoria`, `esquecer`) são ferramentas de quem programa: adiantam coisas fora de hora, e alguns mostram o que você pediu para não ver;
 - `/give` de tocha e de comida, tudo bem. Evite `/give` de item do mod, `/tp` para longe e `/time set`;
 - se quiser trocar o ritmo, o `/sussurros ritmo calmo`, `padrao` ou `intenso` continua valendo. Me diga qual usou;
 - se algum efeito de tela incomodar, dá para desligar sem perder o resto: `/sussurros_tela cor nao` e `/sussurros_tela borda nao` (`sim` liga de volta).

@@ -3,6 +3,10 @@
 Uso:
     python ferramentas/log/analisar.py run/sussurros-debug.log
     python ferramentas/log/analisar.py run/sussurros-debug.log --jogador Jogador --saida relatorio.md
+    python ferramentas/log/analisar.py run/sussurros-debug.log --ultima
+
+Desde a 0.9.0-alpha30 o log fica sempre ligado e cada abertura de mundo escreve uma linha "# Sussurros <versão> -
+mundo aberto em <data>". O --ultima fica só com o que veio depois do último desses cabeçalhos.
 
 O relatório TEM SPOILERS: ele diz o que aconteceu na sessão. É para quem programa, não para o dono.
 
@@ -148,12 +152,20 @@ def familias_por_lugar(linhas):
     return por_lugar, origem, do_jogo
 
 
-def ler(caminho, jogador):
+CABECALHO = re.compile(r'^# Sussurros \S+ - mundo aberto em ')
+
+
+def ler(caminho, jogador, ultima=False):
     linhas = []
     jogadores = collections.Counter()
     with io.open(caminho, encoding='utf-8', errors='replace') as arquivo:
         for bruta in arquivo:
-            m = LINHA.match(bruta.rstrip('\r\n'))
+            bruta = bruta.rstrip('\r\n')
+            if ultima and CABECALHO.match(bruta):
+                linhas = []
+                jogadores = collections.Counter()
+                continue
+            m = LINHA.match(bruta)
             if not m:
                 continue
             jogadores[m.group(2)] += 1
@@ -1064,8 +1076,10 @@ def main():
     parser.add_argument('log')
     parser.add_argument('--jogador', help='nome do jogador (padrão: o que tem mais linhas)')
     parser.add_argument('--saida', help='arquivo .md para gravar (padrão: mostra na tela)')
+    parser.add_argument('--ultima', action='store_true',
+                        help='só a última abertura de mundo (o que vem depois do último cabeçalho "# Sussurros ...")')
     args = parser.parse_args()
-    linhas, jogador, jogadores = ler(args.log, args.jogador)
+    linhas, jogador, jogadores = ler(args.log, args.jogador, args.ultima)
     if not linhas:
         print('Nenhuma linha reconhecida em %s. Jogadores vistos: %s' % (args.log, dict(jogadores)), file=sys.stderr)
         return 1

@@ -115,7 +115,7 @@ Principais mudanças:
 
 ## Comandos de teste (precisa de cheats ligados)
 
-**Numa sessão de verdade, não use estes comandos** (só o `/sussurros debug on`, mais abaixo, e o `/sussurros ritmo`, se quiser trocar). Eles adiantam coisas fora de hora, e a lista abaixo conta o que o mod faz.
+**Numa sessão de verdade, não use estes comandos** (só o `/sussurros ritmo`, se quiser trocar; o log de depuração, mais abaixo, já começa ligado). Eles adiantam coisas fora de hora, e a lista abaixo conta o que o mod faz.
 
 - `/sussurros fase <0-4>` pula para uma fase. Subindo, entrega o que as fases puladas dariam
   (página, Olho). Descendo, o tempo de assombração volta junto (o chat avisa).
@@ -149,9 +149,12 @@ Principais mudanças:
 Tudo sobre como o mod funciona está em `DESIGN-SPOILERS.md`. Só leia se quiser.
 
 ## Log de depuração (para ajustar o mod sem estragar a surpresa)
-`/sussurros debug on` grava as decisões do Diretor em `run/sussurros-debug.log`.
-**Não abra esse arquivo**: ele explica tudo o que acontece. Só envie para quem está ajustando o mod.
-`/sussurros debug off` desliga. `/sussurros debug` sozinho mostra se está ligado.
+O mod grava as decisões do Diretor em `run/sussurros-debug.log`. **Desde a 0.9.0-alpha30 começa ligado**: não precisa
+de comando. **Não abra esse arquivo**: ele explica tudo o que acontece. Só envie para quem está ajustando o mod.
+`/sussurros debug off` desliga, e a escolha fica guardada em `config/sussurros-log.properties` (continua desligado nas
+próximas vezes que abrir o jogo); `/sussurros debug on` liga de novo. `/sussurros debug` sozinho mostra se está ligado.
+Cada abertura de mundo escreve uma linha com a data. Quando o arquivo passa de 50 MB, na abertura seguinte ele vira
+`run/sussurros-debug.anterior.log` e começa um novo.
 
 ## Se os sons próprios derem erro ao compilar
 Os sons do mod ficam isolados em `src/main/java/com/sussurros/registro/ModSons.java`.

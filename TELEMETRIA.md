@@ -1,7 +1,7 @@
 # Telemetria da 0.4.3-exp1
 
 A telemetria da 0.4.2a-test foi mantida. A 0.4.3-exp1 adiciona gameplay experimental e preserva os mesmos IDs de manifestação/cena para comparar percepção e comportamento.
-Ligue com `/sussurros debug on`. Tudo abaixo só é escrito com o log ligado.
+Desde a 0.9.0-alpha30 o log começa ligado e a escolha fica guardada (`/sussurros debug off` desliga até alguém ligar de novo; `config/sussurros-log.properties`). Tudo abaixo só é escrito com o log ligado. Cada abertura de mundo escreve a linha `# Sussurros <versão> - mundo aberto em <data>`, que o analisador ignora e que o `--ultima` dele usa para ficar só com a última abertura. Arquivo com mais de 50 MB vira `sussurros-debug.anterior.log` na abertura seguinte.
 
 ## IDs
 - `M001, M002...` cada Hóspede (manifestação), do nascimento ao sumiço. Vale para todas as origens

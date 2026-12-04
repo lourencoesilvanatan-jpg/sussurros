@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import com.sussurros.assombracao.Atencao;
 import com.sussurros.assombracao.Avesso;
 import com.sussurros.assombracao.ComandoSussurros;
+import com.sussurros.assombracao.Depuracao;
 import com.sussurros.assombracao.Diretor;
 import com.sussurros.assombracao.Lugares;
 import com.sussurros.assombracao.LootDoDiario;
@@ -42,6 +43,7 @@ public class Sussurros implements ModInitializer {
 		Vestigios.inicializar();
 		Lugares.inicializar();
 		Atencao.carregar();
+		Depuracao.inicializar();
 		Diretor.inicializar();
 		Avesso.inicializar();
 		LootDoDiario.inicializar();
