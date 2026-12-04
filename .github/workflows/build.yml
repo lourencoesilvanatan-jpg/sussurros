@@ -65,3 +65,42 @@ jobs:
             build/run/clientGameTest/screenshots
             build/run/clientGameTest/logs/latest.log
           if-no-files-found: warn
+
+  # Sessão sintética (uma hora de jogo com três jogadores de mentira; ver TestesDeSessao e o CLAUDE.md). Só roda
+  # em PR com a etiqueta "sessao": serve para medir o ritmo antes e depois de mexer num número, sem depender da
+  # máquina do dono. O log de decisões e a saída do Gradle (com a linha [sessao] dos nomes) sobem como artefato.
+  sessao:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'sessao')
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Uma hora de jogo
+        run: SUSSURROS_SESSAO=1 ./gradlew runGameTest 2>&1 | tee sessao-gradle.txt
+
+      - name: Relatório de cada jogador
+        if: always()
+        run: |
+          mkdir -p relatorios
+          for nome in $(grep -oE '\[sessao\].*' sessao-gradle.txt | tail -1 | grep -oE '= [^ ,]+' | cut -c3-); do
+            python3 -I ferramentas/log/analisar.py build/run/gameTest/sussurros-debug.log --ultima --jogador "$nome" --saida "relatorios/$nome.md" || true
+          done
+
+      - name: Guardar a sessão
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sessao-sintetica
+          path: |
+            build/run/gameTest/sussurros-debug.log
+            sessao-gradle.txt
+            relatorios/
+          if-no-files-found: warn
