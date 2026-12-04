@@ -46,6 +46,10 @@ final class Atmosfera {
 		long ultimoSeg = -1;
 		long proximoPressagio = -1;
 		long proximaPerturbacao = -1;
+		/** A última saída do ambiente foi um presságio: com uma perturbação na hora, a próxima é dela (0.9.0-alpha31). */
+		boolean ultimaFoiPressagio;
+		/** A lacuna que não coube tenta de novo a partir deste segundo (ver Lacuna). */
+		long lacunaTentativa;
 		final EnumMap<Familia, Long> cooldown = new EnumMap<>(Familia.class);
 		final ArrayDeque<String> recentes = new ArrayDeque<>();
 	}
@@ -119,6 +123,9 @@ final class Atmosfera {
 			a.ultimoSeg = seg;
 			a.proximoPressagio = seg + 130 + rnd.nextInt(111); // 2m10-4m iniciais
 			a.proximaPerturbacao = seg + 240 + rnd.nextInt(181);
+			if (e.ultimaSaida < 0) {
+				e.ultimaSaida = seg; // o relógio da lacuna começa quando ele entra no mundo
+			}
 			return;
 		}
 		long delta = Math.max(0, seg - a.ultimoSeg);
@@ -131,6 +138,11 @@ final class Atmosfera {
 		// 0.9.0-alpha22: a dívida do subsolo (ver Familias). Quinze minutos debaixo da terra sem nada que se
 		// toque: a próxima coisa do ambiente é uma delas, e vem antes do presságio. É regra, não sorteio.
 		if (fase >= 1 && Familias.devendo(e) && pagarDivida(level, p, m, e, fase, seg, tick, rnd)) {
+			a.ultimaFoiPressagio = false;
+			return;
+		}
+		// 0.9.0-alpha31: tempo demais sem nada que ele perceba, de nenhum sistema (ver Lacuna). Também é regra.
+		if (pagarLacuna(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd)) {
 			return;
 		}
 		// 0.9: o ambiente tem saldo próprio de atenção, e respeita o respiro comum (ver Atencao).
@@ -138,11 +150,18 @@ final class Atmosfera {
 			return;
 		}
 
+		// 0.9.0-alpha31: a vez da perturbação. Depois de um presságio, com uma perturbação na hora, o presságio espera
+		// o saldo chegar ao preço dela. Sem isto o presságio (14) levava o saldo assim que ele chegava, e a
+		// perturbação (20), que é o que se vê e se toca, quase nunca saía.
+		boolean perturbacaoNaHora = fase >= 1 && seg >= a.proximaPerturbacao && e.criatura == null;
+		boolean vezDaPerturbacao = perturbacaoNaHora && a.ultimaFoiPressagio;
+
 		// Presságios existem especialmente na fase 0. Depois continuam, mas mais espaçados.
-		if (seg >= a.proximoPressagio) {
+		if (seg >= a.proximoPressagio && !vezDaPerturbacao) {
 			boolean feito = tentarPressagio(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd);
 			if (feito) {
 				Atencao.gastarAmbiente(p, e, "pressagio", Atencao.PRESSAGIO, seg);
+				a.ultimaFoiPressagio = true;
 				int base = fase == 0 ? 120 : 210;
 				int variacao = fase == 0 ? 150 : 210;
 				a.proximoPressagio = seg + base + rnd.nextInt(variacao + 1);
@@ -151,14 +170,43 @@ final class Atmosfera {
 			}
 		}
 
-		if (fase >= 1 && seg >= a.proximaPerturbacao && e.criatura == null) {
-			boolean feito = Atencao.podeGastarAmbiente(e, Atencao.MICROCENA, seg)
-					&& tentarMicrocena(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd);
+		if (perturbacaoNaHora && Atencao.podeGastarAmbiente(e, Atencao.MICROCENA, seg)) {
+			boolean feito = tentarMicrocena(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd);
 			if (feito) {
 				Atencao.gastarAmbiente(p, e, "atmosfera", Atencao.MICROCENA, seg);
 			}
+			// Com saldo e sem nenhuma que coubesse aqui, a vez passa: o presságio não fica preso esperando.
+			a.ultimaFoiPressagio = false;
 			a.proximaPerturbacao = seg + (feito ? 260 + rnd.nextInt(281) : 60 + rnd.nextInt(61));
 		}
+	}
+
+	/**
+	 * A lacuna (0.9.0-alpha31, ver Lacuna): tempo demais sem nenhuma saída, e a Atmosfera põe um presságio sem
+	 * esperar o saldo. Respeita o respiro comum e o vazio que o mod escolhe (recuo, trégua, Véu, criatura presente;
+	 * a cena em andamento e a zona da vela já ficaram de fora em atualizar). Não gasta saldo: só marca o relógio.
+	 */
+	private static boolean pagarLacuna(ServerLevel level, ServerPlayer p, Memoria m, EstadoJogador e, int fase,
+			boolean subterraneo, boolean noite, long seg, long tick, RandomSource rnd) {
+		Estado a = e.atmosfera;
+		if (!Lacuna.devendo(fase, seg, e.ultimaSaida, a.lacunaTentativa) || seg < e.atencaoLivreEm
+				|| e.estado == EstadoDiretor.RECUANDO || (e.criatura != null && !e.criatura.isRemoved())
+				|| tick < e.treguaAte || Oferenda.emTregua(e, tick) || tick < e.veuAte) {
+			return false;
+		}
+		long semNada = seg - e.ultimaSaida;
+		if (tentarPressagio(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd)) {
+			String qual = e.atmosfera.recentes.isEmpty() ? "-" : e.atmosfera.recentes.peekFirst();
+			Depuracao.log(p, seg, "LACUNA paga=" + qual + " semNada=" + semNada + "s fase=" + fase + " contexto=" + e.contexto);
+			Atencao.saidaSemCusto(p, e, "lacuna", seg);
+			a.ultimaFoiPressagio = true;
+			// O presságio do relógio de sempre não vem logo em seguida.
+			a.proximoPressagio = Math.max(a.proximoPressagio, seg + 120 + rnd.nextInt(121));
+			return true;
+		}
+		a.lacunaTentativa = seg + Lacuna.NOVA_TENTATIVA;
+		Depuracao.log(p, seg, "LACUNA sem_lugar semNada=" + semNada + "s fase=" + fase + " contexto=" + e.contexto);
+		return false;
 	}
 
 	static boolean podeEvento(ServerLevel level, ServerPlayer p, EstadoJogador e, Evento ev, long seg) {
