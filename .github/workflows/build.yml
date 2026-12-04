@@ -7,6 +7,8 @@ on:
   pull_request:
     branches:
       - main
+    # "labeled": pôr a etiqueta "sessao" num PR já aberto dispara a sessão sintética (job sessao, abaixo).
+    types: [opened, synchronize, reopened, labeled]
 
 jobs:
   build:
