@@ -50,6 +50,12 @@ final class Atmosfera {
 		boolean ultimaFoiPressagio;
 		/** A lacuna que não coube tenta de novo a partir deste segundo (ver Lacuna). */
 		long lacunaTentativa;
+		/**
+		 * Só durante a tentativa da lacuna: o presságio não espera o orçamento interno nem o intervalo por família
+		 * daqui (mas gasta e marca os dois). Na primeira medição a lacuna tentou doze vezes em três horas sintéticas e
+		 * conseguiu duas: o resto parou nesse orçamento, que é o que a regra existe para não deixar decidir o vazio.
+		 */
+		boolean porRegra;
 		final EnumMap<Familia, Long> cooldown = new EnumMap<>(Familia.class);
 		final ArrayDeque<String> recentes = new ArrayDeque<>();
 	}
@@ -195,7 +201,14 @@ final class Atmosfera {
 			return false;
 		}
 		long semNada = seg - e.ultimaSaida;
-		if (tentarPressagio(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd)) {
+		boolean feito;
+		a.porRegra = true;
+		try {
+			feito = tentarPressagio(level, p, m, e, fase, subterraneo, noite, seg, tick, rnd);
+		} finally {
+			a.porRegra = false;
+		}
+		if (feito) {
 			String qual = e.atmosfera.recentes.isEmpty() ? "-" : e.atmosfera.recentes.peekFirst();
 			Depuracao.log(p, seg, "LACUNA paga=" + qual + " semNada=" + semNada + "s fase=" + fase + " contexto=" + e.contexto);
 			Atencao.saidaSemCusto(p, e, "lacuna", seg);
@@ -289,7 +302,8 @@ final class Atmosfera {
 		for (int tentativa = 0; tentativa < 6 && !opcoes.isEmpty(); tentativa++) {
 			Pressagio pr = opcoes.remove(rnd.nextInt(opcoes.size()));
 			String chave = "P:" + pr.name();
-			if (e.atmosfera.recentes.contains(chave)) continue;
+			// A lacuna aceita repetir um presságio recente: é melhor que o vazio que ela existe para cortar.
+			if (e.atmosfera.recentes.contains(chave) && !e.atmosfera.porRegra) continue;
 			// 0.9.0-alpha22: debaixo da terra, a família que já saiu demais espera a vez (ver Familias).
 			if (Familias.barrada(e, Familias.de(pr))) continue;
 			boolean ok = executarPressagio(level, p, m, e, pr, fase, seg, tick, rnd);
@@ -807,7 +821,7 @@ final class Atmosfera {
 	}
 
 	private static boolean disponivel(EstadoJogador e, Familia familia, double custo, long seg) {
-		if (e.forcando) return true;
+		if (e.forcando || e.atmosfera.porRegra) return true;
 		return e.atmosfera.orcamento >= custo && seg >= e.atmosfera.cooldown.getOrDefault(familia, 0L);
 	}
 
