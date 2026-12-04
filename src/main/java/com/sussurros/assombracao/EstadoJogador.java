@@ -330,6 +330,8 @@ final class EstadoJogador {
 	double ambienteSaldo = Atencao.CAPACIDADE_AMBIENTE / 2;
 	long atencaoLivreEm;
 	int atencaoFase;
+	/** Segundo da última saída que passou por Atencao, de qualquer sistema (0.9.0-alpha31, ver Lacuna). -1: ainda nenhuma. */
+	long ultimaSaida = -1;
 	/** Uma carta do baralho deixou mais tochas empalidecerem até este segundo. */
 	long chamasExtraAteSeg;
 	/** A próxima tocha só empalidece a partir deste segundo (ver ChamasPalidas). */

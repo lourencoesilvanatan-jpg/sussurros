@@ -408,6 +408,14 @@ def analisar(linhas, jogador, caminho):
                             if any(a <= t0 and t1 <= b for a, b in trechos)), reverse=True)[:5]
         out.append('Maiores silêncios: ' + ', '.join('%s (aos %s)' % (hms(d), hms(t - linhas[0][0])) for d, t in silencios) + '.')
         out.append('')
+    # 0.9.0-alpha31: a lacuna (tempo demais sem nada põe um presságio por regra). O presságio dela já conta acima,
+    # como "pressagio"; aqui só quantas vezes a regra precisou entrar.
+    lacunas = [texto for _, texto in linhas if texto.startswith('LACUNA ')]
+    if lacunas:
+        pagas = sum(1 for t in lacunas if t.startswith('LACUNA paga='))
+        out.append('Lacuna (tempo demais sem nada): a regra pôs %d presságio(s); %d tentativa(s) sem lugar.' % (
+            pagas, len(lacunas) - pagas))
+        out.append('')
     gastos = [float(m.group(1)) for m in (re.match(r'^ATENCAO fonte=\S+ custo=\S+ saldo=(-?[\d.]+)', texto) for _, texto in linhas) if m]
     if gastos:
         out.append('Orçamento de atenção: %d gastos; o saldo foi de %.0f a %.0f (a capacidade é 60).' % (len(gastos), min(gastos), max(gastos)))

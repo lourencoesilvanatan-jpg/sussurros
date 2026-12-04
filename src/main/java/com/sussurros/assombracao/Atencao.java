@@ -63,8 +63,13 @@ public final class Atencao {
 	static final double CAPACIDADE_AMBIENTE = 30.0;
 	/** Quanto do saldo volta por segundo, por fase, no ritmo padrão. */
 	private static final double[] VOLTA = {0.0, 0.05, 0.065, 0.10, 0.16};
-	/** O saldo do ambiente volta mais devagar. Na fase 0 ele é a única voz do mod; depois, é o fundo. */
-	private static final double[] VOLTA_AMBIENTE = {0.05, 0.03, 0.025, 0.025, 0.025};
+	/**
+	 * O saldo do ambiente volta mais devagar. Na fase 0 ele é a única voz do mod; depois, é o fundo.
+	 * 0.9.0-alpha31: era {0.05, 0.03, 0.025, 0.025, 0.025}. A 1,5 por minuto o presságio (14) levava o saldo assim
+	 * que ele chegava, e a perturbação (20) quase nunca saía: catorze presságios e uma perturbação na sessão de
+	 * 11/10/2026. Junto com a vez da perturbação (Atmosfera.atualizar), passa a 2,1 por minuto.
+	 */
+	private static final double[] VOLTA_AMBIENTE = {0.05, 0.035, 0.035, 0.035, 0.035};
 	/** Respiro mínimo, em segundos, entre uma saída e o começo da seguinte, por fase, no ritmo padrão. */
 	private static final int[] RESPIRO = {90, 75, 60, 45, 30};
 	static final double MINIMO = 12.0;          // o evento mais barato que existe (intensidade 4)
@@ -103,6 +108,7 @@ public final class Atencao {
 		}
 		e.ambienteSaldo = Math.max(0, e.ambienteSaldo - custo);
 		e.atencaoLivreEm = seg + (long) (RESPIRO[e.atencaoFase] / ritmo.fator);
+		e.ultimaSaida = seg;
 		Depuracao.log(p, seg, String.format(Locale.ROOT, "ATENCAO fonte=%s custo=%.0f saldo=%.0f ambiente=%.0f",
 				fonte, custo, e.atencaoSaldo, e.ambienteSaldo));
 	}
@@ -122,8 +128,24 @@ public final class Atencao {
 		}
 		e.atencaoSaldo = Math.max(-CAPACIDADE, e.atencaoSaldo - custo);
 		e.atencaoLivreEm = seg + (long) (RESPIRO[e.atencaoFase] / ritmo.fator);
+		e.ultimaSaida = seg;
 		Depuracao.log(p, seg, String.format(Locale.ROOT, "ATENCAO fonte=%s custo=%.0f saldo=%.0f ambiente=%.0f",
 				fonte, custo, e.atencaoSaldo, e.ambienteSaldo));
+	}
+
+	/**
+	 * Uma saída que é regra e não sorteio (0.9.0-alpha31, ver Lacuna): impõe o respiro e marca o relógio, sem gastar
+	 * nenhum dos dois saldos. Gastar o do ambiente faria a regra comer a perturbação que ela existe para não deixar
+	 * faltar.
+	 */
+	static void saidaSemCusto(ServerPlayer p, EstadoJogador e, String fonte, long seg) {
+		if (e.forcando) {
+			return;
+		}
+		e.atencaoLivreEm = seg + (long) (RESPIRO[e.atencaoFase] / ritmo.fator);
+		e.ultimaSaida = seg;
+		Depuracao.log(p, seg, String.format(Locale.ROOT, "ATENCAO fonte=%s custo=0 saldo=%.0f ambiente=%.0f",
+				fonte, e.atencaoSaldo, e.ambienteSaldo));
 	}
 
 	/**

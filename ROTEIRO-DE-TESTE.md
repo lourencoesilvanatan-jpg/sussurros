@@ -19,10 +19,13 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha28 | **Explore cavernas novas**, das que você ainda não acendeu, e passe um tempo longe de casa e volte. Durma em casa de vez em quando | Você reparou em alguma coisa que **não lembra de ter feito**? Teve algo que pareceu **defeito do jogo**, ou que te incomodou de um jeito ruim (e não de um jeito bom)? |
 | alpha29 | O mesmo da alpha26: longe de casa, de noite ou debaixo da terra | Ele ainda pareceu travado no começo? Correu o bastante, ou demais? Deu para escapar de algum jeito? |
 | alpha30 | Nada novo para testar: é só jogar. O registro já está ligado | Nada |
+| alpha31 | Jogue como sempre, **pelo menos uma hora seguida**, parte em casa e parte fora. Se puder, chame alguém que não conhece o mod para jogar uma noite | Teve algum trecho longo em que pareceu que o mod tinha parado? E o contrário: começou a parecer que acontecia coisa demais, ou sempre a mesma coisa? |
 
 **Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
 
 ## O que entrou (em termos gerais)
+
+Versão 0.9.0-alpha31: **o que você e o seu amigo disseram**, que demorava para acontecer e que ficava vazio entre os momentos fortes. Agora existe um limite para o tempo seguido sem nada, e uma parte do mod que quase nunca tinha vez passa a ter. O que preenche o vazio é pequeno de propósito: não é para virar susto a cada minuto, só para o mundo não parecer parado. Os momentos fortes não mudaram. Me diga se ficou parado, ou se passou a ser demais.
 
 Versão 0.9.0-alpha30: **nada muda no jogo.** É o que faltou em 18/10: o registro desligava quando o jogo fechava, e das duas caçadas daquele dia eu só sei o horário. Agora ele fica ligado sozinho, e cada vez que você abre o mundo ele anota a data, para eu separar uma sessão da outra. Você não precisa fazer nada.
 

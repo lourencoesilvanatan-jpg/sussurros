@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha31
+
+Resposta ao que você e o seu amigo disseram: que demorava para acontecer e que ficava vazio entre os momentos fortes. Passa a existir um limite para o tempo seguido sem nada, e uma parte do mod que quase nunca tinha vez passa a ter. Os momentos fortes não mudam. Não entra item nem lugar novo.
+
 ## 0.9.0-alpha30
 
 Nada muda no jogo. O registro que eu leio depois das suas sessões passa a ficar **sempre ligado**: você não precisa mais digitar `/sussurros debug on` ao abrir o jogo. Se um dia quiser desligar, `/sussurros debug off` desliga e fica desligado até você ligar de novo. Continua sendo um arquivo que você não deve abrir.
