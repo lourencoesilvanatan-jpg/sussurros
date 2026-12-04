@@ -96,6 +96,17 @@ jobs:
             python3 -I ferramentas/log/analisar.py build/run/gameTest/sussurros-debug.log --ultima --jogador "$nome" --saida "relatorios/$nome.md" || true
           done
 
+      # O artefato nem sempre é baixável de onde a análise é feita: o relatório vai também para o log do job,
+      # dobrado. TEM SPOILERS (é para quem programa).
+      - name: Relatórios no log (SPOILERS)
+        if: always()
+        run: |
+          for r in relatorios/*.md; do
+            echo "::group::SPOILERS $r"
+            cat "$r"
+            echo "::endgroup::"
+          done
+
       - name: Guardar a sessão
         if: always()
         uses: actions/upload-artifact@v4
