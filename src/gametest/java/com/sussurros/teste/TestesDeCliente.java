@@ -519,8 +519,9 @@ public class TestesDeCliente implements FabricClientGameTest {
 			conferir(Memoria.de(p).get("avesso_dentro") == 1, "deveria estar marcado como lá dentro");
 		});
 		context.takeScreenshot("09y3-virada-do-outro-lado");
-		// Sai pela porta: dois blocos para fora, debaixo do céu.
-		mundo.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f 0 10", porta.getX() + 0.5, partida.getY(), porta.getZ() + 2.5));
+		// Sai pela porta: dois blocos para fora, debaixo do céu. "execute ... at @s" mantém a dimensão em que ele está:
+		// um "tp" direto do console o traria para o mundo normal, sem passar pela saída.
+		mundo.getServer().runCommand(String.format(Locale.ROOT, "execute as @p at @s run tp @s %.2f %d %.2f 0 10", porta.getX() + 0.5, partida.getY(), porta.getZ() + 2.5));
 		context.waitTicks(40);
 		mundo.getServer().runOnServer(server -> {
 			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
