@@ -16,7 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -581,7 +583,9 @@ public final class Avesso {
 		if (!e.avessoVirada || e.avessoSaindo || e.avessoAte == 0) {
 			return;
 		}
-		boolean ceu = avesso.canSeeSky(BlockPos.containing(p.getX(), p.getEyeY(), p.getZ()));
+		// Pela forma, não pela luz: lá a luz do céu nunca chega ao máximo (o céu é escuro de propósito), e o
+		// canSeeSky do jogo, que é "luz do céu 15", dava sempre não.
+		boolean ceu = avesso.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) <= Mth.floor(p.getEyeY());
 		if (saiuDaCasa(avesso.getGameTime() - e.avessoDesde, ceu)) {
 			sairPelaPorta(p);
 		}
