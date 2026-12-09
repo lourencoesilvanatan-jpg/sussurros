@@ -2348,3 +2348,44 @@ Uma primeira versão da lacuna, sem passar por cima do orçamento interno da Atm
 
 - `LacunaTest` (JUnit, novo): os limites por fase, o relógio que não começou e a nova tentativa.
 - Os 112 testes de servidor passam sem mudança.
+
+# Versão 0.9.0-alpha32 — o pico da noite, o sinal que deixa algo e as marcas
+
+Origem: a análise de 09/12/2026 (`pesquisa/2026-12-09-analise-de-fundo.md`), primeiro passo da ordem sugerida (seção 8). As queixas eram "demorou pra acontecer", "fica muito vazio" e "cadê o bicho?". A análise leu nelas um problema de força e de leitura, mais do que de quantidade (a sessão sintética já dava uma saída a cada minuto e meio). Três mudanças pequenas, cada uma com a sua linha de log.
+
+## O pico da noite (`PicoDaNoite`)
+
+É a proposta que a conferência de 17/10 deixou escrita e não aplicou: o `ESCALANDO` não expira por causa do dia.
+
+- **Antes:** `ESCALANDO` acabava em `RECUANDO` com `no > 900`, de qualquer jeito. A ameaça pede `V >= 60`, e na superfície, de dia, `V` fica entre 15 e 40. Quinze minutos de escalada que caíam de dia eram jogados fora, e o ciclo seguinte (recuo, calma, observação, teste: de vinte a quarenta minutos) podia cair de dia outra vez.
+- **Agora:** cada segundo de `ESCALANDO` com tudo pronto para a ameaça **menos o momento** (fase 3+, obsessão, pressão abaixo de 60, descanso da ameaça vencido, nenhuma criatura, nenhuma das cinco cenas) e com `V < 60` soma em `EstadoJogador.esperaDoEscuro`, e o fim passa a ser `no > 900 + min(espera, 1200)`. Na prática o relógio para enquanto espera: o `ESCALANDO` acaba com quinze minutos sem espera ou com um dia inteiro do jogo de espera, o que vier antes.
+- **A casa acesa continua mais segura.** Quem passa a noite inteira em casa de luz acesa não chega a `V >= 60`; depois de um dia de espera o `ESCALANDO` acaba como antes.
+- **Linhas de log:** `ESPERA_ESCURO comecou` (primeiro segundo de espera) e `ESPERA_ESCURO fim motivo=AMEACA|TEMPO_ESCALANDO|PRESSAO_ALTA esperou=Ns noite=sim|nao`. O analisador resume na seção "Fases e estados".
+- **O risco:** mais tempo em `ESCALANDO` é mais tempo com a intensidade-alvo alta (até 30) de dia. O saldo de atenção continua limitando. Conferir na sessão sintética: o tempo em `ESCALANDO`, os eventos do Diretor por hora e o maior silêncio, antes e depois.
+
+## O sinal que deixa algo (`Referente`)
+
+A sessão de 11/10 contou **0 de 4** sinais com lugar seguidos de alguma coisa naquele lugar. Quem vai ver e acha o lugar vazio aprende a não ir ver.
+
+- **O quê:** depois de um evento que aponta um lugar (`ECO`, `SINAL`, `SINAL_DISTANTE`, `RUIDO_RETORNO`, `CANTIGA`, `SEGUIDOR`, os mesmos que o analisador conta), em média um em cada três (o próximo é sorteado entre o 2º e o 4º), fica no chão, a até três blocos de onde o som veio, **um item da barra do próprio jogador**: o mesmo tipo, sem nome, encantamento nem conteúdo, deitado, como exibição (`item_display` por `Mostruario`, etiqueta `sussurros_referente`). Não dá para pegar e nada sai do inventário.
+- **Por que um item dele e não outra tocha:** a tocha já é o canal mais gasto do mod (as chamas pálidas, a luz errada, alguém esteve aqui; 90 tochas em 90 minutos na sessão de 11/10). E o item dele é o tema: ele aprende a ser você, e anda com as suas coisas.
+- **Regras:** só com o lugar fora da tela (se está na tela, espera até vinte segundos e desiste com `sem_lugar motivo=NA_TELA`); de 8 a 48 blocos do jogador; nunca na zona da vela, nunca durante a sequência de ameaça, nunca por comando; um de cada vez (a contagem não anda enquanto há um); sai fora da vista depois de oito minutos, ou quando ele, tendo achado, se afasta dezesseis blocos. Não gasta saldo de atenção (ele só encontra se olhar). Achado (a quatro blocos, na tela), registra a família `OBJETO`. Usa o gerador do jogador. A exibição que sobrar de outra execução é tirada ao ser carregada, e todas saem ao fechar o servidor.
+- **Linhas de log:** `REFERENTE posto de=<evento> item=<item> pos=(...) dist=D`, `REFERENTE achado de=... depois=Ns`, `REFERENTE fim motivo=FOI_EMBORA|TEMPO achado=sim|nao ficou=Ns`, `REFERENTE sem_lugar ...` e `REFERENTE sem_item`. O critério "Sinais com lugar seguidos de algo ali em até 2 min" passa a contar `REFERENTE posto`; a seção "O sinal que deixa algo" resume.
+- **O risco:** um jogador pode ler o item como defeito (item duplicado). Ele não pega, e não some nada do inventário. Se o dono disser "bug, um item meu no chão", é isto funcionando, e vale perguntar se assustou ou só confundiu. Em servidor com amigos, todos veem a exibição.
+
+## As marcas (`Marcas`)
+
+Duas teclas no cliente (`MarcasDoJogador`): **K** "isso me assustou" e **J** "tá parado", numa categoria própria dos controles. Mandam um `PacoteMarca` e o servidor escreve `MARCA tipo=SUSTO|PARADO estado=... fase=... contexto=... ultimoEvento=... haEvento=Ns haSaida=Ns criatura=... noite=... pos=(...)`. A única resposta é "anotado" na barra de ação, em cinza escuro. Duas marcas iguais a menos de dois segundos contam uma.
+
+A regra: **a marca nunca muda o jogo.** Se "tá parado" passasse a apressar o Diretor, o jogador aprenderia a apertar, e a marca deixaria de medir. O analisador abre a seção "O que ele marcou": cada marca com o que saiu nos 30 segundos antes e quanto tempo fazia desde a última saída, o que mais aparece antes de um susto, quantos sustos sem nada do mod antes, e a mediana de silêncio até um "tá parado".
+
+## Os testes
+
+- `PicoDaNoiteTest` (JUnit, novo): o limite com e sem espera e quem espera.
+- `TestesDoRitmo` (novo, três testes de servidor; 115 no total): a espera que segura o `ESCALANDO`, o recuo depois de um dia de espera, a ameaça com o momento, e o recuo de sempre sem espera; a coisa posta perto de onde o som veio, como exibição com a etiqueta, sem tirar o item da mão; e, com o lugar na tela, a espera até ele virar as costas.
+
+## Não verificado por ninguém
+
+- **Se a noite ficou mais forte, e se o item assusta ou só confunde.** Ninguém jogou.
+- **A sessão sintética ainda não rodou com isto.** Ela mede o pico (quando a ameaça veio, o tempo em `ESCALANDO`); o item quase nunca aparece nela, porque os jogadores de mentira têm a barra vazia (`REFERENTE sem_item`).
+- **As teclas só existem no cliente.** A compilação passou e o job de fotos carrega o cliente, mas nenhuma foto mostra o menu de controles.

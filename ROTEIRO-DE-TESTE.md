@@ -20,10 +20,20 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha29 | O mesmo da alpha26: longe de casa, de noite ou debaixo da terra | Ele ainda pareceu travado no começo? Correu o bastante, ou demais? Deu para escapar de algum jeito? |
 | alpha30 | Nada novo para testar: é só jogar. O registro já está ligado | Nada |
 | alpha31 | Jogue como sempre, **pelo menos uma hora seguida**, parte em casa e parte fora. Se puder, chame alguém que não conhece o mod para jogar uma noite | Teve algum trecho longo em que pareceu que o mod tinha parado? E o contrário: começou a parecer que acontecia coisa demais, ou sempre a mesma coisa? |
+| alpha32 | Jogue como sempre, **pelo menos uma hora seguida**, e passe **pelo menos uma noite inteira do jogo fora de casa** (ou debaixo da terra). Quando ouvir alguma coisa que pareça vir de um lugar, **vá ver** de vez em quando. E use as duas teclas novas, na hora, sem pensar muito: **K** quando alguma coisa te assustar de verdade, **J** quando sentir que está parado demais | O momento mais forte veio, e veio numa hora que fez sentido? Ir ver de onde veio uma coisa valeu a pena alguma vez? |
 
 **Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
 
+## As duas teclas (desde a alpha32)
+
+- **K: "isso me assustou".** Aperte quando alguma coisa te assustar de verdade: um arrepio, um pulo na cadeira, um "que é isso?".
+- **J: "tá parado".** Aperte quando sentir que o mod parou, que está esperando demais, que ficou chato.
+
+Aperte na hora, sem pensar se "valeu" ou não; pode apertar quantas vezes quiser. Aparece um "anotado" pequeno embaixo da tela, e só. Elas não mudam nada no jogo: só me dizem o que você sentiu e quando, e eu cruzo com o que o mod tinha acabado de fazer. É a única medida que eu tenho do medo de verdade; o resto do registro só conta o que o mod fez. Se K ou J atrapalharem, troque em Opções, Controles, na categoria "Sussurros: o que você sentiu". Se alguém que não conhece o mod for jogar, explique as duas teclas antes.
+
 ## O que entrou (em termos gerais)
+
+Versão 0.9.0-alpha32: **mais uma resposta ao "demorou pra acontecer"**, por outro lado. Achei um detalhe de relógio que às vezes empurrava o momento mais forte das fases avançadas para muito depois do que devia; agora não empurra mais. Ir ver de onde veio uma coisa passa a valer a pena de vez em quando. E entram as duas teclas aí de cima, que não mudam nada no jogo. Se a próxima sessão continuar parecendo devagar, as marcas do J vão me dizer onde.
 
 Versão 0.9.0-alpha31: **o que você e o seu amigo disseram**, que demorava para acontecer e que ficava vazio entre os momentos fortes. Agora existe um limite para o tempo seguido sem nada, e uma parte do mod que quase nunca tinha vez passa a ter. O que preenche o vazio é pequeno de propósito: não é para virar susto a cada minuto, só para o mundo não parecer parado. Os momentos fortes não mudaram. Me diga se ficou parado, ou se passou a ser demais.
 

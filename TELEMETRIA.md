@@ -1014,3 +1014,21 @@ Para conferir depois de uma sessão: a coluna "Vozes" da tabela "Uma linha por c
 - `ALGUEM achado tipo=... pos=... depois=Ns esta=sim|nao`: ele passou a até quatro blocos e meio dela. `depois` conta desde que foi posta; `esta=nao` é que ele (ou alguém) a tirou antes. Com `esta=sim` vem uma linha `FAMILIA familia=MARCA de=ALGUEM_<tipo>`.
 
 Para conferir depois de uma sessão: a seção "Alguém esteve aqui" do analisador (postas, achadas e em quanto tempo, tiradas, e as vezes sem lugar na caverna).
+
+## 0.9.0-alpha32 — o pico da noite, o sinal que deixa algo e as marcas
+
+```
+[5200s][Jogador] ESPERA_ESCURO comecou v=35 noite=nao contexto=ABERTO escalandoHa=412s
+[5890s][Jogador] ESPERA_ESCURO fim motivo=AMEACA esperou=690s v=62 noite=sim contexto=FLORESTA
+[6010s][Jogador] REFERENTE posto de=ECO item=iron_pickaxe pos=(-1201,64,1830) dist=19
+[6075s][Jogador] REFERENTE achado de=ECO depois=65s pos=(-1201,64,1830)
+[6160s][Jogador] REFERENTE fim motivo=FOI_EMBORA achado=sim ficou=150s
+[6300s][Jogador] MARCA tipo=SUSTO estado=AMEACANDO fase=3 contexto=FLORESTA ultimoEvento=ESPREITA haEvento=4s haSaida=4s criatura=sim noite=sim dim=normal pos=(-1190,64,1822)
+```
+
+- `ESPERA_ESCURO comecou v=V noite=sim|nao contexto=C escalandoHa=Ns`: o `ESCALANDO` estava pronto para a ameaça menos o momento (`V < 60`) e passou a esperar, em vez de contar para o fim.
+- `ESPERA_ESCURO fim motivo=AMEACA|TEMPO_ESCALANDO|PRESSAO_ALTA esperou=Ns v=V noite=... contexto=...`: como a espera acabou. `AMEACA` é a ameaça que veio; `TEMPO_ESCALANDO`, um dia inteiro de espera (ou quinze minutos sem espera) sem o momento.
+- `REFERENTE posto de=<evento> item=<item> pos=(...) dist=D`: o som daquele evento deixou ali um item da barra dele. `REFERENTE achado ... depois=Ns`: ele chegou a quatro blocos, com ela na tela. `REFERENTE fim motivo=FOI_EMBORA|TEMPO achado=sim|nao ficou=Ns`: saiu, fora da vista. `REFERENTE sem_lugar de=... fonte=...` (sem chão bom perto do som) ou `sem_lugar ... motivo=NA_TELA` (o lugar ficou na tela vinte segundos) e `REFERENTE sem_item` (barra vazia).
+- `MARCA tipo=SUSTO|PARADO estado=... fase=... contexto=... ultimoEvento=E haEvento=Ns haSaida=Ns criatura=sim|nao noite=sim|nao dim=normal|outro pos=(...)`: ele apertou K ("isso me assustou") ou J ("tá parado"). `haSaida` é o relógio da lacuna (a última saída que passou por `Atencao`).
+
+Para conferir depois de uma sessão: as seções "O que ele marcou" (a primeira depois das fases), "O sinal que deixa algo", a linha da espera do escuro em "Fases e estados", e os critérios da primeira hora (as marcas e os sinais com lugar seguidos de algo).

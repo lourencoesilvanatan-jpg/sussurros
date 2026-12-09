@@ -266,6 +266,7 @@ public final class Diretor {
 		// E tira os morcegos que o mod soltou: nenhum fica gravado no mundo.
 		ServerLifecycleEvents.SERVER_STOPPING.register(Caverna::aoParar);
 		Caverna.inicializar();
+		Referente.inicializar();
 
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ESTADOS.clear();
@@ -427,6 +428,29 @@ public final class Diretor {
 		long seg = p.level().getGameTime() / 20;
 		e.ameacaUltimoFim = "-";
 		mudarEstado(p, e, EstadoDiretor.AMEACANDO, seg, p.level().getRandom());
+	}
+
+	/**
+	 * Só para os testes do pico da noite (0.9.0-alpha32): põe o Diretor em ESCALANDO há "escalandoHa" segundos, com
+	 * "esperou" segundos de espera do escuro e (se "pronta") tudo pronto para a ameaça, roda uma vez a troca de estado
+	 * com a vulnerabilidade "v" e devolve o estado que ficou e a espera ("ESCALANDO 1"). Depois volta o Diretor para
+	 * CALMO, para a ameaça não andar sozinha no resto do teste.
+	 */
+	public static String picoDaNoiteParaTeste(ServerPlayer p, int escalandoHa, int esperou, int v, boolean pronta) {
+		EstadoJogador e = estado(p);
+		Memoria m = Memoria.de(p);
+		long seg = p.level().getGameTime() / 20;
+		e.estado = EstadoDiretor.ESCALANDO;
+		e.estadoDesde = seg - escalandoHa;
+		e.esperaDoEscuro = esperou;
+		e.obsessao = pronta ? OBSESSAO_AMEACA + 5 : 0;
+		e.obsessaoCarregada = true;
+		e.pressao = 0;
+		e.ameacaLiberadaEm = 0;
+		atualizarEstado(p, m, e, 3, v, seg, p.getRandom());
+		String resultado = e.estado + " " + e.esperaDoEscuro;
+		mudarEstado(p, e, EstadoDiretor.CALMO, seg, p.getRandom());
+		return resultado;
 	}
 
 	/** Só para os testes: como a última sequência de ameaça deste jogador acabou ("-" enquanto não acabou). */
@@ -622,6 +646,7 @@ public final class Diretor {
 		// Atualizações curtas da Atmosfera: restaura blocos temporários e mantém animais olhando.
 		Atmosfera.tickRapido(level, tick);
 		Caverna.tick(level, tick);
+		Referente.tick();
 
 		Agenda.tick(level);
 
@@ -868,6 +893,7 @@ public final class Diretor {
 		Veu.segundo(level, p, e, tick);
 		Erguidos.segundo(level, p, m, e, fase, noite, seg, tick);
 		AlguemEsteveAqui.segundo(level, p, m, e, fase, seg);
+		Referente.segundo(level, p, e, seg);
 		CasaDoVigia.segundo(level, p, m, e, fase, seg);
 		Baralho.segundo(level, p, m, e, fase, seg, tick);
 
@@ -1146,18 +1172,31 @@ public final class Diretor {
 			}
 			case ESCALANDO -> {
 				boolean semCriatura = e.criatura == null || e.criatura.isRemoved();
-				if (e.pressao >= 75 || no > 900) {
-					String motivoRecuo = e.pressao >= 75 ? "PRESSAO_ALTA" : "TEMPO_ESCALANDO"; // telemetria
-					mudarEstado(p, e, EstadoDiretor.RECUANDO, seg, rnd);
-					marcarSilencioDoRecuo(p, e, seg, motivoRecuo, "-");
-				} else if (fase >= 3 && e.obsessao >= OBSESSAO_AMEACA && v >= 60 && e.pressao < 60
+				boolean prontaMenosMomento = fase >= 3 && e.obsessao >= OBSESSAO_AMEACA && e.pressao < 60
 						&& seg >= e.ameacaLiberadaEm && semCriatura
 						&& e.cenaCasa == EstadoJogador.CenaCasa.NENHUMA
 						&& e.cenaTunel == EstadoJogador.CenaTunel.NENHUMA
 						&& e.cenaCampo == EstadoJogador.CenaCampo.NENHUMA
 						&& e.cenaMarco == EstadoJogador.CenaMarco.NENHUMA
-						&& e.cenaJanela == EstadoJogador.CenaJanela.NENHUMA) {
+						&& e.cenaJanela == EstadoJogador.CenaJanela.NENHUMA;
+				// 0.9.0-alpha32: o pico é da noite. Com tudo pronto menos o momento (V < 60: claro, perto de casa), o
+				// relógio do ESCALANDO para, até um dia do jogo a mais (ver PicoDaNoite). Antes ele desistia aos
+				// quinze minutos, e se eles caíam de dia a ameaça ficava para o ciclo seguinte.
+				if (PicoDaNoite.esperando(prontaMenosMomento, v, e.pressao)) {
+					if (e.esperaDoEscuro == 0) {
+						Depuracao.log(p, seg, String.format(Locale.ROOT, "ESPERA_ESCURO comecou v=%d noite=%s contexto=%s escalandoHa=%ds",
+								v, noiteParaLog(p), e.contexto, no));
+					}
+					e.esperaDoEscuro++;
+				}
+				if (e.pressao >= 75 || no > PicoDaNoite.limite(e.esperaDoEscuro)) {
+					String motivoRecuo = e.pressao >= 75 ? "PRESSAO_ALTA" : "TEMPO_ESCALANDO"; // telemetria
+					logFimDaEspera(p, e, seg, motivoRecuo, v);
+					mudarEstado(p, e, EstadoDiretor.RECUANDO, seg, rnd);
+					marcarSilencioDoRecuo(p, e, seg, motivoRecuo, "-");
+				} else if (prontaMenosMomento && v >= PicoDaNoite.MOMENTO) {
 					// v0.4.2: a ameaça vem da obsessão (escalada lenta), não da pressão (tensão do momento).
+					logFimDaEspera(p, e, seg, "AMEACA", v);
 					mudarEstado(p, e, EstadoDiretor.AMEACANDO, seg, rnd);
 				}
 			}
@@ -1176,6 +1215,18 @@ public final class Diretor {
 		}
 	}
 
+	/** A espera do escuro acabou (0.9.0-alpha32): diz por quê e quanto durou. Sem espera, não diz nada. */
+	private static void logFimDaEspera(ServerPlayer p, EstadoJogador e, long seg, String motivo, int v) {
+		if (e.esperaDoEscuro > 0) {
+			Depuracao.log(p, seg, String.format(Locale.ROOT, "ESPERA_ESCURO fim motivo=%s esperou=%ds v=%d noite=%s contexto=%s",
+					motivo, e.esperaDoEscuro, v, noiteParaLog(p), e.contexto));
+		}
+	}
+
+	private static String noiteParaLog(ServerPlayer p) {
+		return p.level() instanceof ServerLevel l && ehNoite(l) ? "sim" : "nao";
+	}
+
 	private static void mudarEstado(ServerPlayer p, EstadoJogador e, EstadoDiretor novo, long seg, RandomSource rnd) {
 		Depuracao.log(p, seg, "ESTADO " + e.estado + " -> " + novo);
 		e.estado = novo;
@@ -1191,7 +1242,10 @@ public final class Diretor {
 					e.ultimaConfianca = 0;
 				}
 			}
-			case ESCALANDO -> e.testesFrustrados = 0;
+			case ESCALANDO -> {
+				e.testesFrustrados = 0;
+				e.esperaDoEscuro = 0;
+			}
 			case AMEACANDO -> {
 				e.cena = EstadoJogador.Cena.NENHUMA;
 				e.cenaDesde = seg;
@@ -1877,6 +1931,8 @@ public final class Diretor {
 		} else if (ev.categoria != Evento.Categoria.VISAO && ev.categoria != Evento.Categoria.AMEACA && ev != Evento.TOCHA) {
 			Depuracao.log(p, seg, "provavelmente não percebeu " + ev + ": não aprende");
 		}
+		// 0.9.0-alpha32: um em cada três sons que apontam um lugar deixa ali uma coisa para achar (ver Referente).
+		Referente.depoisDoEvento(p, e, ev, fonte, seg);
 	}
 
 	static void adicionarAtrasado(EstadoJogador e, Evento ev, Vec3 pos, long seg) {
