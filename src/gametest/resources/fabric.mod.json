@@ -29,6 +29,7 @@
 			"com.sussurros.teste.TestesDoSomDeCasa",
 			"com.sussurros.teste.TestesDaVirada",
 			"com.sussurros.teste.TestesDoLevado",
+			"com.sussurros.teste.TestesDoQueFica",
 			"com.sussurros.teste.TestesDeSessao"
 		],
 		"fabric-client-gametest": [

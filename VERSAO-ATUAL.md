@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha37
+
+Mais um passo na mesma linha. Nada do que você construiu é trocado, tapado ou quebrado, e nada morre. O resto não muda.
+
 ## 0.9.0-alpha36
 
 Mais um passo na mesma linha da alpha35. As regras de sempre continuam valendo: não mata e não mexe na sua construção. O ritmo, os momentos fortes, os itens e os lugares de antes não mudam.
