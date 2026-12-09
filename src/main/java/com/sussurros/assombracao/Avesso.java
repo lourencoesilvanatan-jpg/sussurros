@@ -601,12 +601,28 @@ public final class Avesso {
 		if (!e.avessoVirada || e.avessoSaindo || e.avessoAte == 0) {
 			return;
 		}
-		// Pela forma, não pela luz: lá a luz do céu nunca chega ao máximo (o céu é escuro de propósito), e o
-		// canSeeSky do jogo, que é "luz do céu 15", dava sempre não.
-		boolean ceu = avesso.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) <= Mth.floor(p.getEyeY());
+		boolean ceu = semTetoNaCopia(avesso, p, e.avessoAncora);
 		if (saiuDaCasa(avesso.getGameTime() - e.avessoDesde, ceu)) {
 			sairPelaPorta(p);
 		}
+	}
+
+	/**
+	 * Nada que tenha corpo cobre a cabeça dele dentro da altura da cópia? É o "debaixo do céu" da saída pela porta.
+	 * Pela forma, não pela luz: lá a luz do céu nunca chega a 15 (o céu é escuro de propósito), e o canSeeSky do jogo
+	 * é "luz do céu 15". E só dentro da cópia: acima dela o terreno é o de lá, que num mundo plano (o dos testes de
+	 * cliente) é rocha até o Y 63.
+	 */
+	private static boolean semTetoNaCopia(ServerLevel avesso, ServerPlayer p, @Nullable BlockPos ancora) {
+		int topo = ancora != null ? ancora.getY() + ACIMA : Mth.floor(p.getEyeY()) + ACIMA;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = Mth.floor(p.getEyeY()) + 1; y <= topo; y++) {
+			pos.set(p.getBlockX(), y, p.getBlockZ());
+			if (avesso.getBlockState(pos).blocksMotion()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** Saiu da casa do outro lado: uma piscada, e ele está do lado de fora da casa de verdade, no mesmo ponto. */
