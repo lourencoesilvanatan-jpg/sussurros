@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha34
+
+Ainda som. Entra um som novo, que só toca num lugar e numa hora certos, e um som que você já conhece passa a aparecer onde não aparecia. O ritmo, os momentos fortes, os itens e os lugares não mudam.
+
 ## 0.9.0-alpha33
 
 Só som. Os sons do mod que você mais ouve ganharam mais versões, para não repetirem tanto, e algumas legendas mudaram. O ritmo, os momentos fortes, os itens e os lugares não mudam. Não mexe no momento da alpha26 e da alpha27.

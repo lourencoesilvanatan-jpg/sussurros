@@ -68,7 +68,8 @@ public final class ModSons {
 		CACA_PULSO,
 		CACA_CORDAS,
 		CACA_TEMA,
-		AVESSO_AR
+		AVESSO_AR,
+		CASA_NOITE  // o som de casa, de noite, com luz (0.9.0-alpha34)
 	}
 
 	private static final Map<Som, SoundEvent> SONS = new EnumMap<>(Som.class);

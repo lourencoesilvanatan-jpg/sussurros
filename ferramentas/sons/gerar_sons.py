@@ -1723,6 +1723,55 @@ def gerar_fundo_grave(v, rng):
     return acabar_loop(np.stack(lados, axis=1), -30.0, girar=True, nivelar=0.5, janela=3.0)
 
 
+def gerar_casa_noite(v, rng):
+    """O som de casa (0.9.0-alpha34): dentro de casa, de noite, com luz acesa.
+
+    Não é música. É o que se ouve de dentro com a porta fechada: o vento lá fora,
+    abafado pela parede (só os graves passam); um grilo do lado de fora da janela,
+    que às vezes para e recomeça; e de vez em quando a madeira assentando, um toque
+    seco e baixinho numa sala pequena. É o "normal" que o jogador aprende sem saber
+    que aprendeu (pesquisa/2026-12-09-pesquisa-aprofundada.md, 2.3 e 3.4).
+    """
+    dur = 48.0
+    n = amostras(dur)
+    t = tempo(n)
+    y = np.zeros((n, 2))
+
+    # O vento lá fora, atrás da parede: rajadas lentas, só graves e médios-graves.
+    for lado in (0, 1):
+        rajada = 0.55 + 0.45 * np.tanh(1.3 * lento(rng, n, 0.07))
+        ar = ruido_na_faixa(rng, n, 45.0, 420.0, -3.0) * rajada
+        y[:, lado] += 0.7 * ar
+
+    # O grilo: três pulsos de 4,3 kHz por chirp, um chirp a cada ~0,85 s, do lado da janela (direita).
+    grilo = np.zeros(n)
+    pulso_n = amostras(0.016)
+    tp = tempo(pulso_n)
+    f_grilo = 4300.0 * cents(rng.uniform(-30.0, 30.0))
+    pulso = np.sin(DOIS_PI * f_grilo * tp) * np.sin(np.pi * tp / tp[-1]) ** 2
+    pausas = sorted(rng.uniform(0.0, dur, 3))     # três vezes no loop ele para de 3 a 6 s
+    duracoes = rng.uniform(3.0, 6.0, 3)
+    instante = 0.3
+    while instante < dur - 0.2:
+        calado = any(p0 <= instante < p0 + d for p0, d in zip(pausas, duracoes))
+        if not calado:
+            forca = 0.75 + 0.25 * rng.random()
+            for k in range(3):
+                somar_circular(grilo, pulso * forca * (1.0 - 0.12 * k), instante + k * 0.026)
+        instante += 0.85 * (1.0 + rng.uniform(-0.06, 0.06))
+    grilo = filtrar_loop(grilo, lambda f: 1.0 / np.sqrt(1.0 + (np.maximum(f, 1.0) / 3200.0) ** 4))  # o vidro come o agudo
+    y += 0.8 * panoramica(grilo / (np.max(np.abs(grilo)) + 1e-12), 0.55)
+
+    # A madeira assentando: quatro toques secos espalhados, em lugares diferentes da sala.
+    for instante in sorted(rng.uniform(2.0, dur - 2.0, 4)):
+        f0 = rng.uniform(230.0, 420.0)
+        toque = modos_amortecidos(rng, amostras(0.25), [(f0, 0.05, 1.0), (f0 * 2.3, 0.03, 0.5), (f0 * 4.1, 0.02, 0.25)])
+        toque = reverberar(pico_1(toque), rng, 0.45, 0.25, 2500.0, 0.008)
+        somar_circular(y, panoramica(toque, rng.uniform(-0.8, 0.8)), instante, 0.35)
+
+    return acabar_loop(y, -36.0, corte_grave=35.0, girar=True)
+
+
 def gerar_fundo_vigia(v, rng):
     """A sensação de estar sendo olhado.
 
@@ -2006,7 +2055,8 @@ CATALOGO = [
     Som("caca_tema", 0, 2, (19.2, 19.2), gerar_caca_tema, stream=True, loop=True,
         o_que_e="loop de perseguição, camada 3: pedaços do tema em sinos graves"),
     Som("avesso_ar", 0, 2, (64.0, 64.0), gerar_avesso_ar, stream=True, loop=True,
-        o_que_e="loop: ambiente de um lugar morto, tocado ao contrário"),
+        o_que_e="loop: ambiente de um lugar morto, tocado ao contrário"),    Som("casa_noite", 0, 2, (48.0, 48.0), gerar_casa_noite, stream=True, loop=True,
+        o_que_e="loop: dentro de casa, de noite: vento atrás da parede, um grilo na janela, a madeira assentando"),
 ]
 
 
