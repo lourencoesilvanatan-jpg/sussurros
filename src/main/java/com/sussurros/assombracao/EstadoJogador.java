@@ -176,6 +176,8 @@ final class EstadoJogador {
 	final Familias.Estado familias = new Familias.Estado();
 	/** A rachadura, a pedrinha e os morcegos (ver Caverna). */
 	final Caverna.Estado caverna = new Caverna.Estado();
+	/** O sinal que deixa algo no lugar (ver Referente, 0.9.0-alpha32). */
+	final Referente.Estado referente = new Referente.Estado();
 
 	// --- Ritmo e estados ---
 	double pressao;
@@ -188,6 +190,8 @@ final class EstadoJogador {
 	double ultimaConfianca;
 	long ultimaConfiancaSeg = -100000; // quando a última reação válida foi lida
 	int testesFrustrados; // rodadas de TESTANDO que terminaram sem reação nenhuma (v0.4.1)
+	/** Segundos deste ESCALANDO com tudo pronto para a ameaça menos o momento (ver PicoDaNoite, 0.9.0-alpha32). */
+	long esperaDoEscuro;
 	boolean forcando; // true enquanto um evento roda por COMANDO: não conta para nada (v0.4.1)
 	final ArrayDeque<Double> confiancasRecentes = new ArrayDeque<>();
 	int ultimoV;
