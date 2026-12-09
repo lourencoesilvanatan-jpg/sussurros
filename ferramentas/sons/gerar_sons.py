@@ -691,9 +691,25 @@ def gerar_assobio(v, rng):
         frase = frasear(rng, trecho_do_tema(5, 6), 110.0, 2.0, erro=13.0, vies=-12.0, rubato=0.09)
         y = ao_longe(assobiar(rng, frase, False, 9.0, sopro=0.14), rng, 2400.0, 2.3, 0.60, 0.06)
         dur = frase[-1][1] + 1.3
-    else:         # compassos 3-4, a última nota desiste e cai
+    elif v == 3:  # compassos 3-4, a última nota desiste e cai
         frase = frasear(rng, trecho_do_tema(3, 4), 108.0, 2.0, erro=11.0, vies=-9.0, rubato=0.07)
         y = ao_longe(assobiar(rng, frase, True, 20.0, queda_final=70.0, sopro=0.17), rng, 2800.0, 2.0, 0.52)
+        dur = frase[-1][1] + 1.25
+    elif v == 4:  # compassos 7-8, o fim do tema, devagar e bem longe
+        frase = frasear(rng, trecho_do_tema(7, 8), 96.0, 2.0, erro=10.0, vies=-10.0, rubato=0.08)
+        y = ao_longe(assobiar(rng, frase, True, 11.0, sopro=0.15), rng, 2200.0, 2.4, 0.62, 0.07)
+        dur = frase[-1][1] + 1.3
+    elif v == 5:  # compassos 1-2 que param no meio: a quarta nota é cortada seca (quem assobiava parou)
+        frase = frasear(rng, trecho_do_tema(1, 2)[:4], 116.0, 2.0, erro=9.0, vies=-7.0)
+        corte = frase[-1][0] + 0.11
+        seco = assobiar(rng, frase, True, 13.0)
+        seco[amostras(corte):] = 0.0
+        y = ao_longe(seco, rng, 3000.0, 1.9, 0.48)
+        dur = corte + 1.6
+    else:         # compassos 5-6 com uma nota errada: o sol sustenido vira sol (aprendeu errado)
+        notas = [("G5", t) if nome == "G#5" else (nome, t) for nome, t in trecho_do_tema(5, 6)]
+        frase = frasear(rng, notas, 112.0, 2.0, erro=8.0, vies=-8.0, rubato=0.06)
+        y = ao_longe(assobiar(rng, frase, True, 15.0, sopro=0.12), rng, 2700.0, 2.0, 0.5)
         dur = frase[-1][1] + 1.25
     return acabar(y, -10.0, dur, 8.0, 450.0)
 
@@ -768,10 +784,18 @@ def gerar_cantarolar(v, rng):
         frase = frasear(rng, trecho_do_tema(1, 2), 88.0, 0.5, erro=10.0, vies=-8.0, rubato=0.06, antes=0.1)
         y = cantarolar(rng, frase)
         y = reverberar(pb(y, 3200.0, 1), rng, 0.9, 0.22, 2500.0, 0.015)
-    else:        # compassos 3-4, duas oitavas abaixo: voz de homem, mais lenta
+    elif v == 2:  # compassos 3-4, duas oitavas abaixo: voz de homem, mais lenta
         frase = frasear(rng, trecho_do_tema(3, 4), 84.0, 0.25, erro=9.0, vies=-9.0, rubato=0.08, antes=0.1)
         y = cantarolar(rng, frase, grave=True)
         y = reverberar(pb(y, 2600.0, 1), rng, 1.3, 0.30, 2000.0, 0.02)
+    elif v == 3:  # compassos 5-6, voz de mulher, mais perto e mais desafinada
+        frase = frasear(rng, trecho_do_tema(5, 6), 86.0, 0.5, erro=14.0, vies=-12.0, rubato=0.07, antes=0.1)
+        y = cantarolar(rng, frase)
+        y = reverberar(pb(y, 3400.0, 1), rng, 0.7, 0.18, 2700.0, 0.012)
+    else:         # compassos 6-7, voz de homem, e para antes de chegar ao fim do tema
+        frase = frasear(rng, trecho_do_tema(6, 7), 80.0, 0.25, erro=10.0, vies=-10.0, rubato=0.08, antes=0.1)
+        y = cantarolar(rng, frase, grave=True)
+        y = reverberar(pb(y, 2400.0, 1), rng, 1.5, 0.34, 1900.0, 0.02)
     return acabar(y, -11.0, min(5.0, frase[-1][1] + 0.6), 10.0, 350.0, corte_grave=60.0)
 
 
@@ -793,6 +817,36 @@ def gerar_chamado(v, rng):
         f2 = (1950.0 - 1020.0 * troca) * escala
         f3 = 2600.0 * escala
         aspereza, eco, corte, rt60, mistura = 0.10, 0.34, 2300.0, 2.6, 0.62
+    elif v in (3, 5):
+        # "gente" de novo, chamando um nome, mas a voz não aguenta (0.9.0-alpha33):
+        # na 3 ela racha para cima no meio (salto de quase uma oitava e um estouro de ar),
+        # na 5 ela é cortada seca no meio da segunda sílaba, e só o eco continua.
+        # O som que não é limpo é o que alarma (Blumstein: o grito de alarme dos bichos).
+        n = amostras(1.7)
+        f0 = pontos(n, [(0, 410), (0.10, 505), (0.55, 498), (0.72, 425), (1.2, 416), (1.7, 330)])
+        if v == 3:
+            f0 *= 1.0 + 0.78 * np.exp(-0.5 * ((tempo(n) - 0.83) / 0.035) ** 2)
+        amp = pontos(n, [(0, 0), (0.07, 1.0), (0.5, 0.85), (0.62, 0.6), (0.75, 1.0), (1.25, 0.75), (1.7, 0)])
+        if v == 5:
+            amp *= tempo(n) < 0.86
+        troca = degrau_suave((tempo(n) - 0.52) / 0.2)
+        escala = 1.08 if v == 3 else 1.16
+        f1 = (480.0 + 20.0 * troca) * escala
+        f2 = (1900.0 - 980.0 * troca) * escala
+        f3 = 2600.0 * escala
+        aspereza, eco, corte, rt60, mistura = (0.22, 0.31, 2200.0, 2.7, 0.62) if v == 3 else (0.12, 0.38, 2100.0, 3.0, 0.66)
+    elif v == 4:
+        # "bicho" duas vezes, curto, como quem responde a outro (a-u, a-u)
+        n = amostras(1.9)
+        f0 = pontos(n, [(0, 250), (0.12, 365), (0.42, 300), (0.6, 0), (0.95, 255), (1.08, 372), (1.45, 296), (1.9, 240)])
+        f0 = np.maximum(f0, 200.0)
+        amp = pontos(n, [(0, 0), (0.08, 1.0), (0.38, 0.6), (0.5, 0), (0.95, 0), (1.03, 0.85), (1.4, 0.55), (1.6, 0)])
+        troca = degrau_suave((tempo(n) % 0.95 - 0.1) / 0.3)
+        escala = 1.25
+        f1 = (700.0 - 300.0 * troca) * escala
+        f2 = (1200.0 - 420.0 * troca) * escala
+        f3 = (2550.0 - 250.0 * troca) * escala
+        aspereza, eco, corte, rt60, mistura = 0.38, 0.29, 1900.0, 3.0, 0.7
     else:
         # "bicho": sobe depressa, quebra para cima e cai devagar, rouco (a-uuu)
         n = amostras(1.95)
@@ -810,6 +864,9 @@ def gerar_chamado(v, rng):
     # rouquidão: as pregas vibram irregulares (modulação por ruído de 30-70 Hz)
     y *= amp * (1.0 + aspereza * ruido_em_banda(rng, 50.0, 40.0, n))
     y += 0.03 * np.max(np.abs(y)) * ruido_em_banda(rng, f2, 600.0, n) * amp
+    if v == 3:   # o estouro de ar quando a voz racha
+        estouro = np.exp(-0.5 * ((tempo(n) - 0.84) / 0.03) ** 2)
+        y += 0.35 * np.max(np.abs(y)) * rms_1(pf(rng.standard_normal(n), 900.0, 4500.0, 1)) * estouro
     seco = np.zeros(n + amostras(eco) + 10)
     somar(seco, y, 0.0)
     somar(seco, pb(y, 1200.0, 1), eco, 0.4)     # o eco de uma encosta
@@ -939,6 +996,10 @@ def gerar_sussurro_voz(v, rng):
         4: ("so te' ka la xi' nu:", 1.17, 0.95, 0.8, 0.16),          # 6, voz de criança, cantada
         5: ("ti sa ke' mo su fa' xe", 0.92, 0.80, 0.5, 0.10),        # 7, grave e atropelada
         6: ("ssa:' ho me ssi:", 1.04, 1.30, 1.0, 0.26),              # 4, arrastada, num lugar grande
+        7: ("ke' so ma", 0.98, 1.20, 0.4, 0.08),                     # 3, bem perto, quase no ouvido
+        8: ("xi' xi' na:", 1.12, 1.10, 0.6, 0.12),                   # 3, a mesma sílaba duas vezes
+        9: ("to' ma ri se nu", 0.94, 0.90, 0.7, 0.14),               # 5, grave, com a segunda voz
+        10: ("ha:' su ke'", 1.06, 1.40, 0.9, 0.22),                  # 3, começa num fôlego e para
     }[v]
     frase, escala, ritmo, rt60, mistura = receita
     y = sussurrar(rng, frase, escala, ritmo)
@@ -946,6 +1007,12 @@ def gerar_sussurro_voz(v, rng):
         outra = sussurrar(rng, frase, 1.16, ritmo * 0.97)
         y = ajustar_tamanho(y, len(outra) + amostras(0.24))
         somar(y, outra, 0.24, 0.4)
+    elif v == 9:   # a segunda voz vem antes, mais aguda, e some
+        outra = sussurrar(rng, frase, 1.22, ritmo * 1.04)
+        y = ajustar_tamanho(y, max(len(y), len(outra)) + amostras(0.1))
+        somar(y, outra * np.exp(-tempo(len(outra)) / 0.6), 0.0, 0.35)
+    elif v == 10:  # a voz para no meio da última sílaba: quebra seca
+        y[amostras(0.82 * len(y) / SR):] *= 0.0
     y = reverberar(y, rng, rt60, mistura, 5000.0, 0.008)
     dur = max(1.25, len(y) / SR - rt60 * 0.55)
     return acabar(y, -8.0, dur, 6.0, 180.0, corte_grave=120.0)
@@ -1064,8 +1131,16 @@ def gerar_sopro(v, rng):
     dur = 0.5
     n = amostras(dur)
     t = tempo(n)
-    env = (1.0 - np.exp(-t / 0.012)) * (0.4 + 0.6 * np.exp(-t / 0.07)) * np.clip((0.43 - t) / 0.2, 0.0, 1.0) ** 1.5
-    centro = 1000.0 + 2400.0 * np.exp(-t / 0.10)
+    # 1: um sopro só. 2: mais curto e mais agudo. 3: mais fraco e escuro, de longe da chama.
+    # 4: dois sopros curtos, o segundo mais forte (a chama não apagou de primeira).
+    fim, queda, brilho = {1: (0.43, 0.07, 2400.0), 2: (0.33, 0.05, 3200.0),
+                          3: (0.45, 0.10, 1500.0), 4: (0.45, 0.05, 2600.0)}[v]
+    env = (1.0 - np.exp(-t / 0.012)) * (0.4 + 0.6 * np.exp(-t / queda)) * np.clip((fim - t) / 0.2, 0.0, 1.0) ** 1.5
+    if v == 4:
+        t2 = np.clip(t - 0.2, 0.0, None)
+        env = 0.6 * env * (t < 0.17) + (1.0 - np.exp(-t2 / 0.01)) * (0.4 + 0.6 * np.exp(-t2 / 0.06)) \
+            * np.clip((fim - t) / 0.12, 0.0, 1.0) ** 1.5 * (t >= 0.2)
+    centro = 1000.0 + brilho * np.exp(-t / 0.10)
     jato = (ruido_em_banda(rng, centro, 2200.0, n) + 0.4 * ruido_em_banda(rng, 560.0, 300.0, n)
             + 0.35 * rms_1(pf(rng.standard_normal(n), 800.0, 7000.0, 1)))
     vento = rms_1(pb(rng.standard_normal(n), 170.0, 2)) * env ** 2
@@ -1157,19 +1232,26 @@ def gerar_pancada(v, rng):
     dur = 0.5
     n = amostras(dur)
     t = tempo(n)
-    if v == 1:   # parede de madeira: mais médios e alguma coisa solta que chacoalha
+    # 1, 3 e 5 em madeira; 2, 4 e 6 em pedra. Da 3 em diante (0.9.0-alpha33) a mesma parede
+    # muda de tamanho e o corpo que bate fica mais mole ou mais duro, para a pancada não ser sempre igual.
+    madeira = v % 2 == 1
+    if madeira:  # parede de madeira: mais médios e alguma coisa solta que chacoalha
         modos = [(62.0, 0.28, 0.8), (96.0, 0.22, 1.0), (141.0, 0.16, 0.9), (212.0, 0.11, 0.6),
                  (318.0, 0.08, 0.35), (455.0, 0.06, 0.2), (640.0, 0.045, 0.1)]
         contato, corte_baque = 0.007, 300.0
     else:        # parede de pedra: mais funda e mais seca, com areia caindo
         modos = [(52.0, 0.30, 0.6), (78.0, 0.24, 1.0), (112.0, 0.17, 1.0), (160.0, 0.10, 0.6), (236.0, 0.06, 0.25)]
         contato, corte_baque = 0.008, 220.0
+    if v > 2:
+        tamanho, mole = {3: (0.86, 1.5), 4: (1.12, 0.8), 5: (1.18, 1.0), 6: (0.9, 1.3)}[v]
+        modos = [(f * tamanho, d, g) for f, d, g in modos]
+        contato, corte_baque = contato * mole, corte_baque / mole
     nc = amostras(contato)
     forca = np.sin(np.pi * np.arange(nc) / nc) ** 2
     corpo = signal.fftconvolve(modos_amortecidos(rng, n, modos), forca)[:n]
     baque = signal.fftconvolve(pb(rng.standard_normal(n), corte_baque, 2) * np.exp(-t / 0.02), forca)[:n]
     y = pico_1(corpo) + 0.5 * pico_1(baque)
-    if v == 1:
+    if madeira:
         for atraso, g in ((0.031, 0.05), (0.058, 0.035), (0.097, 0.02)):
             solto = modos_amortecidos(rng, amostras(0.08), [(1150.0, 0.05, 1.0), (1900.0, 0.04, 0.7), (2750.0, 0.03, 0.4)])
             somar(y, solto, atraso, g)
@@ -1237,11 +1319,19 @@ def gerar_arranhar(v, rng):
         dur, material, golpes = 1.25, "madeira", [(0.03, 1.02, 1.0)]
     elif v == 2:   # três arranhões curtos e nervosos, o último mais forte
         dur, material, golpes = 0.95, "madeira", [(0.02, 0.19, 0.7), (0.29, 0.19, 0.8), (0.55, 0.27, 1.0)]
-    else:          # pedra: um longo, uma pausa, outro curto, e areia caindo
+    elif v == 3:   # pedra: um longo, uma pausa, outro curto, e areia caindo
         dur, material, golpes = 1.55, "pedra", [(0.03, 0.72, 1.0), (0.92, 0.4, 0.8)]
+    elif v == 4:   # madeira: dois longos e lentos, com uma pausa no meio (alguém que espera)
+        dur, material, golpes = 1.5, "madeira", [(0.03, 0.5, 0.8), (0.9, 0.55, 1.0)]
+    elif v == 5:   # pedra: três curtos e nervosos
+        dur, material, golpes = 0.9, "pedra", [(0.02, 0.15, 0.8), (0.25, 0.15, 0.9), (0.5, 0.22, 1.0)]
+    else:          # madeira: começa devagar e para de repente, no meio do arranhão
+        dur, material, golpes = 0.85, "madeira", [(0.03, 0.42, 0.7), (0.5, 0.3, 1.0)]
     y = np.zeros(amostras(dur))
     for inicio, d, g in golpes:
         somar(y, _arranhao(rng, d, material), inicio, g)
+    if v == 6:   # a unha para no meio: corte seco, só a sala continua
+        y[amostras(0.66):] = 0.0
     if material == "pedra":
         n = len(y)
         t = tempo(n)
@@ -1288,12 +1378,33 @@ def gerar_ranger(v, rng):
         forca = pontos(n, [(0, 0), (0.05, 0.7), (0.62, 0.8), (0.7, 0.0), (0.82, 0.0), (0.9, 0.8),
                            (1.6, 1.0), (1.82, 0.5), (1.87, 0)])
         y = _rangido(rng, taxa, forca, 1.0)
-    else:          # peça pequena sob tensão: estalos que aceleram e viram um guincho
+    elif v == 3:   # peça pequena sob tensão: estalos que aceleram e viram um guincho
         dur = 1.3
         n = amostras(dur)
         taxa = pontos(n, [(0, 7), (0.45, 16), (0.62, 60), (0.9, 190), (1.25, 150)])
         forca = pontos(n, [(0, 0.9), (0.45, 0.9), (0.62, 0.7), (0.9, 1.0), (1.15, 0.6), (1.24, 0)])
         y = _rangido(rng, taxa, forca, 1.7, 0.05)
+    elif v == 4:   # porta que começa a abrir e para no meio, como se alguém tivesse segurado
+        dur = 1.4
+        n = amostras(dur)
+        taxa = pontos(n, [(0, 12), (0.4, 26), (0.75, 44), (0.8, 44)])
+        forca = pontos(n, [(0, 0), (0.06, 0.75), (0.7, 0.9), (0.78, 0.9), (0.8, 0.0)])
+        y = _rangido(rng, taxa, forca, 1.05)
+    elif v == 5:   # duas tábuas cedendo uma depois da outra: dois passos de alguém pesado
+        dur = 1.7
+        n = amostras(dur)
+        taxa = pontos(n, [(0, 20), (0.3, 50), (0.55, 30), (0.85, 24), (1.15, 56), (1.45, 28)])
+        forca = pontos(n, [(0, 0), (0.05, 0.8), (0.3, 0.9), (0.55, 0.0), (0.85, 0.0), (0.9, 0.85),
+                           (1.15, 1.0), (1.45, 0.0)])
+        y = _rangido(rng, taxa, forca, 0.75)
+    else:          # peça grande sob tensão, devagar, que para seco num estalo
+        dur = 1.1
+        n = amostras(dur)
+        taxa = pontos(n, [(0, 9), (0.5, 22), (0.8, 40), (0.82, 40)])
+        forca = pontos(n, [(0, 0.7), (0.5, 0.9), (0.8, 1.0), (0.82, 0.0)])
+        y = _rangido(rng, taxa, forca, 0.9, 0.12)
+        estalo = modos_amortecidos(rng, amostras(0.1), [(520.0, 0.08, 1.0), (1100.0, 0.06, 0.7), (2300.0, 0.04, 0.4)])
+        somar(y, pico_1(estalo), 0.81, 1.1 * np.max(np.abs(y)))
     y = reverberar(y, rng, 0.5, 0.12, 3000.0, 0.008)
     return acabar(y, -7.0, dur, 3.0, 80.0, corte_grave=60.0)
 
@@ -1318,7 +1429,7 @@ def gerar_giz(v, rng):
         somar(y, risco(0.44, 1.0), 0.03)
         y = domar(y, 3.5)
         somar(y, toque(0.6 * np.max(np.abs(y))), 0.02)
-    else:        # dois traços curtos, um cruzando o outro
+    elif v == 2:  # dois traços curtos, um cruzando o outro
         dur = 0.62
         y = np.zeros(amostras(dur))
         somar(y, risco(0.17, 0.9), 0.03)
@@ -1327,6 +1438,22 @@ def gerar_giz(v, rng):
         pico = np.max(np.abs(y))
         somar(y, toque(0.5 * pico), 0.02)
         somar(y, toque(0.65 * pico), 0.29)
+    elif v == 3:  # três riscos curtos, como quem conta (0.9.0-alpha33)
+        dur = 0.68
+        y = np.zeros(amostras(dur))
+        for inicio, d, f in ((0.03, 0.12, 0.8), (0.24, 0.12, 0.9), (0.45, 0.15, 1.0)):
+            somar(y, risco(d, f), inicio)
+        y = domar(y, 3.5)
+        pico = np.max(np.abs(y))
+        for inicio in (0.02, 0.23, 0.44):
+            somar(y, toque(0.5 * pico), inicio)
+    else:         # um traço que trava no meio e recomeça
+        dur = 0.6
+        y = np.zeros(amostras(dur))
+        somar(y, risco(0.2, 1.0), 0.03)
+        somar(y, risco(0.22, 0.8), 0.33)
+        y = domar(y, 3.5)
+        somar(y, toque(0.6 * np.max(np.abs(y))), 0.02)
     y = reverberar(y, rng, 0.35, 0.08, 4000.0, 0.005)
     return acabar(y, -9.0, dur, 2.0, 50.0, corte_grave=120.0)
 
@@ -1400,11 +1527,21 @@ def gerar_sino_longe(v, rng):
         dur = 6.0
         y = badalada(rng, 220.0, dur, 16.0)
         vento, corte, rt60, mistura = 0.22, 2200.0, 2.6, 0.50
-    else:        # sino menor e rachado, quase um mi; duas badaladas, bem mais longe
+    elif v == 2:  # sino menor e rachado, quase um mi; duas badaladas, bem mais longe
         dur = 5.6
         y = badalada(rng, hz("E4") * cents(-32.0), dur, 11.0, rachado=0.6)
         somar(y, badalada(rng, hz("E4") * cents(-32.0), dur - 2.3, 11.0, rachado=0.6), 2.3, 0.7)
         vento, corte, rt60, mistura = 0.4, 1500.0, 3.0, 0.66
+    elif v == 3:  # o sino grande, duas badaladas, tão longe que quase não chega (0.9.0-alpha33)
+        dur = 5.8
+        y = badalada(rng, 220.0 * cents(-15.0), dur, 14.0)
+        somar(y, badalada(rng, 220.0 * cents(-15.0), dur - 2.9, 14.0), 2.9, 0.85)
+        vento, corte, rt60, mistura = 0.5, 1200.0, 3.2, 0.72
+    else:         # sino pequeno, uma badalada, e alguém segura o sino: o som morre de uma vez
+        dur = 5.0
+        y = badalada(rng, hz("A4") * cents(-20.0), dur, 9.0, rachado=0.25)
+        y *= 1.0 - 0.94 * degrau_suave((tempo(len(y)) - 1.1) / 0.09)
+        vento, corte, rt60, mistura = 0.3, 1900.0, 2.4, 0.5
     n = len(y)
     y = ao_longe(y, rng, corte, rt60, mistura, 0.06)[:n]
     y *= 1.0 + vento * np.clip(lento(rng, n, 0.7), -2.0, 2.0)     # o vento traz e leva o som
@@ -1421,12 +1558,18 @@ def gerar_vento_oco(v, rng):
         dur, picos, f_res, largura, a3, a5, ar, bate = 6.0, [(2.6, 1.25, 1.0)], 172.0, 28.0, 0.35, 0.15, 0.30, 0.0
     elif v == 2:   # fresta estreita: assobia, duas rajadas
         dur, picos, f_res, largura, a3, a5, ar, bate = 5.0, [(1.3, 0.6, 0.7), (3.2, 0.75, 1.0)], 430.0, 22.0, 0.22, 0.08, 0.22, 0.0
-    else:          # vão largo, mais sopro que nota, e alguma coisa solta batendo
+    elif v == 3:   # vão largo, mais sopro que nota, e alguma coisa solta batendo
         dur, picos, f_res, largura, a3, a5, ar, bate = 7.0, [(1.8, 0.8, 0.6), (3.9, 1.0, 1.0), (5.6, 0.6, 0.5)], 255.0, 80.0, 0.3, 0.2, 0.55, 0.35
+    elif v == 4:   # oco fundo, duas rajadas, e a coisa solta batendo devagar (0.9.0-alpha33)
+        dur, picos, f_res, largura, a3, a5, ar, bate = 6.5, [(1.6, 0.9, 0.8), (4.4, 1.0, 1.0)], 140.0, 35.0, 0.3, 0.12, 0.35, 0.25
+    else:          # fresta fina que assobia e para de uma vez, como se alguém tapasse
+        dur, picos, f_res, largura, a3, a5, ar, bate = 4.6, [(1.5, 0.7, 0.8), (2.7, 0.45, 1.0)], 560.0, 18.0, 0.18, 0.06, 0.2, 0.0
     n = amostras(dur)
     t = tempo(n)
     vel = sum(alt * np.exp(-0.5 * ((t - tc) / larg) ** 2) for tc, larg, alt in picos)
     vel = np.clip(vel * (1.0 + 0.12 * lento(rng, n, 2.5) + 0.06 * lento(rng, n, 9.0)), 0.0, None)
+    if v == 5:   # tapada: o vento acaba em vinte milésimos, no meio da segunda rajada
+        vel *= 1.0 - degrau_suave((t - 2.75) / 0.02)
     centro = f_res * (0.82 + 0.36 * vel)
     oco = (ruido_em_banda(rng, centro, largura, n) * vel ** 1.6
            + a3 * ruido_em_banda(rng, 3.0 * centro, 2.0 * largura, n) * vel ** 2.2
@@ -1453,13 +1596,18 @@ def gerar_zumbido(v, rng):
     n = amostras(dur)
     t = tempo(n)
     env = degrau_suave(t / 1.3) * degrau_suave((dur - 0.05 - t) / 1.9)
+    # 1: os dois ouvidos. 2: mais grave, quase só no esquerdo. 3: mais agudo, quase só no direito
+    # (0.9.0-alpha33: o zumbido num ouvido só é o que se sente depois de um susto de um lado).
+    pares, ganhos = {1: (((7230.0, 2.1), (7231.0, -2.6)), (1.0, 1.0)),
+                     2: (((6120.0, 1.7), (6121.5, -2.2)), (1.0, 0.18)),
+                     3: (((8410.0, 2.4), (8408.0, -1.9)), (0.15, 1.0))}[v]
     lados = []
-    for base, vizinho in ((7230.0, 2.1), (7231.0, -2.6)):
+    for (base, vizinho), ganho in zip(pares, ganhos):
         deriva = DOIS_PI * np.cumsum(3.0 * lento(rng, n, 0.4)) / SR
         tom = np.sin(DOIS_PI * base * t + deriva) + 0.28 * np.sin(DOIS_PI * (base + vizinho) * t + deriva + 1.0)
         tom += 0.09 * np.sin(DOIS_PI * (base * 1.094) * t + 2.0) * degrau_suave((t - 0.8) / 1.5)
         abafado = rms_1(pb(rng.standard_normal(n), 260.0, 2))
-        lados.append((tom + 0.05 * abafado) * env)
+        lados.append(ganho * (tom + 0.05 * abafado) * env)
     return acabar(np.stack(lados, axis=1), -18.0, dur, 20.0, 100.0, corte_grave=40.0)
 
 
@@ -1803,10 +1951,10 @@ class Som:
 
 
 CATALOGO = [
-    Som("assobio", 3, 1, (2.5, 5.0), gerar_assobio,
-        o_que_e="alguém assobiando de longe um pedaço do tema (compassos 1-2, 5-6 e 3-4)"),
-    Som("cantarolar", 2, 1, (4.0, 6.0), gerar_cantarolar,
-        o_que_e="o tema cantarolado de boca fechada (uma e duas oitavas abaixo)"),
+    Som("assobio", 6, 1, (2.5, 5.0), gerar_assobio,
+        o_que_e="alguém assobiando de longe um pedaço do tema (compassos 1-2, 5-6, 3-4 e 7-8; um que para no meio; um com uma nota errada)"),
+    Som("cantarolar", 4, 1, (4.0, 6.0), gerar_cantarolar,
+        o_que_e="o tema cantarolado de boca fechada (uma e duas oitavas abaixo; a 4 para antes do fim)"),
     Som("caixa_musica", 1, 1, (20.0, 20.0), gerar_caixa_musica, stream=True,
         o_que_e="o tema inteiro, limpo, a 96 bpm, com ritardando no fim"),
     Som("caixa_gasta", 2, 1, (20.0, 28.0), gerar_caixa_gasta, stream=True,
@@ -1815,36 +1963,36 @@ CATALOGO = [
         o_que_e="três notas do tema e um tranco metálico"),
     Som("batimento", 2, 1, (0.8, 0.8), gerar_batimento,
         o_que_e="um batimento de coração (tum-tum): calmo e disparado"),
-    Som("arranhar", 3, 1, (0.8, 1.6), gerar_arranhar,
-        o_que_e="unhas arranhando madeira (longo; três curtos) e pedra"),
-    Som("pancada", 2, 1, (0.5, 0.5), gerar_pancada,
-        o_que_e="batida pesada e surda numa parede (madeira; pedra)"),
-    Som("sussurro_voz", 6, 1, (1.2, 2.5), gerar_sussurro_voz,
-        o_que_e="frases sussurradas sem sentido, de 3 a 7 sílabas"),
-    Som("chamado", 2, 1, (2.0, 3.0), gerar_chamado,
-        o_que_e="um chamado distante, entre bicho e gente"),
+    Som("arranhar", 6, 1, (0.8, 1.6), gerar_arranhar,
+        o_que_e="unhas arranhando madeira e pedra (longos, curtos, com pausa; a 6 para no meio)"),
+    Som("pancada", 6, 1, (0.5, 0.5), gerar_pancada,
+        o_que_e="batida pesada e surda numa parede (ímpares em madeira, pares em pedra, de tamanhos diferentes)"),
+    Som("sussurro_voz", 10, 1, (1.2, 2.5), gerar_sussurro_voz,
+        o_que_e="frases sussurradas sem sentido, de 3 a 7 sílabas (a 10 para no meio)"),
+    Som("chamado", 5, 1, (2.0, 3.0), gerar_chamado,
+        o_que_e="um chamado distante, entre bicho e gente (a 3 racha a voz; a 5 é cortada no meio)"),
     Som("voz_perto", 3, 1, (0.9, 2.6), gerar_voz_perto,
         o_que_e="a voz dele de perto: rosnado seco (1, 2) e grito curto com rosnado (3); de gravação CC0 (ver fontes/)"),
     Som("voz_longe", 3, 1, (2.4, 4.6), gerar_voz_longe,
         o_que_e="a voz dele de longe: grito abafado, com sala (1, 2) e rosnado que vira grito (3); de gravação CC0"),
-    Som("sino_longe", 2, 1, (5.0, 6.0), gerar_sino_longe, stream=True,
-        o_que_e="um sino tocando longe (grande, uma badalada; rachado, duas)"),
-    Som("vento_oco", 3, 1, (4.0, 7.0), gerar_vento_oco, stream=True,
-        o_que_e="rajada de vento numa fresta, com ressonância oca"),
-    Som("zumbido", 1, 2, (4.0, 4.0), gerar_zumbido,
-        o_que_e="zumbido de ouvido, bem baixo"),
-    Som("ranger", 3, 1, (0.8, 2.0), gerar_ranger,
-        o_que_e="madeira rangendo (tábua, porta, peça sob tensão)"),
-    Som("sopro", 1, 1, (0.5, 0.5), gerar_sopro,
-        o_que_e="alguém soprando uma chama"),
+    Som("sino_longe", 4, 1, (5.0, 6.0), gerar_sino_longe, stream=True,
+        o_que_e="um sino tocando longe (grande; rachado; grande e muito longe; pequeno, segurado)"),
+    Som("vento_oco", 5, 1, (4.0, 7.0), gerar_vento_oco, stream=True,
+        o_que_e="rajada de vento numa fresta, com ressonância oca (a 5 para de uma vez)"),
+    Som("zumbido", 3, 2, (4.0, 4.0), gerar_zumbido,
+        o_que_e="zumbido de ouvido, bem baixo (os dois ouvidos; só o esquerdo; só o direito)"),
+    Som("ranger", 6, 1, (0.8, 2.0), gerar_ranger,
+        o_que_e="madeira rangendo (tábua, porta, peça sob tensão; porta que para; dois passos; estalo seco)"),
+    Som("sopro", 4, 1, (0.5, 0.5), gerar_sopro,
+        o_que_e="alguém soprando uma chama (curto, longe, duas vezes)"),
     Som("apagao", 1, 2, (2.5, 2.5), gerar_apagao,
         o_que_e="tudo some: ruído que cresce invertido, corte seco, grave que desce"),
     Som("despertar", 1, 2, (1.5, 1.5), gerar_despertar,
         o_que_e="acordar de repente: inspiração brusca"),
     Som("tigela", 1, 1, (0.6, 0.6), gerar_tigela,
         o_que_e="cerâmica raspando e batendo de leve"),
-    Som("giz", 2, 1, (0.4, 0.7), gerar_giz,
-        o_que_e="giz riscando pedra (um traço; dois traços)"),
+    Som("giz", 4, 1, (0.4, 0.7), gerar_giz,
+        o_que_e="giz riscando pedra (um traço; dois; três; um que trava)"),
     Som("sonho", 1, 2, (8.0, 8.0), gerar_sonho, stream=True,
         o_que_e="passagem para um sonho: acorde suave que desafina e afunda"),
     Som("fundo_grave", 0, 2, (48.0, 48.0), gerar_fundo_grave, stream=True, loop=True,
