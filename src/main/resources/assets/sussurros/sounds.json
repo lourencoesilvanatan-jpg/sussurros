@@ -321,5 +321,13 @@
       "sussurros:voz_longe_2",
       "sussurros:voz_longe_3"
     ]
+  },
+  "casa_noite": {
+    "sounds": [
+      {
+        "name": "sussurros:casa_noite",
+        "stream": true
+      }
+    ]
   }
 }

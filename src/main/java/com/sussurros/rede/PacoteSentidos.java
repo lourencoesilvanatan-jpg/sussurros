@@ -28,6 +28,11 @@ public record PacoteSentidos(float peso, float vigia, float caca, float neblina,
 	public static final int FLAG_SEM_MUSICA = 4;
 	/** O Véu: bichos, amigos e tudo o que é entidade deixam de aparecer. Só o Hóspede aparece. */
 	public static final int FLAG_VEU = 8;
+	/**
+	 * Em casa, de noite, debaixo de teto e com luz acesa: o cliente toca o som de casa (0.9.0-alpha34). É o
+	 * "normal" da casa; quando ele falta (o silêncio do mod, a caçada), a falta é o sinal.
+	 */
+	public static final int FLAG_CASA = 16;
 
 	public static final PacoteSentidos NEUTRO = new PacoteSentidos(0, 0, 0, 0, 0);
 

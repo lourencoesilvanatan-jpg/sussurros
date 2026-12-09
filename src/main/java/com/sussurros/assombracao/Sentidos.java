@@ -1,6 +1,7 @@
 package com.sussurros.assombracao;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.LightLayer;
 
 import com.sussurros.entidade.HospedeEntity;
 import com.sussurros.rede.PacoteSentidos;
@@ -73,12 +74,36 @@ final class Sentidos {
 		if (tick < e.semMusicaAte) {
 			flags |= PacoteSentidos.FLAG_SEM_MUSICA;
 		}
+		if (somDeCasa(e.contexto == ContextoMundo.Tipo.CASA, noite, comTeto(p), luzDeBloco(p), caca,
+				(flags & PacoteSentidos.FLAG_SEM_MUSICA) != 0)) {
+			flags |= PacoteSentidos.FLAG_CASA;
+		}
 		if (Veu.ativo(e, tick)) {
 			peso = Math.max(peso, VEU_PESO);
 			neblina = Math.max(neblina, VEU_NEBLINA);
-			flags |= VEU_FLAGS;
+			flags = (flags | VEU_FLAGS) & ~PacoteSentidos.FLAG_CASA;
 		}
 		return new PacoteSentidos(limitar01(peso), limitar01(vigia), limitar01(caca), limitar01(neblina), flags);
+	}
+
+	/** Luz de bloco a partir da qual a casa conta como "com luz acesa" (uma tocha a uns sete blocos). */
+	static final int LUZ_DE_CASA = 7;
+
+	/**
+	 * O som de casa (0.9.0-alpha34): em casa, de noite, debaixo de teto, com luz acesa, sem caçada e sem o
+	 * silêncio do mod. O silêncio e a caçada o calam de propósito: a falta dele é o que se sente. Função pura.
+	 * O Véu também o cala, porque tira o FLAG_CASA junto com o resto (ver {@link #veuAgora}).
+	 */
+	static boolean somDeCasa(boolean emCasa, boolean noite, boolean comTeto, int luz, float caca, boolean silencio) {
+		return emCasa && noite && comTeto && luz >= LUZ_DE_CASA && caca <= 0.0F && !silencio;
+	}
+
+	private static boolean comTeto(ServerPlayer p) {
+		return !p.level().canSeeSky(p.blockPosition().above());
+	}
+
+	private static int luzDeBloco(ServerPlayer p) {
+		return p.level().getBrightness(LightLayer.BLOCK, p.blockPosition());
 	}
 
 	static final float VEU_PESO = 0.9F;
@@ -92,7 +117,8 @@ final class Sentidos {
 	static void veuAgora(ServerPlayer p, EstadoJogador e, boolean aberto) {
 		PacoteSentidos a = e.sentidos != null ? e.sentidos : PacoteSentidos.NEUTRO;
 		e.sentidos = aberto
-				? new PacoteSentidos(Math.max(a.peso(), VEU_PESO), a.vigia(), a.caca(), Math.max(a.neblina(), VEU_NEBLINA), a.flags() | VEU_FLAGS)
+				? new PacoteSentidos(Math.max(a.peso(), VEU_PESO), a.vigia(), a.caca(), Math.max(a.neblina(), VEU_NEBLINA),
+						(a.flags() | VEU_FLAGS) & ~PacoteSentidos.FLAG_CASA)
 				: new PacoteSentidos(Math.min(a.peso(), 0.66F), a.vigia(), a.caca(), 0, a.flags() & ~VEU_FLAGS);
 		Rede.enviar(p, e.sentidos);
 	}

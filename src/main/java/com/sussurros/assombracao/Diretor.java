@@ -356,6 +356,15 @@ public final class Diretor {
 		return estado(p).sentidos;
 	}
 
+	/**
+	 * Os sentidos deste jogador agora, como se fosse (ou não) noite (só para os testes): os testes rodam todos no
+	 * mesmo mundo, e mudar a hora dele derrubaria os vizinhos.
+	 */
+	public static PacoteSentidos sentidosParaTeste(ServerPlayer p, boolean noite) {
+		EstadoJogador e = estado(p);
+		return Sentidos.calcular(p, e, Memoria.de(p).get(Memoria.FASE), false, noite, p.level().getGameTime());
+	}
+
 	/** Quantos vestígios este jogador tem guardados (só para os testes). */
 	public static int vestigiosParaTeste(ServerPlayer p) {
 		return Vestigios.de(p).quantidade();

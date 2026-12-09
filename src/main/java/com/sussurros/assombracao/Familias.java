@@ -81,7 +81,7 @@ final class Familias {
 
 	static Familia de(Pressagio pr) {
 		return switch (pr) {
-			case PASSO_DISTANTE, ECO_TARDIO, RUIDO_NA_PAREDE -> Familia.SOM;
+			case PASSO_DISTANTE, ECO_TARDIO, RUIDO_NA_PAREDE, CAVERNA_FORA_DE_HORA -> Familia.SOM;
 			case ANIMAIS_VAZIO, ANIMAIS_JOGADOR, ANIMAIS_MOVIMENTO -> Familia.CORPO;
 			case CINZA_NO_RASTRO -> Familia.MARCA;
 			case LUZ_DISTANTE -> Familia.LUZ;

@@ -35,12 +35,20 @@ final class TrilhaCliente {
 		PULSO(ModSons.Som.CACA_PULSO),
 		CORDAS(ModSons.Som.CACA_CORDAS),
 		TEMA(ModSons.Som.CACA_TEMA),
-		AVESSO(ModSons.Som.AVESSO_AR);
+		AVESSO(ModSons.Som.AVESSO_AR),
+		/** O som de casa (0.9.0-alpha34). É "Ambiente", e não "Criaturas hostis": o silêncio do mod tem de calá-lo. */
+		CASA(ModSons.Som.CASA_NOITE, SoundSource.AMBIENT);
 
 		final ModSons.Som som;
+		final SoundSource fonte;
 
 		Camada(ModSons.Som som) {
+			this(som, SoundSource.HOSTILE);
+		}
+
+		Camada(ModSons.Som som, SoundSource fonte) {
 			this.som = som;
+			this.fonte = fonte;
 		}
 	}
 
@@ -51,6 +59,12 @@ final class TrilhaCliente {
 
 	private static int ateBatimento;
 	private static int ateCortarMusica;
+	/**
+	 * Quando o servidor cala o "Ambiente" (o silêncio do mod), o som de casa para junto, e não volta logo:
+	 * fica calado o tempo de um silêncio (15 s). Voltar no segundo seguinte desfaria o silêncio.
+	 */
+	private static final int CASA_CALADA = 300;
+	private static int casaCaladaPor;
 	/** A variação da perseguição em curso (0.9.0-alpha27): 0 a 5, altura = ALTURAS[v / 2], sinos antes se ímpar. */
 	private static final float[] ALTURAS = {0.94F, 1.0F, 1.06F};
 	private static int variacao = 2;
@@ -72,6 +86,10 @@ final class TrilhaCliente {
 		ALVOS[Camada.CORDAS.ordinal()] = (sinosAntes ? suave(caca, 0.7F, 1.0F) : suave(caca, 0.45F, 0.85F)) * 0.4F;
 		ALVOS[Camada.TEMA.ordinal()] = (sinosAntes ? suave(caca, 0.45F, 0.85F) : suave(caca, 0.7F, 1.0F)) * 0.3F;
 		ALVOS[Camada.AVESSO.ordinal()] = SentidosCliente.noAvesso() ? 0.75F : 0.0F;
+		if (casaCaladaPor > 0) {
+			casaCaladaPor--;
+		}
+		ALVOS[Camada.CASA.ordinal()] = SentidosCliente.tem(PacoteSentidos.FLAG_CASA) && casaCaladaPor <= 0 ? 0.6F : 0.0F;
 
 		boolean perseguicao = ALVOS[Camada.PULSO.ordinal()] > 0.0F;
 		if (perseguicao && ATIVAS[Camada.PULSO.ordinal()] == null && ATIVAS[Camada.CORDAS.ordinal()] == null
@@ -84,6 +102,10 @@ final class TrilhaCliente {
 			Laco laco = ATIVAS[i];
 			if (laco != null && (laco.isStopped() || (laco.idade > 40 && !mc.getSoundManager().isActive(laco)))) {
 				// Parou por conta própria, ou o jogo a parou (recarregar recursos, "parar todos os sons").
+				if (c == Camada.CASA && !laco.isStopped() && ALVOS[i] > 0.0F) {
+					casaCaladaPor = CASA_CALADA;
+					ALVOS[i] = 0.0F;
+				}
 				laco.encerrar();
 				laco = null;
 				ATIVAS[i] = null;
@@ -93,7 +115,7 @@ final class TrilhaCliente {
 			if (laco == null && precisa) {
 				SoundEvent evento = ModSons.evento(c.som);
 				if (evento != null) {
-					laco = new Laco(evento, i, daPerseguicao ? ALTURAS[variacao / 2] : 1.0F);
+					laco = new Laco(evento, c.fonte, i, daPerseguicao ? ALTURAS[variacao / 2] : 1.0F);
 					ATIVAS[i] = laco;
 					mc.getSoundManager().play(laco);
 				}
@@ -146,9 +168,10 @@ final class TrilhaCliente {
 		private int mudoHa;
 		int idade;
 
-		Laco(SoundEvent evento, int indice, float altura) {
+		Laco(SoundEvent evento, SoundSource fonte, int indice, float altura) {
 			// "Criaturas hostis", e não "ambiente": o silêncio do mod corta o ambiente do jogo, e a trilha ficaria muda.
-			super(evento, SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
+			// A exceção é o som de casa, que deve calar com o silêncio (ver Camada.CASA).
+			super(evento, fonte, SoundInstance.createUnseededRandom());
 			this.indice = indice;
 			this.looping = true;
 			this.delay = 0;

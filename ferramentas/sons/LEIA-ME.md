@@ -53,7 +53,7 @@ Nos loops a emenda é medida de três jeitos: o **salto** do último valor para 
 - As três camadas de perseguição têm exatamente 19,2 s (846.720 amostras, 32 tempos a 100 bpm) e começam juntas. O primeiro tempo cai **20 ms depois** do início do arquivo, nas três: assim a emenda fica no respiro antes do tempo forte.
 - As outras camadas em loop são giradas para a emenda cair no seu momento mais calmo.
 - Cada som novo ainda precisa ser registrado em `ModSons.java` e ganhar a legenda `subtitles.sussurros.<nome>` nos arquivos de `lang/`.
-- **Não rode o script inteiro só para acrescentar um som.** Ele reescreve o `sounds.json` a partir do catálogo, e as entradas das camadas em loop e da `caixa_gasta` estão diferentes do catálogo de propósito desde a alpha1 (as camadas não têm legenda): `--conferir` acusa essas sete diferenças desde então. Para um som novo, rode `--so <nome>` (não mexe no `sounds.json`) e acrescente a entrada à mão.
+- **Não rode o script inteiro só para acrescentar um som.** Ele reescreve o `sounds.json` a partir do catálogo, e as entradas das camadas em loop e da `caixa_gasta` estão diferentes do catálogo de propósito desde a alpha1 (as camadas não têm legenda): `--conferir` acusa essas diferenças desde então (oito desde a alpha34, com a `casa_noite`). Para um som novo, rode `--so <nome>` (não mexe no `sounds.json`) e acrescente a entrada à mão.
 
 ## Tabela de sons
 
@@ -87,6 +87,7 @@ Nos loops a emenda é medida de três jeitos: o **salto** do último valor para 
 | `caca_cordas` | `caca_cordas.ogg` | estéreo, stream | 19,2 | loop de perseguição, camada 2: cordas dissonantes em trêmulo |
 | `caca_tema` | `caca_tema.ogg` | estéreo, stream | 19,2 | loop de perseguição, camada 3: pedaços do tema em sinos graves |
 | `avesso_ar` | `avesso_ar.ogg` | estéreo, stream | 64,0 | loop: ambiente de um lugar morto, tocado ao contrário |
+| `casa_noite` | `casa_noite.ogg` | estéreo, stream | 48,0 | loop: dentro de casa, de noite (vento atrás da parede, grilo na janela, madeira) |
 
 ## O tema
 

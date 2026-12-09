@@ -23,6 +23,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -296,6 +297,10 @@ final class Atmosfera {
 			opcoes.add(Pressagio.ANIMAIS_MOVIMENTO);
 		}
 		if (subterraneo || noite) opcoes.add(Pressagio.LUZ_DISTANTE);
+		if (cavernaForaDeHora(subterraneo, e.contexto == ContextoMundo.Tipo.CASA, noite,
+				!level.canSeeSky(p.blockPosition().above()), level.getBrightness(LightLayer.BLOCK, p.blockPosition()))) {
+			opcoes.add(Pressagio.CAVERNA_FORA_DE_HORA);
+		}
 		if (opcoes.isEmpty()) return false;
 
 		// Evita repetir o mesmo presságio recentemente sem precisar de outro sistema de peso.
@@ -338,7 +343,32 @@ final class Atmosfera {
 						Diretor.volumePara(p, pt.x, pt.y, pt.z, 0.36F), 0.88F);
 				yield gastar(e, Familia.RUIDO, 1.0, seg, rnd, 120, 240);
 			}
+			case CAVERNA_FORA_DE_HORA -> cavernaForaDeHora(p, e, seg, rnd);
 		};
+	}
+
+	/** Luz de bloco a partir da qual, debaixo da terra, o som de caverna do jogo já não tocaria sozinho. */
+	static final int LUZ_ACESA = 10;
+
+	/**
+	 * Onde o som de caverna do jogo está fora de hora (0.9.0-alpha34): debaixo da terra com luz acesa (o jogo só
+	 * o toca no escuro), ou em casa, de noite, debaixo de teto (o jogo nunca o toca ali). Função pura.
+	 */
+	static boolean cavernaForaDeHora(boolean subterraneo, boolean emCasa, boolean noite, boolean comTeto, int luz) {
+		return (subterraneo && luz >= LUZ_ACESA) || (emCasa && noite && comTeto);
+	}
+
+	/**
+	 * O próprio som de caverna do jogo, de um ponto atrás e de lado, de seis a dez blocos, no volume em que o jogo
+	 * o toca. Vai em "Criaturas hostis": o silêncio do mod (que às vezes vem junto com um presságio) cortaria o
+	 * "Ambiente" no instante seguinte. Só o alvo ouve.
+	 */
+	private static boolean cavernaForaDeHora(ServerPlayer p, EstadoJogador e, long seg, RandomSource rnd) {
+		if (!disponivel(e, Familia.RUIDO, 1.0, seg)) return false;
+		Vec3 pt = pontoRelativo(p, 110 + rnd.nextDouble() * 140, 6 + rnd.nextDouble() * 4);
+		ModSons.tocarEventoPara(p, SoundEvents.AMBIENT_CAVE.value(), SoundSource.HOSTILE,
+				pt.x, p.getEyeY(), pt.z, 0.9F, 0.8F + rnd.nextFloat() * 0.4F);
+		return gastar(e, Familia.RUIDO, 1.0, seg, rnd, 120, 240);
 	}
 
 	private static boolean tentarMicrocena(ServerLevel level, ServerPlayer p, Memoria m, EstadoJogador e, int fase,
