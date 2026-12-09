@@ -490,6 +490,24 @@ public final class Avesso {
 		return podeVirarAqui(p.level(), p, Memoria.de(p), Diretor.estadoParaTeste(p));
 	}
 
+	/** Só para os testes: o que a saída pela porta está vendo agora (para a mensagem de um teste que falha). */
+	public static String saidaParaTeste(ServerPlayer p) {
+		EstadoJogador e = Diretor.estadoParaTeste(p);
+		ServerLevel level = p.level();
+		BlockPos acima = null;
+		for (int y = Mth.floor(p.getEyeY()) + 1; y < Mth.floor(p.getEyeY()) + 40 && acima == null; y++) {
+			BlockPos pos = new BlockPos(p.getBlockX(), y, p.getBlockZ());
+			if (!level.getBlockState(pos).isAir()) {
+				acima = pos;
+			}
+		}
+		return String.format(Locale.ROOT, "virada=%s saindo=%s ate=%d desde=%d agora=%d altura=%d olho=%.2f pos=%s acima=%s %s",
+				e.avessoVirada, e.avessoSaindo, e.avessoAte, e.avessoDesde, level.getGameTime(),
+				level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()), p.getEyeY(),
+				p.blockPosition().toShortString(), acima == null ? "nada" : acima.toShortString(),
+				acima == null ? "" : level.getBlockState(acima).toString());
+	}
+
 	/** Só para os testes: o Véu aberto agora já deixou a casa copiada do outro lado? */
 	public static boolean viradaPreparadaParaTeste(ServerPlayer p) {
 		return Diretor.estadoParaTeste(p).veuVirada;

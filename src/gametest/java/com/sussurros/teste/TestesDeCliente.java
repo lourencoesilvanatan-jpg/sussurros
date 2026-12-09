@@ -525,7 +525,7 @@ public class TestesDeCliente implements FabricClientGameTest {
 		context.waitTicks(40);
 		mundo.getServer().runOnServer(server -> {
 			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
-			conferir(p.level() == server.overworld(), "saindo da casa deveria ter voltado: está em " + p.level().dimension());
+			conferir(p.level() == server.overworld(), "saindo da casa deveria ter voltado: está em " + p.level().dimension() + " " + Avesso.saidaParaTeste(p));
 			conferir(p.blockPosition().equals(new BlockPos(porta.getX(), partida.getY(), porta.getZ() + 2)),
 					"deveria voltar no mesmo ponto em que saiu: " + p.blockPosition());
 			conferir(Memoria.de(p).get("avesso_dentro") == 0, "não deveria estar marcado como lá dentro");
