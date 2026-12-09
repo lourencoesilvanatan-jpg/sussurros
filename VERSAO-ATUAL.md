@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha33
+
+Só som. Os sons do mod que você mais ouve ganharam mais versões, para não repetirem tanto, e algumas legendas mudaram. O ritmo, os momentos fortes, os itens e os lugares não mudam. Não mexe no momento da alpha26 e da alpha27.
+
 ## 0.9.0-alpha32
 
 Mais uma resposta ao "demorou pra acontecer", por outro lado: o momento mais forte das fases avançadas às vezes ficava para muito depois por um detalhe de relógio, e não fica mais. Ir ver de onde veio uma coisa passa a valer a pena de vez em quando. E entram **duas teclas** que só servem para você me contar o que sentiu, na hora: **K** quando alguma coisa te assustar de verdade, **J** quando sentir que está parado demais. Elas não mudam nada no jogo (dá para trocar as teclas em Opções, Controles). Não entra item nem lugar novo.

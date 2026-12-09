@@ -2389,3 +2389,30 @@ A regra: **a marca nunca muda o jogo.** Se "tá parado" passasse a apressar o Di
 - **Se a noite ficou mais forte, e se o item assusta ou só confunde.** Ninguém jogou.
 - **A sessão sintética ainda não rodou com isto.** Ela mede o pico (quando a ameaça veio, o tempo em `ESCALANDO`); o item quase nunca aparece nela, porque os jogadores de mentira têm a barra vazia (`REFERENTE sem_item`).
 - **As teclas só existem no cliente.** A compilação passou e o job de fotos carrega o cliente, mas nenhuma foto mostra o menu de controles.
+
+## O som, parte 1 (0.9.0-alpha33, 09/12/2026)
+
+Primeiro passo do foco no som que a `pesquisa/2026-12-09-pesquisa-aprofundada.md` propôs (seção do som, propostas 1, 2 e 4). Nada de ritmo, nada da caçada (o marco da alpha26/27 continua valendo), nenhum som novo de evento: só os sons que ele mais ouve, com mais versões, algumas delas "quebradas", e legendas que não entregam a fonte.
+
+**Mais versões.** O cliente sorteia a versão (`sounds.json`), então mudar a quantidade não toca no sorteio do servidor. As versões antigas saem idênticas, byte por byte (cada versão tem o seu gerador pela chave `(nome, v)`). De 33 arquivos para 66 nestes doze:
+
+| som | antes | agora | o que entrou |
+|---|---|---|---|
+| assobio | 3 | 6 | compassos 7-8; um que **para no meio** da quarta nota; um com o sol sustenido trocado por sol (a nota errada) |
+| cantarolar | 2 | 4 | compassos 5-6 de mulher, mais perto e desafinada; 6-7 de homem, que para antes do fim |
+| arranhar | 3 | 6 | madeira lenta com pausa; pedra em três curtos; madeira que **para seca** no meio |
+| pancada | 2 | 6 | a mesma madeira e pedra, com paredes de outro tamanho e corpo mais mole ou mais duro |
+| sussurro_voz | 6 | 10 | uma quase no ouvido; uma com a mesma sílaba duas vezes; uma com a segunda voz **antes**; uma **cortada** na última sílaba |
+| chamado | 2 | 5 | "gente" em que a voz **racha** para cima (salto de quase uma oitava e estouro de ar); "bicho" duas vezes, como quem responde; "gente" **cortada** no meio, só o eco continua |
+| sino_longe | 2 | 4 | o grande, duas vezes, quase sem chegar; um pequeno que **alguém segura** (o som morre de uma vez) |
+| vento_oco | 3 | 5 | oco fundo com coisa solta; fresta que **para de uma vez**, como se alguém tapasse |
+| zumbido | 1 | 3 | mais grave quase só no esquerdo; mais agudo quase só no direito (o zumbido de um lado depois de um susto daquele lado) |
+| ranger | 3 | 6 | porta que **para** no meio; duas tábuas, dois passos pesados; peça grande que para num estalo seco |
+| sopro | 1 | 4 | curto e agudo; fraco e escuro, de longe; dois sopros (a chama não apagou de primeira) |
+| giz | 2 | 4 | três riscos, como quem conta; um traço que trava e recomeça |
+
+**As quebras.** O que alarma no som é o que não é limpo: a voz que racha, o som que para quando não devia (os gritos de alarme dos bichos usam isso, e o ouvido de gente também). Em cada som marcado em negrito, o corte é seco, e a sala (a reverberação) continua um instante: é o "alguém parou", não um defeito do arquivo. Medido nos arquivos: queda de 20 a 60 dB em 40 ms no ponto do corte (no chamado e no sino a sala segura mais, de 10 a 15 dB).
+
+**As legendas.** Sete legendas trocaram a fonte pelo que um ouvido assustado ouve: "Algo raspa" (arranhar), "Algo bate" (pancada), "Uma voz baixa, perto" (sussurro), "Alguém chama?" (chamado), "Algo cede" (ranger), "Um sopro, perto" (sopro), "Algo risca" (giz). Continuam existindo (quem joga sem som depende delas). A "Respiração" fica como está (um teste a confere), e as da caçada, das caixinhas e dos itens não mudam.
+
+**O que ficou para a parte 2:** o som de casa, a sirene da virada, a voz dele no som de caverna do jogo, e os seis sons antigos feitos à mão (pano, respiração, madeira, arrasto, estalo, grave), que não têm gerador. Nenhum dos sons novos foi ouvido por ninguém: o script mede pico, nível, emendas e cortes, não se assusta.

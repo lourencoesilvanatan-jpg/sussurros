@@ -46,14 +46,19 @@
     "sounds": [
       "sussurros:assobio_1",
       "sussurros:assobio_2",
-      "sussurros:assobio_3"
+      "sussurros:assobio_3",
+      "sussurros:assobio_4",
+      "sussurros:assobio_5",
+      "sussurros:assobio_6"
     ]
   },
   "cantarolar": {
     "subtitle": "subtitles.sussurros.cantarolar",
     "sounds": [
       "sussurros:cantarolar_1",
-      "sussurros:cantarolar_2"
+      "sussurros:cantarolar_2",
+      "sussurros:cantarolar_3",
+      "sussurros:cantarolar_4"
     ]
   },
   "caixa_musica": {
@@ -92,14 +97,21 @@
     "sounds": [
       "sussurros:arranhar_1",
       "sussurros:arranhar_2",
-      "sussurros:arranhar_3"
+      "sussurros:arranhar_3",
+      "sussurros:arranhar_4",
+      "sussurros:arranhar_5",
+      "sussurros:arranhar_6"
     ]
   },
   "pancada": {
     "subtitle": "subtitles.sussurros.pancada",
     "sounds": [
       "sussurros:pancada_1",
-      "sussurros:pancada_2"
+      "sussurros:pancada_2",
+      "sussurros:pancada_3",
+      "sussurros:pancada_4",
+      "sussurros:pancada_5",
+      "sussurros:pancada_6"
     ]
   },
   "sussurro_voz": {
@@ -110,14 +122,21 @@
       "sussurros:sussurro_voz_3",
       "sussurros:sussurro_voz_4",
       "sussurros:sussurro_voz_5",
-      "sussurros:sussurro_voz_6"
+      "sussurros:sussurro_voz_6",
+      "sussurros:sussurro_voz_7",
+      "sussurros:sussurro_voz_8",
+      "sussurros:sussurro_voz_9",
+      "sussurros:sussurro_voz_10"
     ]
   },
   "chamado": {
     "subtitle": "subtitles.sussurros.chamado",
     "sounds": [
       "sussurros:chamado_1",
-      "sussurros:chamado_2"
+      "sussurros:chamado_2",
+      "sussurros:chamado_3",
+      "sussurros:chamado_4",
+      "sussurros:chamado_5"
     ]
   },
   "sino_longe": {
@@ -129,6 +148,14 @@
       },
       {
         "name": "sussurros:sino_longe_2",
+        "stream": true
+      },
+      {
+        "name": "sussurros:sino_longe_3",
+        "stream": true
+      },
+      {
+        "name": "sussurros:sino_longe_4",
         "stream": true
       }
     ]
@@ -147,13 +174,23 @@
       {
         "name": "sussurros:vento_oco_3",
         "stream": true
+      },
+      {
+        "name": "sussurros:vento_oco_4",
+        "stream": true
+      },
+      {
+        "name": "sussurros:vento_oco_5",
+        "stream": true
       }
     ]
   },
   "zumbido": {
     "subtitle": "subtitles.sussurros.zumbido",
     "sounds": [
-      "sussurros:zumbido_1"
+      "sussurros:zumbido_1",
+      "sussurros:zumbido_2",
+      "sussurros:zumbido_3"
     ]
   },
   "ranger": {
@@ -161,13 +198,19 @@
     "sounds": [
       "sussurros:ranger_1",
       "sussurros:ranger_2",
-      "sussurros:ranger_3"
+      "sussurros:ranger_3",
+      "sussurros:ranger_4",
+      "sussurros:ranger_5",
+      "sussurros:ranger_6"
     ]
   },
   "sopro": {
     "subtitle": "subtitles.sussurros.sopro",
     "sounds": [
-      "sussurros:sopro_1"
+      "sussurros:sopro_1",
+      "sussurros:sopro_2",
+      "sussurros:sopro_3",
+      "sussurros:sopro_4"
     ]
   },
   "apagao": {
@@ -192,7 +235,9 @@
     "subtitle": "subtitles.sussurros.giz",
     "sounds": [
       "sussurros:giz_1",
-      "sussurros:giz_2"
+      "sussurros:giz_2",
+      "sussurros:giz_3",
+      "sussurros:giz_4"
     ]
   },
   "sonho": {
