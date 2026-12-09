@@ -56,7 +56,8 @@ import net.minecraft.world.phys.Vec3;
 public final class AlguemEsteveAqui {
 	enum Tipo {
 		TOCHAS, GALERIA,                           // na caverna
-		TOCHA_NA_JANELA, TOCHA_NO_CHAO, BANCADA    // perto da casa (nesta ordem, em rodízio)
+		TOCHA_NA_JANELA, TOCHA_NO_CHAO, BANCADA,   // perto da casa (nesta ordem, em rodízio)
+		VELA_DENTRO, VASO_DENTRO                   // dentro da casa, depois do outro lado (OQueFica, 0.9.0-alpha37)
 	}
 
 	private static final Tipo[] DA_CASA = {Tipo.TOCHA_NA_JANELA, Tipo.TOCHA_NO_CHAO, Tipo.BANCADA};
@@ -355,7 +356,7 @@ public final class AlguemEsteveAqui {
 	}
 
 	/** O jogador enxerga o centro deste bloco de onde está? Pela forma que se vê: vidro não esconde. */
-	private static boolean enxerga(ServerLevel level, ServerPlayer p, BlockPos c) {
+	static boolean enxerga(ServerLevel level, ServerPlayer p, BlockPos c) {
 		return level.clip(new ClipContext(p.getEyePosition(), Vec3.atCenterOf(c), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p))
 				.getType() == HitResult.Type.MISS;
 	}
@@ -560,7 +561,7 @@ public final class AlguemEsteveAqui {
 		return almas > comuns ? Blocks.SOUL_TORCH.defaultBlockState() : Blocks.TORCH.defaultBlockState();
 	}
 
-	private static boolean naTela(ServerPlayer p, BlockPos pos) {
+	static boolean naTela(ServerPlayer p, BlockPos pos) {
 		Vec3 centro = Vec3.atCenterOf(pos);
 		return p.distanceToSqr(centro) < 128 * 128 && EstruturasSussurros.naTela(p, centro);
 	}
@@ -574,10 +575,10 @@ public final class AlguemEsteveAqui {
 	}
 
 	/** Lembra o que foi posto (as últimas ANEL), para saber quando ele acha, e escreve no log. Usa a Memoria de quem chamou. */
-	private static void anotar(ServerPlayer p, Memoria m, Tipo tipo, BlockPos pos, long seg, String detalhe) {
+	static void anotar(ServerPlayer p, Memoria m, Tipo tipo, BlockPos pos, long seg, String detalhe) {
 		lembrar(m, tipo, pos, seg);
 		Depuracao.log(p, seg, String.format(Locale.ROOT, "ALGUEM posto onde=%s tipo=%s pos=%s dist=%.0f %s",
-				tipo == Tipo.TOCHAS || tipo == Tipo.GALERIA ? "CAVERNA" : "CASA", tipo, pos(pos), Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(pos))), detalhe));
+				tipo == Tipo.TOCHAS || tipo == Tipo.GALERIA ? "CAVERNA" : tipo == Tipo.VELA_DENTRO || tipo == Tipo.VASO_DENTRO ? "DENTRO" : "CASA", tipo, pos(pos), Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(pos))), detalhe));
 	}
 
 	static void lembrar(Memoria m, Tipo tipo, BlockPos pos, long seg) {
@@ -590,6 +591,27 @@ public final class AlguemEsteveAqui {
 		m.set(chave(i, "seg"), (int) seg);
 		m.set(chave(i, "achado"), 0);
 		m.set(POSTOS, n + 1);
+	}
+
+	/** Quantas das lembradas, destes tipos, ainda estão de pé (o bloco posto continua lá). */
+	static int dePe(ServerLevel level, Memoria m, java.util.Set<Tipo> tipos, BlockState... blocos) {
+		int n = Math.min(m.get(POSTOS), ANEL);
+		int conta = 0;
+		for (int i = 0; i < n; i++) {
+			Tipo tipo = Tipo.values()[Math.floorMod(m.get(chave(i, "tipo")), Tipo.values().length)];
+			if (!tipos.contains(tipo)) {
+				continue;
+			}
+			BlockPos pos = new BlockPos(m.get(chave(i, "x")), m.get(chave(i, "y")), m.get(chave(i, "z")));
+			BlockState s = level.isLoaded(pos) ? level.getBlockState(pos) : null;
+			for (BlockState b : blocos) {
+				if (s != null && s.is(b.getBlock())) {
+					conta++;
+					break;
+				}
+			}
+		}
+		return conta;
 	}
 
 	/** Ele chegou perto de uma delas: achou. Uma linha no log, e uma "marca" para as famílias se ela ainda está lá. */

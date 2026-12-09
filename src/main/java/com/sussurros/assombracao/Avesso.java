@@ -663,7 +663,8 @@ public final class Avesso {
 		e.levadoPosto = null;
 		if (e.avessoAte != 0 && e.avessoAncora != null) {
 			// Ele está do lado de fora, e o baú, fechado lá dentro.
-			Levado.naVolta(mundo, p, e.avessoAncora, teste);
+			String levou = Levado.naVolta(mundo, p, e.avessoAncora, teste);
+			OQueFica.naVolta(mundo, p, teste, !"nada".equals(levou));
 		}
 		e.avessoAte = 0;
 		e.avessoAncora = null;
@@ -799,7 +800,8 @@ public final class Avesso {
 		Levado.tirar(mundo.getServer().getLevel(DIMENSAO), e.levadoPosto);
 		e.levadoPosto = null;
 		if (e.avessoAte != 0) {
-			Levado.naVolta(mundo, p, e.avessoAncora != null ? e.avessoAncora : volta, teste);
+			String levou = Levado.naVolta(mundo, p, e.avessoAncora != null ? e.avessoAncora : volta, teste);
+			OQueFica.naVolta(mundo, p, teste, !"nada".equals(levou));
 		}
 		e.avessoAte = 0;
 		e.avessoAncora = null;

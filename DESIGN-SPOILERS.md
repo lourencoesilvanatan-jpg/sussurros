@@ -2459,3 +2459,17 @@ O passo 3 da seção 8 da `pesquisa/2026-12-09-o-outro-lado-a-serio.md` (OL 3.4)
 **O que não foi feito.** Nenhum sinal na primeira vez que falta (a tampa batendo, a coisa na soleira, PA 5.5), nenhuma página do diário ainda, e os bichos fora do lugar. Ficam para depois da sessão.
 
 **Verificado.** JUnit (`LevadoTest`): o que pode sumir, quanto, quando, e onde fica na cópia. Servidor (`TestesDoLevado`, dz −11300 e −11400): de um baú com duas pilhas de tochas, diamantes e uma espada vai uma pilha de tochas e fica o resto; o baú menos aberto fica como está; um de cada vez; posta, de longe não pega e perto pega, e as tochas voltam; de um barril com uma pilha de pão e maçãs encantadas vai a metade do pão, e as maçãs nunca. Cliente (`TestesDeCliente.virada`, no GitHub): com uma pilha esperando, na virada ela está em cima da cópia do baú, do outro lado, e chegando perto volta ao inventário (foto `09y3b`). **Sem verificação:** se ele percebe que faltou, e se vai buscar.
+
+## O que fica (0.9.0-alpha37, 09/12/2026)
+
+O passo seguinte do outro lado (`pesquisa/2026-12-09-o-outro-lado-a-serio.md`, 3.6; trilho A, passo 2, da `pesquisa/2026-12-09-o-mod-por-partes.md`). O dono autorizou em 09/12 ("acho que sim"): só acréscimo, no vazio, que dá para tirar com a mão.
+
+**O que aparece.** Na volta de uma visita ao outro lado (pela cama, pela captura, pelo tempo, pela porta da virada), da segunda volta em diante, nunca por comando, e **nunca na mesma volta em que algo foi levado** (uma mudança por visita): uma coisa pequena **dentro** da casa, em rodízio, uma vela apagada e um vaso com um galho seco. Comuns no jogo, erradas ali: ninguém pôs.
+
+**Onde.** Num vazio debaixo de teto, a até oito blocos (no plano) da cama, encostado numa parede, sobre um bloco cheio que não é baú, cama nem nada com conteúdo, sem porta, alçapão, cancela ou cama em volta, e fora da vista e da tela dele. Sorteado com o gerador do jogador. Sem lugar, `ALGUEM sem_lugar onde=DENTRO`.
+
+**Quantas.** Com três de pé, nenhuma a mais: ele precisa tirar alguma. É a mesma memória do `AlguemEsteveAqui` (as últimas seis), então ao chegar a 4,5 blocos ela conta como achada (`ALGUEM achado tipo=VELA_DENTRO|VASO_DENTRO`) e como marca para as famílias. Linha `ALGUEM posto onde=DENTRO ... depois_do_outro_lado de_pe=N`.
+
+**Por que assim.** Na volta, a casa é a mesma e não é: a coisa que não estava lá diz que alguém (ou algo) passou por dentro enquanto ele estava do outro lado. Sem texto, sem som, e ele decide se tira.
+
+**Verificado.** JUnit (`OQueFicaTest`): quando fica, uma mudança por volta, o limite de três. Servidor (`TestesDoQueFica`, dz −11500 e −11600): na casinha do teste do `AlguemEsteveAqui`, a primeira visita fica limpa; da segunda em diante vela, vaso e vela, dentro, sobre o chão de tábua, longe da porta; a quarta não cabe; a casa comparada bloco por bloco só muda nos três vazios; tirado o vaso, cabe outra. Com ele dentro, olhando a casa, nada aparece à vista. **Sem verificação:** se ele repara, se tira, se dá medo; e não há foto do cliente (o servidor basta para o que é bloco).

@@ -50,7 +50,7 @@ public class TestesDeAlguem {
 		return pes;
 	}
 
-	private static Map<BlockPos, BlockState> fotografar(ServerLevel level, BlockPos de, BlockPos ate) {
+	static Map<BlockPos, BlockState> fotografar(ServerLevel level, BlockPos de, BlockPos ate) {
 		Map<BlockPos, BlockState> foto = new HashMap<>();
 		for (BlockPos pos : BlockPos.betweenClosed(de, ate)) {
 			foto.put(pos.immutable(), level.getBlockState(pos));
@@ -261,7 +261,7 @@ public class TestesDeAlguem {
 	 * Uma casinha de tábua de 7 por 7, três de altura, teto de tábua. Porta ao sul (no meio), uma janela de vidro a
 	 * leste, a cama dentro. Devolve o canto de baixo (o chão do lado de dentro fica um acima dele).
 	 */
-	private static BlockPos casinha(ServerLevel level, BlockPos chao) {
+	static BlockPos casinha(ServerLevel level, BlockPos chao) {
 		BlockPos canto = chao.below();
 		for (BlockPos pos : BlockPos.betweenClosed(canto, canto.offset(6, 4, 6))) {
 			int x = pos.getX() - canto.getX();

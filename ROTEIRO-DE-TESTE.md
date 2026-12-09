@@ -25,6 +25,7 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha34 | **Em casa, de noite, com luz acesa**: passe algumas noites do jogo dentro de casa em vez de dormir logo, de fone. E, como sempre, um tempo debaixo da terra **com tochas acesas** | Teve alguma noite em casa que pareceu **diferente** das outras? Algum som pareceu **do próprio Minecraft** num lugar onde você não esperava? |
 | alpha35 | **Mais tempo dentro de casa, acordado**: de dia e de noite, ande pela casa, mexa nos baús, fique um pouco, e saia de vez em quando pela porta. Vale mais depois das primeiras noites dormidas da fase em que as coisas já aparecem | Dentro de casa, alguma coisa te pegou de surpresa? O que você fez em seguida? Apareceu no meio alguma tela do jogo que parecia **fora de lugar**? |
 | alpha36 | **Use a casa como de costume**, com os baús de sempre perto de onde dorme, por várias noites do jogo | Alguma coisa da sua casa pareceu fora do normal? Se sim, o que você fez? |
+| alpha37 | O mesmo da alpha36: **use a casa como de costume**, por várias noites do jogo, e repare nela de vez em quando | O que você fez quando reparou em alguma coisa? |
 
 **Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
 
