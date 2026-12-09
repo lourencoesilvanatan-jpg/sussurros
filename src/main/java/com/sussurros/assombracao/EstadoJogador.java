@@ -333,6 +333,8 @@ final class EstadoJogador {
 	boolean avessoVem;
 	boolean avessoTeste;
 	boolean avessoSaindo;
+	/** O que ele levou, posto do outro lado nesta visita (Levado), ou null. */
+	net.minecraft.world.phys.@Nullable Vec3 levadoPosto;
 	/** Esta visita começou numa virada: sair da casa (para debaixo do céu) é voltar, sem apagão. */
 	boolean avessoVirada;
 	// --- A Soleira (0.9): de que lado da porta ele estava na última olhada ---

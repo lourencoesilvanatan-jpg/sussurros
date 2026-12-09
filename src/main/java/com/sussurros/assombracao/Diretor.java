@@ -267,6 +267,7 @@ public final class Diretor {
 		ServerLifecycleEvents.SERVER_STOPPING.register(Caverna::aoParar);
 		Caverna.inicializar();
 		Referente.inicializar();
+		Levado.inicializar();
 
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ESTADOS.clear();
@@ -665,6 +666,7 @@ public final class Diretor {
 		Atmosfera.tickRapido(level, tick);
 		Caverna.tick(level, tick);
 		Referente.tick();
+		Levado.tick();
 
 		Agenda.tick(level);
 
