@@ -40,6 +40,9 @@ LINHA = re.compile(r'^\[(\d+)s\]\[([^\]]+)\] (.*)$')
 # (com ele dentro, sai uma linha de situação a cada minuto).
 FORA_DO_JOGO = 150
 
+# O que conta como "pouco antes" de uma marca "isso me assustou" (0.9.0-alpha32).
+JANELA_DO_SUSTO = 30
+
 # O que conta como "saída perceptível": uma coisa que o mod empurra para o jogador, fora do que é contínuo
 # (cor, fundo sonoro) e fora da resposta direta a uma ação dele (usar um item).
 # Cada entrada: (fonte, expressão que reconhece a linha).
@@ -353,6 +356,17 @@ def analisar(linhas, jogador, caminho):
         out += tabela(['Estado do Diretor', 'Tempo', '% do jogo'],
                       [(e, hms(s), '%.0f%%' % (100.0 * s / jogado)) for e, s in tempo_estado.most_common()])
         out.append('')
+    # 0.9.0-alpha32: com tudo pronto menos o momento, o ESCALANDO espera o escuro em vez de expirar.
+    esperas = [(m.group(1), int(m.group(2)), m.group(3)) for m in
+               (re.match(r'^ESPERA_ESCURO fim motivo=(\S+) esperou=(\d+)s .*noite=(\S+)', texto) for _, texto in linhas) if m]
+    comecos = sum(1 for _, texto in linhas if texto.startswith('ESPERA_ESCURO comecou'))
+    if comecos or esperas:
+        motivos = collections.Counter(motivo for motivo, _, _ in esperas)
+        out.append('A ameaça esperou o escuro %d vez(es). Como acabou: %s. Espera mediana: %s; a ameaça veio de noite em %d de %d.' % (
+            comecos, ', '.join('%s %d' % c for c in motivos.most_common()) or 'ainda esperando',
+            hms(statistics.median([d for _, d, _ in esperas])) if esperas else '-',
+            sum(1 for motivo, _, noite in esperas if motivo == 'AMEACA' and noite == 'sim'), motivos.get('AMEACA', 0)))
+        out.append('')
 
     # ----- ritmo -----
     saidas = []  # (t, fonte, detalhe)
@@ -368,6 +382,44 @@ def analisar(linhas, jogador, caminho):
             if m:
                 saidas.append((t, fonte, m.group(1) if m.groups() else ''))
                 break
+    # ----- as marcas de quem joga (0.9.0-alpha32) -----
+    # Duas teclas: "isso me assustou" e "tá parado". É a única medida do que ele sentiu na hora; o resto do relatório
+    # conta o que o mod fez. Ao lado de cada marca, o que saiu pouco antes e há quanto tempo nada saía.
+    marcas = [(t, m.group(1), m.group(2), m.group(3)) for t, m in
+              ((t, re.match(r'^MARCA tipo=(\S+) estado=(\S+) .*contexto=(\S+)', texto)) for t, texto in linhas) if m]
+    out.append('## O que ele marcou')
+    out.append('')
+    if not marcas:
+        out.append('Nenhuma marca nesta sessão (as teclas "isso me assustou" e "tá parado" existem desde a 0.9.0-alpha32).')
+        out.append('')
+    else:
+        sustos = [x for x in marcas if x[1] == 'SUSTO']
+        parados = [x for x in marcas if x[1] == 'PARADO']
+        out.append('"Isso me assustou": **%d** (%.1f por hora). "Tá parado": **%d** (%.1f por hora).' % (
+            len(sustos), por_hora(len(sustos), jogado), len(parados), por_hora(len(parados), jogado)))
+        out.append('')
+        linhas_tab = []
+        for t, tipo, estado, contexto in marcas:
+            antes = [s for s in saidas if 0 <= t - s[0] <= JANELA_DO_SUSTO]
+            ultima = max((s[0] for s in saidas if s[0] <= t), default=None)
+            linhas_tab.append([hms(t - linhas[0][0]), 'susto' if tipo == 'SUSTO' else 'parado', estado, contexto.lower(),
+                               ', '.join('%s %s (%ds antes)' % (f, d, t - ts) for ts, f, d in antes[-3:]) or '-',
+                               hms(t - ultima) if ultima is not None else '-'])
+        out += tabela(['Quando', 'Marca', 'Estado', 'Lugar', 'O que saiu nos %d s antes' % JANELA_DO_SUSTO, 'Desde a última saída'], linhas_tab)
+        out.append('')
+        if sustos:
+            causas = collections.Counter('%s %s' % (f, d) if d else f for t, _, _, _ in sustos
+                                         for ts, f, d in saidas if 0 <= t - ts <= JANELA_DO_SUSTO)
+            sem_nada = sum(1 for t, _, _, _ in sustos if not any(0 <= t - ts <= JANELA_DO_SUSTO for ts, _, _ in saidas))
+            out.append('Antes dos sustos: %s. Sustos sem nada do mod nos %d s antes (foi o jogo, ou a cabeça dele): **%d**.' % (
+                ', '.join('%s %d' % c for c in causas.most_common(8)) or 'nada', JANELA_DO_SUSTO, sem_nada))
+            out.append('')
+        if parados:
+            vazios = sorted(t - max((s[0] for s in saidas if s[0] <= t), default=t) for t, _, _, _ in parados)
+            out.append('Quanto tempo sem saída ele levou para marcar "tá parado": mediana **%s**, menor %s.' % (
+                hms(statistics.median(vazios)), hms(vazios[0])))
+            out.append('')
+
     out.append('## Ritmo: o que o jogador pôde perceber')
     out.append('')
     out.append('Conta o que o mod empurra para o jogador (eventos, presságios, cenas, avisos). Não conta o que é contínuo '
@@ -641,6 +693,21 @@ def analisar(linhas, jogador, caminho):
         out.append('Nada posto nesta sessão (precisa da fase 2, do primeiro contato, e de subsolo ou de cama conhecida).')
     out.append('')
 
+    # ----- o sinal que deixa algo no lugar (0.9.0-alpha32) -----
+    out.append('## O sinal que deixa algo')
+    out.append('')
+    ref_postos = [m.group(1) for m in (re.match(r'^REFERENTE posto de=(\S+)', texto) for _, texto in linhas) if m]
+    ref_achados = [int(m.group(1)) for m in (re.match(r'^REFERENTE achado de=\S+ depois=(\d+)s', texto) for _, texto in linhas) if m]
+    ref_sem = collections.Counter(m.group(1) for m in (re.match(r'^REFERENTE (sem_lugar|sem_item)', texto) for _, texto in linhas) if m)
+    if ref_postos or ref_sem:
+        out.append('Postas: %d (%s). Achadas: %d%s. Sem lugar: %d; sem item na barra: %d.' % (
+            len(ref_postos), ', '.join('%s %d' % c for c in collections.Counter(ref_postos).most_common()) or '-',
+            len(ref_achados), ', depois de ' + ', '.join(hms(d) for d in ref_achados) if ref_achados else '',
+            ref_sem.get('sem_lugar', 0), ref_sem.get('sem_item', 0)))
+    else:
+        out.append('Nada posto nesta sessão (um em cada três sons com lugar, desde a 0.9.0-alpha32).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')
@@ -809,7 +876,7 @@ def analisar(linhas, jogador, caminho):
         x, z = int(m.group(1)), int(m.group(3))
         if re.match(r'^(SINAL|SINAL_DISTANTE|ECO|RUIDO_RETORNO|CANTIGA|SEGUIDOR) ', texto):
             sinais.append((t, x, z))
-        elif re.match(r'^(HOSPEDE id=\S+ criado|VESTIGIO|PEGADAS)', texto):
+        elif re.match(r'^(HOSPEDE id=\S+ criado|VESTIGIO|PEGADAS|REFERENTE posto)', texto):
             coisas.append((t, x, z))
     seguidos = sum(1 for t, x, z in sinais
                    if any(0 <= t2 - t <= 120 and (x2 - x) ** 2 + (z2 - z) ** 2 <= 12 * 12 for t2, x2, z2 in coisas))
@@ -963,6 +1030,8 @@ def analisar(linhas, jogador, caminho):
     criterios.append(('Vezes em que quis mostrá-lo (criadas pelo mod + construções que acabaram sem ninguém)',
                       '%d (%d + %d)' % (do_mod + len(sem_ninguem), do_mod, len(sem_ninguem))))
     criterios.append(('Formas diferentes entre as vistas', ', '.join(sorted(set(f for _, f in na_mira))) or '—'))
+    criterios.append(('Marcas "isso me assustou" / "tá parado"', '%d / %d' % (
+        sum(1 for x in marcas if x[1] == 'SUSTO'), sum(1 for x in marcas if x[1] == 'PARADO'))))
     criterios.append(('Sinais com lugar seguidos de algo ali em até 2 min', '%d de %d' % (seguidos, len(sinais))))
     criterios.append(('Saídas fortes (evento de 22 ou mais ou da sequência de ameaça, cena, contato visto, caçada, captura, Véu)', str(len(fortes_t))))
     criterios.append(('Horas (ou 40 min, numa sessão curta), da fase 1 em diante, sem nenhuma saída forte',

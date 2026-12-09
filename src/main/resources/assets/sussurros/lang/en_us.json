@@ -153,5 +153,9 @@
   "message.sussurros.caderno.recibo.fio": "Alguém dedilhou o fio e não atravessou. Eu vinha armando um atrás do outro.",
   "message.sussurros.caderno.recibo.caixa": "A caixa tocou torta, como se já estivesse no fim. Eu vinha dando corda demais.",
   "message.sussurros.caderno.recibo.linha": "A linha já nasceu riscada. Eu vinha riscando muitas.",
-  "message.sussurros.caderno.recibo.lampiao": "A chama esfriou assim que eu a alimentei. Eu vinha alimentando demais."
+  "message.sussurros.caderno.recibo.lampiao": "A chama esfriou assim que eu a alimentei. Eu vinha alimentando demais.",
+  "key.category.sussurros.marcas": "Sussurros: o que você sentiu",
+  "key.sussurros.assustou": "Isso me assustou",
+  "key.sussurros.parado": "Tá parado",
+  "message.sussurros.marca.anotada": "anotado"
 }

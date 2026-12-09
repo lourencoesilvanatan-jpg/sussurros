@@ -16,5 +16,7 @@ public class SussurrosClient implements ClientModInitializer {
 		SentidosCliente.registrar();
 		TelaSentidos.registrar();
 		NeblinaSussurros.instalar();
+		// As marcas de quem joga (0.9.0-alpha32): só medem, não mudam nada.
+		MarcasDoJogador.registrar();
 	}
 }
