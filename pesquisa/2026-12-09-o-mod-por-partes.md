@@ -299,18 +299,15 @@ Enquanto o dono testa: **Trilho A, passo 1** (o que ele leva). É o próximo pas
 
 Já respondidas em 09/12: a mudança dentro de casa (pode), deixar coisa nova em casa (pode, removível), perder coisas (a critério, tirando da zona de conforto), morrer (por enquanto não).
 
-Ainda abertas (RR 8):
+Respondidas na mesma noite (09/12/2026), com as palavras dele:
 
-1. **Quer que o medo tenha cara de Brasil?** Lendas, rezas e costumes da roça como base, sem virar fantasia de folclore.
-2. **Prefere saber algumas regras do que te assusta, como se sabe uma lenda, ou não saber nada?**
-3. **Ele pode construir coisas grandes, longe da sua casa, que ficam para sempre no mundo?**
-4. **Alguém além de você pode passar a conhecer o mod inteiro para decidir o desenho**, enquanto você e os amigos jogam às cegas?
+1. **Cara de Brasil?** "Não sei necessariamente, a não ser algumas ideias e conceitos." **Decisão:** o folclore não é a identidade do mod. Entra como ideia pontual (uma regra, um costume) onde servir, nunca como tema. Os seis verbos da RR 5 não precisam de raiz brasileira cada um.
+2. **Saber regras ou não saber nada?** "Sinceramente, pense o que seria melhor." **Decisão (de quem desenha):** a da RR 2.6. O jogador sabe, como se sabe uma lenda, **o que ele pode fazer** (o que cada item e cada gesto faz, e o preço). Não sabe **a hora, a intenção, nem o que o Hóspede aprendeu**. E algumas regras ditas falham de vez em quando (PA 5.3). As páginas-regra (3.8) seguem isso.
+3. **Construções grandes, que ficam no mundo?** "Sim, pode, adoro esse conceito, pode ter estruturas até quando o mundo é gerado, e inclusive isso pode ser explorado no outro lado." **Decisão:** autorizado, inclusive na geração do mundo, e ligado ao outro lado (uma estrutura achada aqui que tem a sua versão lá, ou que só existe lá). Abre o Trilho C, passo 7, e a casa dele (RR 6.2).
+4. **Alguém além de você conhecer o mod inteiro?** "Estou vendo isso ainda." Aberta.
+5. **Um ver o que o outro, do lado, não vê?** "Por mim ótimo, essa diferença de visões em algumas coisas parece boa." **Decisão:** autorizado (3.12, Explorar).
 
-Nova:
-
-5. **Com amigos: tudo bem se, às vezes, um de vocês vir uma coisa que o outro, do lado, não vê?**
-
----
+E, junto: "pode seguir". O próximo passo é o Trilho A, passo 1.
 
 ## 7. Limites
 
