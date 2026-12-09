@@ -16,7 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -62,6 +64,14 @@ import com.sussurros.rede.Rede;
  * ou leva um dano que mataria. Em todos os casos é "acordar": apagão, e ele está de volta onde estava, com
  * tudo o que tinha. Por alguns minutos, uma ou duas luzes da casa de verdade aparecem apagadas.
  *
+ * A VIRADA (0.9.0-alpha35): o terceiro jeito de atravessar, a ideia do dono ("ele virar, e estar tudo
+ * diferente"). Um Véu que abre com ele dentro de casa, debaixo de teto, já copia a casa do outro lado, com a tela
+ * fechada. Se ele ainda estiver em casa quando o Véu fechar, a piscada do fim não devolve o mundo: ele está do outro
+ * lado, no mesmo ponto e de frente para o mesmo lado. Sair da casa (pôr a cabeça debaixo do céu) é voltar, numa
+ * piscada, e estar tudo normal do lado de fora. Só depois da primeira ida (que é sempre pela cama), com ele sozinho,
+ * e no mesmo intervalo de dias das visitas pelo sono. A tela de carregamento da troca de dimensão o cliente cobre
+ * de preto (SentidosCliente.olhosFechadosNaTroca). Ver o DESIGN-SPOILERS, "A virada".
+ *
  * O Diretor normal só cuida do mundo normal; aqui quem conduz é esta classe.
  */
 public final class Avesso {
@@ -92,14 +102,26 @@ public final class Avesso {
 	static final int VEM_AOS = 45;
 	private static final int LONGE_DEMAIS = 40;
 
+	/** A virada: até quantos blocos da âncora da cópia ele pode ter andado durante o Véu. */
+	static final int VIRADA_FOLGA = 6;
+	/** A virada é de um só: nenhum outro jogador a menos disto (o amigo veria ele sumir no meio da sala). */
+	static final int VIRADA_SOZINHO = 24;
+	/** Ticks lá dentro antes que pôr a cabeça debaixo do céu conte como sair da casa. */
+	static final int VIRADA_SAIDA_APOS = 40;
+
 	private Avesso() {
 	}
 
 	public static void inicializar() {
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
-			if (level.dimension() == DIMENSAO && level.getGameTime() % 20 == 0) {
+			if (level.dimension() == DIMENSAO) {
+				boolean segundoCheio = level.getGameTime() % 20 == 0;
 				for (ServerPlayer p : List.copyOf(level.players())) {
-					segundo(level, p);
+					// A saída pela porta é conferida a cada tick: num segundo cheio ele já estaria lá fora há tempo.
+					conferirSaidaDaCasa(level, p);
+					if (segundoCheio) {
+						segundo(level, p);
+					}
 				}
 			}
 		});
@@ -423,6 +445,229 @@ public final class Avesso {
 	}
 
 	// =====================================================================
+	// A virada (0.9.0-alpha35)
+	// =====================================================================
+
+	/**
+	 * Um Véu que fecha com ele aqui vira? Função pura. Em casa e debaixo de teto (é a casa dele que vira, não o
+	 * campo), da fase 3 em diante, só depois da primeira ida (que é sempre pela cama), no mesmo intervalo de dias
+	 * das visitas pelo sono, sozinho, e não estando lá já.
+	 */
+	static boolean viraNoVeu(boolean emCasa, boolean comTeto, int fase, int visitas, int diasDesdeAUltima,
+			boolean sozinho, boolean jaDentro) {
+		return emCasa && comTeto && fase >= 3 && visitas >= 1 && diasDesdeAUltima >= DIAS_ENTRE_VISITAS && sozinho && !jaDentro;
+	}
+
+	/** Numa visita que começou virando, ele saiu da casa? Função pura: debaixo do céu, depois dos dois primeiros segundos. */
+	static boolean saiuDaCasa(long ticksLaDentro, boolean ceuAberto) {
+		return ticksLaDentro >= VIRADA_SAIDA_APOS && ceuAberto;
+	}
+
+	private static boolean podeVirar(ServerPlayer p, Memoria m, EstadoJogador e) {
+		ServerLevel mundo = p.level();
+		if (mundo.dimension() != Level.OVERWORLD || !existe(mundo.getServer()) || !Rede.temCliente(p) || e.avessoSaindo) {
+			return false;
+		}
+		return podeVirarAqui(mundo, p, m, e);
+	}
+
+	/** As condições da virada que não dependem da dimensão nem do cliente (é o que o teste de servidor alcança). */
+	private static boolean podeVirarAqui(ServerLevel mundo, ServerPlayer p, Memoria m, EstadoJogador e) {
+		boolean comTeto = !mundo.canSeeSky(BlockPos.containing(p.getX(), p.getEyeY(), p.getZ()));
+		boolean sozinho = true;
+		for (ServerPlayer outro : mundo.players()) {
+			if (outro != p && !outro.isSpectator() && outro.distanceToSqr(p) < VIRADA_SOZINHO * VIRADA_SOZINHO) {
+				sozinho = false;
+			}
+		}
+		int dia = (int) (mundo.getDefaultClockTime() / 24000L);
+		return viraNoVeu(e.contexto == ContextoMundo.Tipo.CASA, comTeto, m.get(Memoria.FASE), m.get(VISITAS),
+				dia - m.get(ULTIMO_DIA), sozinho, m.get(DENTRO) == 1);
+	}
+
+	/** Só para os testes de servidor: as condições da virada aqui e agora, sem a dimensão e sem cliente. */
+	public static boolean podeVirarParaTeste(ServerPlayer p) {
+		return podeVirarAqui(p.level(), p, Memoria.de(p), Diretor.estadoParaTeste(p));
+	}
+
+	/** Só para os testes: o que a saída pela porta está vendo agora (para a mensagem de um teste que falha). */
+	public static String saidaParaTeste(ServerPlayer p) {
+		EstadoJogador e = Diretor.estadoParaTeste(p);
+		ServerLevel level = p.level();
+		BlockPos acima = null;
+		for (int y = Mth.floor(p.getEyeY()) + 1; y < Mth.floor(p.getEyeY()) + 40 && acima == null; y++) {
+			BlockPos pos = new BlockPos(p.getBlockX(), y, p.getBlockZ());
+			if (!level.getBlockState(pos).isAir()) {
+				acima = pos;
+			}
+		}
+		return String.format(Locale.ROOT, "virada=%s saindo=%s ate=%d desde=%d agora=%d altura=%d olho=%.2f pos=%s acima=%s %s",
+				e.avessoVirada, e.avessoSaindo, e.avessoAte, e.avessoDesde, level.getGameTime(),
+				level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()), p.getEyeY(),
+				p.blockPosition().toShortString(), acima == null ? "nada" : acima.toShortString(),
+				acima == null ? "" : level.getBlockState(acima).toString());
+	}
+
+	/** Só para os testes: o Véu aberto agora já deixou a casa copiada do outro lado? */
+	public static boolean viradaPreparadaParaTeste(ServerPlayer p) {
+		return Diretor.estadoParaTeste(p).veuVirada;
+	}
+
+	/**
+	 * O Véu está abrindo, com a tela fechada: se ele pode virar, a casa já é copiada do outro lado agora, para que
+	 * no fim do Véu a troca seja só a troca. Devolve se ficou preparada. Usa o gerador do jogador (apresentação).
+	 */
+	static boolean prepararVirada(ServerLevel mundo, ServerPlayer p, Memoria m, EstadoJogador e, boolean teste) {
+		e.veuVirada = false;
+		e.veuViradaTeste = teste;
+		e.veuViradaAncora = null;
+		ServerLevel avesso = mundo.getServer().getLevel(DIMENSAO);
+		if (avesso == null || !podeVirar(p, m, e)) {
+			return false;
+		}
+		BlockPos ancora = p.blockPosition();
+		int visita = m.get(VISITAS) + 1;
+		int erros = copiar(mundo, avesso, ancora, visita, p.getRandom());
+		e.veuVirada = true;
+		e.veuViradaAncora = ancora;
+		Depuracao.log(p, mundo.getGameTime() / 20, String.format(Locale.ROOT, "VIRADA preparada ancora=%s visita=%d erros=%d",
+				ancora.toShortString(), visita, erros));
+		return true;
+	}
+
+	/**
+	 * O Véu está fechando pelo tempo, com a tela fechada. Se a virada foi preparada e ele continua em casa, perto da
+	 * cópia, ele vira e o método devolve true (o Véu não devolve o mundo). Senão o Véu passa como sempre.
+	 */
+	static boolean virarNoFimDoVeu(ServerLevel mundo, ServerPlayer p, EstadoJogador e) {
+		boolean teste = e.veuViradaTeste;
+		boolean preparada = e.veuVirada;
+		BlockPos ancora = e.veuViradaAncora;
+		e.veuVirada = false;
+		e.veuViradaAncora = null;
+		if (!preparada || ancora == null || p.isRemoved() || p.level() != mundo) {
+			return false;
+		}
+		ServerLevel avesso = mundo.getServer().getLevel(DIMENSAO);
+		Memoria m = Memoria.de(p);
+		long seg = mundo.getGameTime() / 20;
+		if (avesso == null || !podeVirar(p, m, e)) {
+			Depuracao.log(p, seg, "VIRADA desfeita motivo=SAIU_DE_CASA");
+			return false;
+		}
+		if (p.blockPosition().distSqr(ancora) > VIRADA_FOLGA * VIRADA_FOLGA) {
+			Depuracao.log(p, seg, "VIRADA desfeita motivo=LONGE_DA_COPIA");
+			return false;
+		}
+		virar(mundo, avesso, p, e, ancora, teste);
+		return true;
+	}
+
+	private static void virar(ServerLevel mundo, ServerLevel avesso, ServerPlayer p, EstadoJogador e, BlockPos ancora, boolean teste) {
+		Memoria m = Memoria.de(p);
+		if (e.criatura != null && !e.criatura.isRemoved()) {
+			e.criatura.sumir(mundo, false, "VIRADA");
+		}
+		if (p.isSleeping()) {
+			p.stopSleepInBed(true, false);
+		}
+		int visita = m.get(VISITAS) + 1;
+		BlockPos aqui = p.blockPosition();
+		m.set(DENTRO, 1);
+		m.set(VOLTA_X, aqui.getX());
+		m.set(VOLTA_Y, aqui.getY());
+		m.set(VOLTA_Z, aqui.getZ());
+		m.salvar();
+		long tick = mundo.getGameTime();
+		e.avessoAncora = ancora;
+		e.avessoDesde = tick;
+		e.avessoAte = tick + 20L * (60 + p.getRandom().nextInt(91));
+		e.avessoVisita = visita;
+		e.avessoVulto = false;
+		e.avessoVem = false;
+		e.avessoTeste = teste;
+		e.avessoVirada = true;
+		p.teleportTo(avesso, p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot(), p.getXRot(), false);
+		p.fallDistance = 0;
+		sentir(p, e, 0.0F);
+		Depuracao.log(p, tick / 20, "AVESSO levado origem=VIRADA visita=" + visita + " teste=" + (teste ? "sim" : "nao"));
+		Depuracao.log(p, tick / 20, String.format(Locale.ROOT, "AVESSO chegou visita=%d ancora=%s duracao=%ds erros=0 virada=sim",
+				visita, ancora.toShortString(), (e.avessoAte - tick) / 20));
+	}
+
+	/** A cada tick, lá dentro: numa visita que começou virando, pôr a cabeça debaixo do céu é sair da casa. */
+	private static void conferirSaidaDaCasa(ServerLevel avesso, ServerPlayer p) {
+		EstadoJogador e = Diretor.estadoParaTeste(p);
+		if (!e.avessoVirada || e.avessoSaindo || e.avessoAte == 0) {
+			return;
+		}
+		boolean ceu = semTetoNaCopia(avesso, p, e.avessoAncora);
+		if (saiuDaCasa(avesso.getGameTime() - e.avessoDesde, ceu)) {
+			sairPelaPorta(p);
+		}
+	}
+
+	/**
+	 * Nada que tenha corpo cobre a cabeça dele dentro da altura da cópia? É o "debaixo do céu" da saída pela porta.
+	 * Pela forma, não pela luz: lá a luz do céu nunca chega a 15 (o céu é escuro de propósito), e o canSeeSky do jogo
+	 * é "luz do céu 15". E só dentro da cópia: acima dela o terreno é o de lá, que num mundo plano (o dos testes de
+	 * cliente) é rocha até o Y 63.
+	 */
+	private static boolean semTetoNaCopia(ServerLevel avesso, ServerPlayer p, @Nullable BlockPos ancora) {
+		int topo = ancora != null ? ancora.getY() + ACIMA : Mth.floor(p.getEyeY()) + ACIMA;
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		for (int y = Mth.floor(p.getEyeY()) + 1; y <= topo; y++) {
+			pos.set(p.getBlockX(), y, p.getBlockZ());
+			if (avesso.getBlockState(pos).blocksMotion()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Saiu da casa do outro lado: uma piscada, e ele está do lado de fora da casa de verdade, no mesmo ponto. */
+	private static void sairPelaPorta(ServerPlayer p) {
+		ServerLevel mundo = p.level().getServer().overworld();
+		EstadoJogador e = Diretor.estadoParaTeste(p);
+		e.avessoSaindo = true;
+		Rede.efeito(p, PacoteEfeito.Tipo.PISCAR, 12, 1.0F);
+		Depuracao.log(p, mundo.getGameTime() / 20, "AVESSO saindo motivo=PORTA");
+		Diretor.agendar(mundo, 5, () -> chegarPelaPorta(mundo, p, e));
+	}
+
+	private static void chegarPelaPorta(ServerLevel mundo, ServerPlayer p, EstadoJogador e) {
+		e.avessoSaindo = false;
+		e.avessoVirada = false;
+		if (p.isRemoved() || p.hasDisconnected()) {
+			e.avessoAte = 0;
+			return;
+		}
+		Memoria m = Memoria.de(p);
+		long tick = mundo.getGameTime();
+		if (e.criatura != null && !e.criatura.isRemoved() && e.criatura.level().dimension() == DIMENSAO) {
+			e.criatura.discard();
+		}
+		boolean teste = e.avessoTeste;
+		long ficou = e.avessoDesde > 0 ? (tick - e.avessoDesde) / 20 : 0;
+		p.teleportTo(mundo, p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot(), p.getXRot(), false);
+		p.fallDistance = 0;
+		m.set(DENTRO, 0);
+		if (!teste && e.avessoAte != 0) {
+			m.add(VISITAS, 1);
+			m.set(ULTIMO_DIA, (int) (mundo.getDefaultClockTime() / 24000L));
+		}
+		m.salvar();
+		e.avessoAte = 0;
+		e.avessoAncora = null;
+		e.sentidos = PacoteSentidos.NEUTRO;
+		Rede.enviar(p, PacoteSentidos.NEUTRO);
+		// Do lado de fora está tudo normal: nada apagado, nenhum resíduo. Só o Diretor o deixa em paz um pouco.
+		e.treguaAte = Math.max(e.treguaAte, tick + 20L * 120);
+		Depuracao.log(p, tick / 20, String.format(Locale.ROOT, "AVESSO voltou motivo=PORTA ficou=%ds visitas=%d residuo=0 pos=%s",
+				ficou, m.get(VISITAS), p.blockPosition().toShortString()));
+	}
+
+	// =====================================================================
 	// Lá dentro
 	// =====================================================================
 
@@ -512,6 +757,7 @@ public final class Avesso {
 
 	private static void chegarDeVolta(ServerLevel mundo, ServerPlayer p, EstadoJogador e, String motivo) {
 		e.avessoSaindo = false;
+		e.avessoVirada = false;
 		if (p.isRemoved() || p.hasDisconnected()) {
 			// Saiu do jogo no meio do apagão: ao voltar, cai em "sem visita em curso" e é devolvido.
 			e.avessoAte = 0;

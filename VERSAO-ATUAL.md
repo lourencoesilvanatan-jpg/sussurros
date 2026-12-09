@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha35
+
+Uma coisa nova, que só acontece dentro da sua casa e só mais para a frente no jogo. Ela não tira nada seu, não mata e não mexe na sua construção. O ritmo, os momentos fortes, os itens e os lugares de antes não mudam.
+
 ## 0.9.0-alpha34
 
 Ainda som. Entra um som novo, que só toca num lugar e numa hora certos, e um som que você já conhece passa a aparecer onde não aparecia. O ritmo, os momentos fortes, os itens e os lugares não mudam.

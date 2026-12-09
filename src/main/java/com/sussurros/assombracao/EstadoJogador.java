@@ -314,6 +314,15 @@ final class EstadoJogador {
 	/** Quantas vezes o vulto deste Véu foi tentado sem caber. */
 	int veuVultoTentativas;
 	boolean veuFechou;
+	/**
+	 * A virada (0.9.0-alpha35): este Véu abriu com ele dentro de casa, a casa já foi copiada do outro lado, e se
+	 * ele ainda estiver lá quando o Véu fechar, ele não volta: está do outro lado. A âncora é o ponto da cópia.
+	 */
+	boolean veuVirada;
+	@Nullable
+	BlockPos veuViradaAncora;
+	/** A virada preparada veio de um Véu de comando: a visita não conta. */
+	boolean veuViradaTeste;
 	// --- O Avesso (0.9): a visita em curso. Não é salvo: o que sobrevive a fechar o jogo está na Memoria ---
 	@Nullable
 	BlockPos avessoAncora;
@@ -324,6 +333,8 @@ final class EstadoJogador {
 	boolean avessoVem;
 	boolean avessoTeste;
 	boolean avessoSaindo;
+	/** Esta visita começou numa virada: sair da casa (para debaixo do céu) é voltar, sem apagão. */
+	boolean avessoVirada;
 	// --- A Soleira (0.9): de que lado da porta ele estava na última olhada ---
 	double soleiraFrente = Double.NaN;
 	double soleiraLado;

@@ -47,6 +47,13 @@ public final class SentidosCliente {
 	private static int acordarPassado = -1;
 	private static float escuroAnterior;
 	private static float escuroAtual;
+	/**
+	 * Quando os olhos fecharam pela última vez (piscada ou apagão), no relógio do computador. O relógio do jogo
+	 * não serve: durante a tela de carregamento de uma troca de dimensão o jogo não anda.
+	 */
+	private static long fechouEmMs = Long.MIN_VALUE / 2;
+	/** Quanto tempo depois de fechar os olhos uma tela de carregamento ainda é coberta de preto. */
+	private static final long TROCA_MS = 4000;
 
 	private static float campoEnviado = -1;
 	private static float proporcaoEnviada = -1;
@@ -64,6 +71,14 @@ public final class SentidosCliente {
 
 	static boolean tem(int flag) {
 		return (flags & flag) != 0;
+	}
+
+	/**
+	 * Os olhos estão fechados para uma troca de lugar (0.9.0-alpha35)? Enquanto valer, a tela de carregamento da
+	 * troca de dimensão é coberta de preto (TelaSentidos): a virada não pode mostrar "Carregando o terreno".
+	 */
+	public static boolean olhosFechadosNaTroca() {
+		return apagado || System.currentTimeMillis() - fechouEmMs < TROCA_MS;
 	}
 
 	static boolean noAvesso() {
@@ -91,10 +106,12 @@ public final class SentidosCliente {
 		int duracao = Math.max(1, pacote.duracao());
 		switch (pacote.qual()) {
 			case PISCAR -> {
+				fechouEmMs = System.currentTimeMillis();
 				piscarTotal = duracao;
 				piscarPassado = 0;
 			}
 			case APAGAO -> {
+				fechouEmMs = System.currentTimeMillis();
 				apagado = true;
 				apagaoFecha = Math.min(duracao, 14);
 				apagaoPassado = 0;

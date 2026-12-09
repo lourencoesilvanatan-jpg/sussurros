@@ -98,9 +98,13 @@ public final class Veu {
 			e.veuVultoEm = e.veuDesde + duracao / 2;
 		}
 
-		String resumo = String.format(Locale.ROOT, "VEU abriu duracao=%ds luzes=%d porta=%s vidro=%s vulto=%s teste=%s",
+		// 0.9.0-alpha35: dentro de casa, o Véu pode ser a porta para o outro lado. A casa já é copiada de lá agora,
+		// com a tela fechada; quem decide se vira é o fim do Véu (ver Avesso, "A virada").
+		boolean virada = Avesso.prepararVirada(level, p, m, e, teste);
+
+		String resumo = String.format(Locale.ROOT, "VEU abriu duracao=%ds luzes=%d porta=%s vidro=%s vulto=%s virada=%s teste=%s",
 				duracao / 20, luzes, porta ? "sim" : "nao", vidro ? "sim" : "nao",
-				vultoCerto ? "certo" : e.veuVultoEm >= 0 ? "sim" : "nao", teste ? "sim" : "nao");
+				vultoCerto ? "certo" : e.veuVultoEm >= 0 ? "sim" : "nao", virada ? "preparada" : "nao", teste ? "sim" : "nao");
 		Depuracao.log(p, tick / 20, resumo);
 		return resumo;
 	}
@@ -156,11 +160,20 @@ public final class Veu {
 		e.veuVultoEm = -1;
 		e.veuAte = Math.min(e.veuAte, tick + PISCADA / 2);
 		Rede.efeito(p, PacoteEfeito.Tipo.PISCAR, PISCADA, 1.0F);
+		// A virada só vem com o Véu que acaba sozinho: a vela que o rasga também desfaz a virada.
+		if (!"TEMPO".equals(motivo)) {
+			e.veuVirada = false;
+			e.veuViradaAncora = null;
+		}
 		Diretor.agendar(level, PISCADA / 2 - 1, () -> {
 			if (!p.isRemoved()) {
-				Sentidos.veuAgora(p, e, false);
 				Miragem.encerrar(level, p, MOTIVO);
 				Miragem.encerrar(level, p, "LUZ_APAGADA");
+				// Com os olhos fechados: se ele continua em casa, o mundo não volta, ele está do outro lado.
+				if (Avesso.virarNoFimDoVeu(level, p, e)) {
+					return;
+				}
+				Sentidos.veuAgora(p, e, false);
 				if (e.criatura != null && !e.criatura.isRemoved() && e.criatura.getModo() == HospedeEntity.Modo.OBSERVAR) {
 					e.criatura.sumir(level, false, "VEU_FECHOU");
 				}
