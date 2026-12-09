@@ -2445,3 +2445,17 @@ A ideia do dono, autorizada em 09/12 ("Pode, na casa"): ele está em casa, vira,
 
 **Verificado.** JUnit: as condições (`viraNoVeu`) e a saída (`saiuDaCasa`). Servidor (`TestesDaVirada`, dz −11200): numa casa de tábuas com cama, as condições valem dentro, e não valem com um amigo ao lado, antes da primeira ida, nem no quintal. Cliente (`TestesDeCliente.virada`, roda no GitHub): o Véu de comando dentro de casa copia a casa, no fim do Véu ele está no Avesso no mesmo ponto, e saindo pela porta volta ao mundo normal no ponto em que saiu, com a lanterna de verdade acesa; a foto `09y2` é tirada no meio da troca. **Sem verificação:** se a troca sem tela é imperceptível de verdade (a foto só pega um instante), e se assusta.
 
+
+## O que ele leva (0.9.0-alpha36, 09/12/2026)
+
+O passo 3 da seção 8 da `pesquisa/2026-12-09-o-outro-lado-a-serio.md` (OL 3.4), com as regras da `pesquisa/2026-12-09-pesquisa-aprofundada.md`, 5.5. Decisão do dono de 09/12: perder fica "a seu critério, lembrando que obviamente tem que tirar o jogador da zona de conforto", sem nada que suma sem volta.
+
+**O que some.** Na volta de uma visita ao outro lado (pela cama, pela captura, pelo tempo, pela porta da virada), da segunda volta em diante, nunca por comando, e só se não houver outra coisa esperando: uma pilha do **baú que ele mais abre** a até 24 blocos de onde a visita começou (o mod conta as aberturas de baú e barril e lembra os seis mais abertos, `bau@x,y,z`). Só o que se repõe: empilhável, sem nada próprio (nome, encantamento, conteúdo), fora de uma lista de valiosos (diamante, esmeralda, netherite, pérola, maçã dourada...), nada do mod, com duas unidades ou mais. Havendo outra pilha igual no baú vai a pilha inteira; sendo a única, vai a metade. Não sai com o baú aberto por alguém. Linha `LEVADO levou item= n= bau= pilha=inteira|metade`.
+
+**Onde está.** Guardado na Memoria (`levado:<id>` e o lugar do baú), nunca destruído. Na visita seguinte está deitado em cima da cópia do mesmo baú, do outro lado (`LEVADO posto`; da terceira visita em diante o baú pode estar um bloco a leste, pela fatia repetida: `Levado.naCopia`). Se o baú ficar fora da cópia (`LEVADO fora_da_copia`), espera a próxima. Chegar a 2,2 blocos devolve ao inventário (ou aos pés, se não couber), com o som de pegar, baixo (`LEVADO achado`). Se a visita acaba sem ele pegar, a exibição sai e volta na próxima.
+
+**Por que assim.** O baú mais aberto é o da rotina (a cozinha, não o depósito): é o que tira da zona de conforto. Ver as próprias tochas em cima do baú errado, do outro lado, diz sem texto onde ficou o que faltou. É a primeira coisa a fazer lá dentro que o jogador escolhe correr atrás.
+
+**O que não foi feito.** Nenhum sinal na primeira vez que falta (a tampa batendo, a coisa na soleira, PA 5.5), nenhuma página do diário ainda, e os bichos fora do lugar. Ficam para depois da sessão.
+
+**Verificado.** JUnit (`LevadoTest`): o que pode sumir, quanto, quando, e onde fica na cópia. Servidor (`TestesDoLevado`, dz −11300 e −11400): de um baú com duas pilhas de tochas, diamantes e uma espada vai uma pilha de tochas e fica o resto; o baú menos aberto fica como está; um de cada vez; posta, de longe não pega e perto pega, e as tochas voltam; de um barril com uma pilha de pão e maçãs encantadas vai a metade do pão, e as maçãs nunca. Cliente (`TestesDeCliente.virada`, no GitHub): com uma pilha esperando, na virada ela está em cima da cópia do baú, do outro lado, e chegando perto volta ao inventário (foto `09y3b`). **Sem verificação:** se ele percebe que faltou, e se vai buscar.

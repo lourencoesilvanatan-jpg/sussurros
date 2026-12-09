@@ -354,6 +354,7 @@ public final class Avesso {
 		e.avessoVulto = false;
 		e.avessoVem = false;
 		e.avessoTeste = teste;
+		e.levadoPosto = Levado.mostrar(avesso, p, ancora, visita, RAIO);
 		p.teleportTo(avesso, p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot(), p.getXRot(), false);
 		p.fallDistance = 0;
 		sentir(p, e, 0.0F);
@@ -587,6 +588,7 @@ public final class Avesso {
 		e.avessoVem = false;
 		e.avessoTeste = teste;
 		e.avessoVirada = true;
+		e.levadoPosto = Levado.mostrar(avesso, p, ancora, visita, RAIO);
 		p.teleportTo(avesso, p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot(), p.getXRot(), false);
 		p.fallDistance = 0;
 		sentir(p, e, 0.0F);
@@ -657,6 +659,12 @@ public final class Avesso {
 			m.set(ULTIMO_DIA, (int) (mundo.getDefaultClockTime() / 24000L));
 		}
 		m.salvar();
+		Levado.tirar(mundo.getServer().getLevel(DIMENSAO), e.levadoPosto);
+		e.levadoPosto = null;
+		if (e.avessoAte != 0 && e.avessoAncora != null) {
+			// Ele está do lado de fora, e o baú, fechado lá dentro.
+			Levado.naVolta(mundo, p, e.avessoAncora, teste);
+		}
 		e.avessoAte = 0;
 		e.avessoAncora = null;
 		e.sentidos = PacoteSentidos.NEUTRO;
@@ -676,6 +684,9 @@ public final class Avesso {
 		long tick = avesso.getGameTime();
 		if (e.avessoSaindo) {
 			return;
+		}
+		if (e.levadoPosto != null && Levado.conferirAchado(avesso, p, e.levadoPosto)) {
+			e.levadoPosto = null;
 		}
 		if (e.avessoAte == 0 || e.avessoAncora == null) {
 			// Está aqui sem visita em curso (o servidor reiniciou com ele dentro, ou veio por comando): devolve.
@@ -784,6 +795,12 @@ public final class Avesso {
 			m.set(ULTIMO_DIA, (int) (mundo.getDefaultClockTime() / 24000L));
 		}
 		m.salvar();
+		// O que ele não pegou sai de lá (continua guardado). E, de olhos ainda fechados, pode ir outra coisa.
+		Levado.tirar(mundo.getServer().getLevel(DIMENSAO), e.levadoPosto);
+		e.levadoPosto = null;
+		if (e.avessoAte != 0) {
+			Levado.naVolta(mundo, p, e.avessoAncora != null ? e.avessoAncora : volta, teste);
+		}
 		e.avessoAte = 0;
 		e.avessoAncora = null;
 		e.sentidos = PacoteSentidos.NEUTRO;

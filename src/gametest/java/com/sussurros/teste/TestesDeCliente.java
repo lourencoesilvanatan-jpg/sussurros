@@ -32,6 +32,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import com.sussurros.Sussurros;
 import com.sussurros.assombracao.Avesso;
 import com.sussurros.assombracao.Diretor;
+import com.sussurros.assombracao.Levado;
 import com.sussurros.assombracao.Memoria;
 import com.sussurros.bloco.CinzaEspalhadaBlock;
 import com.sussurros.entidade.HospedeEntity;
@@ -494,6 +495,8 @@ public class TestesDeCliente implements FabricClientGameTest {
 			m.set(Memoria.CAMA_Z, cabeceira.getZ());
 			m.set("avesso_dia", -100);
 			m.salvar();
+			// 0.9.0-alpha36: uma pilha de tochas levada deste baú está esperando do outro lado.
+			Levado.guardarParaTeste(p, Items.TORCH, 16, canto.offset(5, 1, 1));
 		});
 		// De frente para a porta.
 		mundo.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f 0 10", partida.getX() + 0.5, partida.getY(), partida.getZ() + 0.5));
@@ -519,6 +522,27 @@ public class TestesDeCliente implements FabricClientGameTest {
 			conferir(Memoria.de(p).get("avesso_dentro") == 1, "deveria estar marcado como lá dentro");
 		});
 		context.takeScreenshot("09y3-virada-do-outro-lado");
+		// O que ele levou está em cima da cópia do baú; chegar perto devolve.
+		mundo.getServer().runOnServer(server -> {
+			ServerLevel la = server.getLevel(Avesso.DIMENSAO);
+			BlockPos bau = canto.offset(5, 1, 1);
+			conferir(la.getBlockState(bau).is(Blocks.CHEST), "o baú deveria estar copiado do outro lado");
+			int exibicoes = la.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new AABB(bau).inflate(1.0),
+					d -> d.entityTags().contains("sussurros_levado")).size();
+			conferir(exibicoes == 1, "o que ele levou deveria estar em cima da cópia do baú: " + exibicoes);
+		});
+		mundo.getServer().runCommand(String.format(Locale.ROOT, "execute as @p at @s run tp @s %.2f %d %.2f -90 30",
+				canto.getX() + 2.5, partida.getY(), canto.getZ() + 1.5));
+		context.waitTicks(15);
+		context.takeScreenshot("09y3b-virada-o-que-ele-levou");
+		mundo.getServer().runCommand(String.format(Locale.ROOT, "execute as @p at @s run tp @s %.2f %d %.2f -90 30",
+				canto.getX() + 4.5, partida.getY(), canto.getZ() + 1.5));
+		context.waitTicks(30);
+		mundo.getServer().runOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			conferir(p.getInventory().countItem(Items.TORCH) == 16, "chegando perto, as tochas deveriam voltar: " + p.getInventory().countItem(Items.TORCH));
+			conferir(Levado.esperandoParaTeste(p) == null, "nada mais deveria estar esperando");
+		});
 		// Sai pela porta: dois blocos para fora, debaixo do céu. "execute ... at @s" mantém a dimensão em que ele está:
 		// um "tp" direto do console o traria para o mundo normal, sem passar pela saída.
 		mundo.getServer().runCommand(String.format(Locale.ROOT, "execute as @p at @s run tp @s %.2f %d %.2f 0 10", porta.getX() + 0.5, partida.getY(), porta.getZ() + 2.5));
@@ -543,6 +567,7 @@ public class TestesDeCliente implements FabricClientGameTest {
 			Diretor.esquecer(p);
 		});
 		mundo.getServer().runCommand("kill @e[type=item]");
+		mundo.getServer().runCommand("clear @p minecraft:torch");
 		mundo.getServer().runCommand("execute as @p run sussurros fase 0");
 		mundo.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f 0 0", partida.getX() + 0.5, partida.getY(), partida.getZ() + 0.5));
 		context.waitTicks(20);
