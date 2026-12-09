@@ -67,6 +67,7 @@ public class TestesDeCliente implements FabricClientGameTest {
 			veu(context, mundo);
 			lugares(context, mundo);
 			avesso(context, mundo);
+			virada(context, mundo);
 			sentidos(context, mundo);
 			saidaAndando(context, mundo);
 			dePerto(context, mundo);
@@ -445,6 +446,99 @@ public class TestesDeCliente implements FabricClientGameTest {
 			for (BlockPos pos : BlockPos.betweenClosed(partida.offset(-3, 0, -6), partida.offset(3, 3, -3))) {
 				level.setBlockAndUpdate(pos.immutable(), Blocks.AIR.defaultBlockState());
 			}
+			Diretor.esquecer(p);
+		});
+		mundo.getServer().runCommand("kill @e[type=item]");
+		mundo.getServer().runCommand("execute as @p run sussurros fase 0");
+		mundo.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f 0 0", partida.getX() + 0.5, partida.getY(), partida.getZ() + 0.5));
+		context.waitTicks(20);
+	}
+
+	/**
+	 * A virada (0.9.0-alpha35): dentro de casa, o Véu que fecha leva para o outro lado, no mesmo ponto, e sair
+	 * da casa traz de volta. Só aqui a troca de dimensão acontece de verdade. As fotos conferem também que a tela
+	 * de carregamento ficou coberta (a do meio da troca é tirada logo depois do fim do Véu).
+	 */
+	private static void virada(ClientGameTestContext context, TestSingleplayerContext mundo) {
+		BlockPos partida = mundo.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).blockPosition());
+		// Uma casa de tábuas de 7 por 7, com teto, cama e uma porta ao sul. O jogador fica no meio dela.
+		BlockPos canto = partida.offset(-3, -1, -3);
+		BlockPos porta = canto.offset(3, 1, 6);
+		BlockPos cabeceira = canto.offset(1, 1, 1);
+		mundo.getServer().runCommand("time set noon");
+		mundo.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			for (BlockPos pos : BlockPos.betweenClosed(canto, canto.offset(6, 4, 6))) {
+				int x = pos.getX() - canto.getX();
+				int y = pos.getY() - canto.getY();
+				int z = pos.getZ() - canto.getZ();
+				boolean borda = x == 0 || x == 6 || z == 0 || z == 6;
+				level.setBlockAndUpdate(pos.immutable(), y == 0 || y == 4 || borda ? Blocks.OAK_PLANKS.defaultBlockState() : Blocks.AIR.defaultBlockState());
+			}
+			BlockState baixo = Blocks.OAK_DOOR.defaultBlockState().setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER);
+			level.setBlock(porta, baixo, 3);
+			level.setBlock(porta.above(), baixo.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), 3);
+			BlockState cama = Blocks.BED.pick(DyeColor.RED).defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+			level.setBlock(cabeceira, cama.setValue(BedBlock.PART, BedPart.HEAD), 3);
+			level.setBlock(cabeceira.south(), cama.setValue(BedBlock.PART, BedPart.FOOT), 3);
+			level.setBlockAndUpdate(canto.offset(5, 1, 1), Blocks.CHEST.defaultBlockState());
+			level.setBlockAndUpdate(canto.offset(5, 3, 3), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			Diretor.esquecer(p);
+			Diretor.definirFase(p, 3);
+			Avesso.definirVisitas(p, 1);
+			Memoria m = Memoria.de(p);
+			m.set(Memoria.TEM_CAMA, 1);
+			m.set(Memoria.CAMA_X, cabeceira.getX());
+			m.set(Memoria.CAMA_Y, cabeceira.getY());
+			m.set(Memoria.CAMA_Z, cabeceira.getZ());
+			m.set("avesso_dia", -100);
+			m.salvar();
+		});
+		// De frente para a porta.
+		mundo.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f 0 10", partida.getX() + 0.5, partida.getY(), partida.getZ() + 0.5));
+		context.waitTicks(60);
+		context.takeScreenshot("09y1-virada-casa-antes");
+		mundo.getServer().runCommand("execute as @p run sussurros evento veu");
+		context.waitTicks(30);
+		mundo.getServer().runOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			conferir(Diretor.veuAberto(p), "o Véu deveria ter aberto");
+			conferir(Avesso.viradaPreparadaParaTeste(p), "dentro de casa, o Véu deveria ter deixado a casa copiada do outro lado");
+			conferir(server.getLevel(Avesso.DIMENSAO).getBlockState(porta).is(Blocks.OAK_DOOR), "a porta deveria estar copiada do outro lado");
+			Diretor.fecharVeuLogoParaTeste(p);
+		});
+		// O Véu fecha em um segundo; a troca fica no meio da piscada.
+		context.waitTicks(22);
+		context.takeScreenshot("09y2-virada-no-meio-da-piscada");
+		context.waitTicks(40);
+		mundo.getServer().runOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			conferir(p.level().dimension() == Avesso.DIMENSAO, "no fim do Véu, em casa, deveria ter virado: está em " + p.level().dimension());
+			conferir(p.blockPosition().equals(partida), "deveria estar no mesmo ponto: " + p.blockPosition() + " em vez de " + partida);
+			conferir(Memoria.de(p).get("avesso_dentro") == 1, "deveria estar marcado como lá dentro");
+		});
+		context.takeScreenshot("09y3-virada-do-outro-lado");
+		// Sai pela porta: dois blocos para fora, debaixo do céu.
+		mundo.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %d %.2f 0 10", porta.getX() + 0.5, partida.getY(), porta.getZ() + 2.5));
+		context.waitTicks(40);
+		mundo.getServer().runOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			conferir(p.level() == server.overworld(), "saindo da casa deveria ter voltado: está em " + p.level().dimension());
+			conferir(p.blockPosition().equals(new BlockPos(porta.getX(), partida.getY(), porta.getZ() + 2)),
+					"deveria voltar no mesmo ponto em que saiu: " + p.blockPosition());
+			conferir(Memoria.de(p).get("avesso_dentro") == 0, "não deveria estar marcado como lá dentro");
+			conferir(server.overworld().getBlockState(canto.offset(5, 3, 3)).is(Blocks.LANTERN), "a lanterna de verdade continua lá");
+		});
+		mundo.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ 180 10");
+		context.waitTicks(20);
+		context.takeScreenshot("09y4-virada-de-volta-fora");
+		mundo.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			for (BlockPos pos : BlockPos.betweenClosed(canto, canto.offset(6, 4, 6))) {
+				level.setBlockAndUpdate(pos.immutable(), pos.getY() == canto.getY() ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState());
+			}
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
 			Diretor.esquecer(p);
 		});
 		mundo.getServer().runCommand("kill @e[type=item]");

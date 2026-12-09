@@ -7,7 +7,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
+
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import com.sussurros.Sussurros;
@@ -29,6 +32,18 @@ final class TelaSentidos {
 	static void registrar() {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, Sussurros.id("vinheta"), TelaSentidos::vinheta);
 		HudElementRegistry.addLast(Sussurros.id("olhos"), TelaSentidos::olhos);
+		// 0.9.0-alpha35: a tela de carregamento de uma troca de dimensão, com os olhos fechados, fica preta. É o que
+		// deixa a virada acontecer sem "Carregando o terreno" no meio da piscada. Uma troca comum (um portal) não
+		// tem piscada antes e continua mostrando a tela do jogo.
+		ScreenEvents.AFTER_INIT.register((mc, tela, largura, altura) -> {
+			if (tela instanceof LevelLoadingScreen) {
+				ScreenEvents.afterExtract(tela).register((t, g, x, y, delta) -> {
+					if (SentidosCliente.olhosFechadosNaTroca()) {
+						g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xFF000000);
+					}
+				});
+			}
+		});
 	}
 
 	private static void vinheta(GuiGraphicsExtractor g, DeltaTracker delta) {

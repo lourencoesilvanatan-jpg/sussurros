@@ -49,4 +49,34 @@ class AvessoTest {
 		assertFalse(Avesso.dependeDoSorteio(0, true, 100, 1), "com a carta também não");
 		assertFalse(Avesso.dependeDoSorteio(1, false, 1, 3), "nem dentro dos três dias");
 	}
+
+	// --- A virada (0.9.0-alpha35) ---
+
+	@Test
+	void aViradaEDeQuemEstaEmCasaDebaixoDeTeto() {
+		assertTrue(Avesso.viraNoVeu(true, true, 3, 1, 3, true, false));
+		assertFalse(Avesso.viraNoVeu(false, true, 3, 1, 3, true, false), "fora de casa o Véu passa sem nada");
+		assertFalse(Avesso.viraNoVeu(true, false, 3, 1, 3, true, false), "no quintal, a céu aberto, não");
+	}
+
+	@Test
+	void aViradaSoDepoisDaPrimeiraIdaENoIntervaloDasVisitas() {
+		assertFalse(Avesso.viraNoVeu(true, true, 3, 0, 100, true, false), "a primeira ida é sempre pela cama");
+		assertFalse(Avesso.viraNoVeu(true, true, 2, 1, 100, true, false), "antes da fase 3, não");
+		assertFalse(Avesso.viraNoVeu(true, true, 3, 1, 2, true, false), "três dias de jogo entre uma visita e outra");
+		assertTrue(Avesso.viraNoVeu(true, true, 4, 5, 10, true, false));
+	}
+
+	@Test
+	void aViradaEDeUmSo() {
+		assertFalse(Avesso.viraNoVeu(true, true, 3, 1, 3, false, false), "com outro jogador perto, não");
+		assertFalse(Avesso.viraNoVeu(true, true, 3, 1, 3, true, true), "já estando lá, não");
+	}
+
+	@Test
+	void sairDaCasaEPorACabecaDebaixoDoCeu() {
+		assertTrue(Avesso.saiuDaCasa(Avesso.VIRADA_SAIDA_APOS, true));
+		assertFalse(Avesso.saiuDaCasa(Avesso.VIRADA_SAIDA_APOS - 1, true), "nos dois primeiros segundos não conta");
+		assertFalse(Avesso.saiuDaCasa(1000, false), "debaixo de teto ele continua lá dentro");
+	}
 }

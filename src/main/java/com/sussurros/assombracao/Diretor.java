@@ -331,6 +331,15 @@ public final class Diretor {
 		return forcarEvento(p, Evento.VEU);
 	}
 
+	/** Faz o Véu aberto acabar daqui a um segundo, pelo tempo, como se a duração tivesse passado (para os testes). */
+	public static void fecharVeuLogoParaTeste(ServerPlayer p) {
+		EstadoJogador e = estado(p);
+		long tick = p.level().getGameTime();
+		if (Veu.ativo(e, tick)) {
+			e.veuAte = Math.max(e.veuDesde, tick + 20);
+		}
+	}
+
 	/** O Véu está aberto para este jogador? (para os testes) */
 	public static boolean veuAberto(ServerPlayer p) {
 		return Veu.ativo(estado(p), p.level().getGameTime());
