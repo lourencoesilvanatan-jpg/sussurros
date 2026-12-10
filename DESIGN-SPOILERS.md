@@ -2473,3 +2473,17 @@ O passo seguinte do outro lado (`pesquisa/2026-12-09-o-outro-lado-a-serio.md`, 3
 **Por que assim.** Na volta, a casa é a mesma e não é: a coisa que não estava lá diz que alguém (ou algo) passou por dentro enquanto ele estava do outro lado. Sem texto, sem som, e ele decide se tira.
 
 **Verificado.** JUnit (`OQueFicaTest`): quando fica, uma mudança por volta, o limite de três. Servidor (`TestesDoQueFica`, dz −11500 e −11600): na casinha do teste do `AlguemEsteveAqui`, a primeira visita fica limpa; da segunda em diante vela, vaso e vela, dentro, sobre o chão de tábua, longe da porta; a quarta não cabe; a casa comparada bloco por bloco só muda nos três vazios; tirado o vaso, cabe outra. Com ele dentro, olhando a casa, nada aparece à vista. **Sem verificação:** se ele repara, se tira, se dá medo; e não há foto do cliente (o servidor basta para o que é bloco).
+
+## As margens (0.9.0-alpha38, 09/12/2026)
+
+O trilho B, passo 1, da `pesquisa/2026-12-09-o-mod-por-partes.md` (3.8: páginas-regra), com a decisão de 09/12 sobre "saber regras ou não" (seção 6, pergunta 2): o jogador sabe, como se sabe uma lenda, o que pode fazer; não sabe a hora, a intenção, nem o que o Hóspede aprendeu; e algumas regras ditas falham (PA 5.3).
+
+**Forma.** Não são páginas novas (a máscara de páginas lidas é um `int`, e o diário tem 30): são **margens** em dez páginas, escritas "com outra letra", em vermelho escuro, logo abaixo do texto. Alguém leu este diário antes do jogador e anotou o que aprendeu. Quem é fica sem resposta.
+
+**As dez.** 5 (vela), 6 (olho), 10 (cinza), 19 (bichos), 20 (tocha), 23 (caçada: olhar e andar de costas até a chama pálida), 24 (arranhar debaixo dos pés), 27 (tigela), 29 (vão), 30 (afronta). O texto está no lang, `diario.sussurros.margem.N` (N contando do zero).
+
+**As erradas.** Duas em dez, de propósito: a dos bichos (o presságio dos bichos parados não tem relação com onde ele está: não há nada lá) e a da tocha (a da miragem vai embora sozinha, mas a do `AlguemEsteveAqui` fica para sempre: às vezes é verdade, às vezes não). **Nenhuma das que protegem na caçada é errada**: a da 23 e a da 24 dizem o que o código faz. Regra nova de margem que proteja tem de ser verdadeira; a errada só pode estar onde errar não custa nada além de medo.
+
+**Entrega.** Pelo mesmo `Diario.lerProxima`: lendo uma página com margem, sai a dela; lendo outra, sai a mais antiga devida de uma página **já lida** (quem leu antes desta versão recebe as dele, uma por leitura, com "Na margem da página N"). Nunca antes da página: a regra da caçada continua chegando só depois da primeira caçada. Com o diário acabado, uma Página Rasgada vira uma folha solta com a próxima margem devida, até acabarem. Memoria `paginas_margens` (máscara); linha `DIARIO margem=N [atrasada]`. Função pura `Diario.margem`.
+
+**Verificado.** JUnit (`MargensTest`): a própria primeiro, as atrasadas na ordem, nunca antes da página, o diário acabado. Servidor (`TestesDasMargens`, dz −11700): quem leu dez páginas recebe a margem da 5 junto da 11; com todas lidas, nove folhas soltas e depois acaba. **Sem verificação:** se ele lê, se muda o jeito de jogar, se desconfia das erradas.

@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha38
+
+O diário tem um pouco mais para ler, inclusive nas páginas que você já leu: elas voltam, uma de cada vez, nas próximas leituras. Nada mais muda.
+
 ## 0.9.0-alpha37
 
 Mais um passo na mesma linha. Nada do que você construiu é trocado, tapado ou quebrado, e nada morre. O resto não muda.
