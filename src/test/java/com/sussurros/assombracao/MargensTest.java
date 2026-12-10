@@ -9,29 +9,30 @@ import org.junit.jupiter.api.Test;
 class MargensTest {
 	@Test
 	void aPropriaPaginaPrimeiro() {
-		assertEquals(4, Diario.margem(0b1111, 0, 4), "a página 5 tem margem: sai a dela");
-		assertEquals(-1, Diario.margem(0b111, 0, 3), "nenhuma lida com margem, a página lida não tem");
+		assertEquals(4, Diario.margem(0b11101, 0, 4), "a página 5 tem margem: sai a dela");
+		assertEquals(-1, Diario.margem(0b101, 0, 3), "nenhuma lida com margem, a página lida não tem");
 	}
 
 	@Test
 	void quemLeuAntesRecebeUmaPorLeitura() {
 		int lidas = (1 << 10) - 1; // leu as dez primeiras antes desta versão
-		assertEquals(4, Diario.margem(lidas, 0, 10), "a mais antiga devida");
-		assertEquals(5, Diario.margem(lidas, 1 << 4, 11));
-		assertEquals(9, Diario.margem(lidas, 1 << 4 | 1 << 5, 12));
-		assertEquals(-1, Diario.margem(lidas, 1 << 4 | 1 << 5 | 1 << 9, 12), "todas mostradas");
+		assertEquals(1, Diario.margem(lidas, 0, 10), "a mais antiga devida");
+		assertEquals(4, Diario.margem(lidas, 1 << 1, 11));
+		assertEquals(5, Diario.margem(lidas, 1 << 1 | 1 << 4, 11));
+		assertEquals(9, Diario.margem(lidas, 1 << 1 | 1 << 4 | 1 << 5, 12));
+		assertEquals(-1, Diario.margem(lidas, 1 << 1 | 1 << 4 | 1 << 5 | 1 << 9, 12), "todas mostradas");
 	}
 
 	@Test
 	void comODiarioAcabadoSoAsDevidas() {
 		int todas = (1 << Diario.TOTAL_PAGINAS) - 1;
-		assertEquals(4, Diario.margem(todas, 0, -1));
+		assertEquals(1, Diario.margem(todas, 0, -1));
 		assertEquals(-1, Diario.margem(todas, Diario.COM_MARGEM, -1));
 	}
 
 	@Test
 	void nuncaAntesDeLerAPagina() {
 		assertEquals(-1, Diario.margem(0, 0, 3), "a regra da caçada não chega antes da página dela");
-		assertTrue(Integer.bitCount(Diario.COM_MARGEM) == 10);
+		assertTrue(Integer.bitCount(Diario.COM_MARGEM) == 11);
 	}
 }

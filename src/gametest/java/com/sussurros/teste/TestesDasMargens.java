@@ -18,16 +18,16 @@ public class TestesDasMargens {
 			// Leu as dez primeiras antes desta versão.
 			Diario.darPorLidasParaTeste(jogador, (1 << 10) - 1);
 			helper.assertTrue(Diario.lerProxima(jogador), "a página 11");
-			helper.assertTrue(Diario.margensParaTeste(jogador) == 1 << 4, "junto dela, a margem atrasada da 5: " + Diario.margensParaTeste(jogador));
+			helper.assertTrue(Diario.margensParaTeste(jogador) == 1 << 1, "junto dela, a margem atrasada da 2: " + Diario.margensParaTeste(jogador));
 			// Lidas todas: a folha solta traz as que faltam, uma por leitura, e depois acaba.
 			Diario.darPorLidasParaTeste(jogador, (1 << Diario.TOTAL_PAGINAS) - 1);
 			int folhas = 0;
 			while (Diario.lerProxima(jogador)) {
 				folhas++;
-				helper.assertTrue(folhas <= 10, "as folhas soltas têm de acabar");
+				helper.assertTrue(folhas <= 11, "as folhas soltas têm de acabar");
 			}
-			helper.assertTrue(folhas == 9, "as nove margens que faltavam: " + folhas);
-			helper.assertTrue(Integer.bitCount(Diario.margensParaTeste(jogador)) == 10, "todas mostradas");
+			helper.assertTrue(folhas == 10, "as dez margens que faltavam: " + folhas);
+			helper.assertTrue(Integer.bitCount(Diario.margensParaTeste(jogador)) == 11, "todas mostradas");
 			JogadorDeTeste.remover(jogador);
 			helper.succeed();
 		});

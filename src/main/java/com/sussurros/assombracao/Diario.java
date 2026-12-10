@@ -27,13 +27,13 @@ public final class Diario {
 
 	/**
 	 * As margens (0.9.0-alpha38): regras curtas, com a forma de uma lenda, escritas na margem de algumas páginas com
-	 * outra letra (`pesquisa/2026-12-09-o-mod-por-partes.md`, 3.8). O jogador sabe, como se sabe uma lenda, o que pode
-	 * fazer; não sabe a hora nem a intenção. Duas das dez estão erradas de propósito (a da 18 e a da 19), e nenhuma
+	 * outra letra (`pesquisa/2026-12-09-o-mod-por-partes.md`, 3.8). A da página 2 (0.9.0-alpha39) é a regra de `Conferir`. O jogador sabe, como se sabe uma lenda, o que pode
+	 * fazer; não sabe a hora nem a intenção. Duas das onze estão erradas de propósito (a da 18 e a da 19), e nenhuma
 	 * das que protegem na caçada é errada. Ver o DESIGN-SPOILERS, "As margens".
 	 *
 	 * Bit N ligado: a página N tem margem. O texto é `diario.sussurros.margem.N`.
 	 */
-	static final int COM_MARGEM = 1 << 4 | 1 << 5 | 1 << 9 | 1 << 18 | 1 << 19 | 1 << 22 | 1 << 23 | 1 << 26 | 1 << 28 | 1 << 29;
+	static final int COM_MARGEM = 1 << 1 | 1 << 4 | 1 << 5 | 1 << 9 | 1 << 18 | 1 << 19 | 1 << 22 | 1 << 23 | 1 << 26 | 1 << 28 | 1 << 29;
 	/** Bit N ligado: a margem da página N já foi mostrada. */
 	static final String MARGENS = "paginas_margens";
 

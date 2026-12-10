@@ -27,6 +27,7 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha36 | **Use a casa como de costume**, com os baús de sempre perto de onde dorme, por várias noites do jogo | Alguma coisa da sua casa pareceu fora do normal? Se sim, o que você fez? |
 | alpha37 | O mesmo da alpha36: **use a casa como de costume**, por várias noites do jogo, e repare nela de vez em quando | O que você fez quando reparou em alguma coisa? |
 | alpha38 | Leia as **Páginas Rasgadas** que achar, como sempre (mesmo depois de ler todas, continue lendo as que aparecerem) | Alguma coisa que você leu mudou o jeito como você jogou depois? Alguma pareceu **errada**? |
+| alpha39 | Saia de casa de dia (para minerar, explorar) e volte para dormir, por várias noites do jogo. Leia as páginas que achar | Você reparou em alguma coisa da casa ao voltar? O que fez antes de deitar? |
 
 **Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
 

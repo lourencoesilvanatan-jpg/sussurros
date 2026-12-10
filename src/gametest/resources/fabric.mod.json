@@ -31,6 +31,7 @@
 			"com.sussurros.teste.TestesDoLevado",
 			"com.sussurros.teste.TestesDoQueFica",
 			"com.sussurros.teste.TestesDasMargens",
+			"com.sussurros.teste.TestesDeConferir",
 			"com.sussurros.teste.TestesDeSessao"
 		],
 		"fabric-client-gametest": [

@@ -335,6 +335,9 @@ final class EstadoJogador {
 	boolean avessoSaindo;
 	/** O que ele levou, posto do outro lado nesta visita (Levado), ou null. */
 	net.minecraft.world.phys.@Nullable Vec3 levadoPosto;
+	/** O que ficou diferente na casa e ele ainda não foi ver (Conferir, 0.9.0-alpha39). Some ao relogar, junto com a miragem. */
+	java.util.List<net.minecraft.core.BlockPos> conferirPos = new java.util.ArrayList<>();
+	int conferirDesde = -1;
 	/** Esta visita começou numa virada: sair da casa (para debaixo do céu) é voltar, sem apagão. */
 	boolean avessoVirada;
 	// --- A Soleira (0.9): de que lado da porta ele estava na última olhada ---
