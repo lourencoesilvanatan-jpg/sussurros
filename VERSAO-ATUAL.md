@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha39
+
+Mais um motivo para reparar na sua casa, e uma linha a mais no diário. Nada do que você construiu muda, e nada morre.
+
 ## 0.9.0-alpha38
 
 O diário tem um pouco mais para ler, inclusive nas páginas que você já leu: elas voltam, uma de cada vez, nas próximas leituras. Nada mais muda.

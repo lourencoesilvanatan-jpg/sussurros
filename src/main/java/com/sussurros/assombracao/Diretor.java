@@ -216,6 +216,7 @@ public final class Diretor {
 		EntitySleepEvents.START_SLEEPING.register((entity, sleepingPos) -> {
 			if (entity instanceof ServerPlayer jogador) {
 				aoDormir(jogador, sleepingPos);
+				Conferir.aoDeitar(jogador);
 				Avesso.aoDeitar(jogador);
 			}
 		});
@@ -913,6 +914,7 @@ public final class Diretor {
 		Veu.segundo(level, p, e, tick);
 		Erguidos.segundo(level, p, m, e, fase, noite, seg, tick);
 		AlguemEsteveAqui.segundo(level, p, m, e, fase, seg);
+		Conferir.segundo(level, p, m, e, fase, seg);
 		Referente.segundo(level, p, e, seg);
 		CasaDoVigia.segundo(level, p, m, e, fase, seg);
 		Baralho.segundo(level, p, m, e, fase, seg, tick);

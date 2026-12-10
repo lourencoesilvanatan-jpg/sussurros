@@ -2480,10 +2480,24 @@ O trilho B, passo 1, da `pesquisa/2026-12-09-o-mod-por-partes.md` (3.8: páginas
 
 **Forma.** Não são páginas novas (a máscara de páginas lidas é um `int`, e o diário tem 30): são **margens** em dez páginas, escritas "com outra letra", em vermelho escuro, logo abaixo do texto. Alguém leu este diário antes do jogador e anotou o que aprendeu. Quem é fica sem resposta.
 
-**As dez.** 5 (vela), 6 (olho), 10 (cinza), 19 (bichos), 20 (tocha), 23 (caçada: olhar e andar de costas até a chama pálida), 24 (arranhar debaixo dos pés), 27 (tigela), 29 (vão), 30 (afronta). O texto está no lang, `diario.sussurros.margem.N` (N contando do zero).
+**As dez (onze desde a alpha39, com a 2: ver "Conferir a casa").** 5 (vela), 6 (olho), 10 (cinza), 19 (bichos), 20 (tocha), 23 (caçada: olhar e andar de costas até a chama pálida), 24 (arranhar debaixo dos pés), 27 (tigela), 29 (vão), 30 (afronta). O texto está no lang, `diario.sussurros.margem.N` (N contando do zero).
 
 **As erradas.** Duas em dez, de propósito: a dos bichos (o presságio dos bichos parados não tem relação com onde ele está: não há nada lá) e a da tocha (a da miragem vai embora sozinha, mas a do `AlguemEsteveAqui` fica para sempre: às vezes é verdade, às vezes não). **Nenhuma das que protegem na caçada é errada**: a da 23 e a da 24 dizem o que o código faz. Regra nova de margem que proteja tem de ser verdadeira; a errada só pode estar onde errar não custa nada além de medo.
 
 **Entrega.** Pelo mesmo `Diario.lerProxima`: lendo uma página com margem, sai a dela; lendo outra, sai a mais antiga devida de uma página **já lida** (quem leu antes desta versão recebe as dele, uma por leitura, com "Na margem da página N"). Nunca antes da página: a regra da caçada continua chegando só depois da primeira caçada. Com o diário acabado, uma Página Rasgada vira uma folha solta com a próxima margem devida, até acabarem. Memoria `paginas_margens` (máscara); linha `DIARIO margem=N [atrasada]`. Função pura `Diario.margem`.
 
 **Verificado.** JUnit (`MargensTest`): a própria primeiro, as atrasadas na ordem, nunca antes da página, o diário acabado. Servidor (`TestesDasMargens`, dz −11700): quem leu dez páginas recebe a margem da 5 junto da 11; com todas lidas, nove folhas soltas e depois acaba. **Sem verificação:** se ele lê, se muda o jeito de jogar, se desconfia das erradas.
+
+## Conferir a casa (0.9.0-alpha39, 10/12/2026)
+
+O trilho B, passo 2, da `pesquisa/2026-12-09-o-mod-por-partes.md` (4.1): o verbo **conferir** do *The Exit 8* aplicado à casa. A casa do jogador é o corredor dele.
+
+**A diferença.** Da fase 2 em diante, uma vez por dia do jogo (decidido na primeira vez em que ele está fora de casa, de 14 a 96 blocos da cama), com 35% de chance: uma coisa dele a até oito blocos da cama fica diferente **só para ele** (`Miragem`, motivo `CONFERIR`). Uma de três: a porta aparece aberta se estava fechada (ou o contrário); uma luz dele (tocha, tocha de parede, lanterna) aparece sumida; um baú simples ou um barril deitado aparece virado para o outro lado. Nunca uma que ele esteja vendo ou que esteja na tela. O mundo não muda. Linha `CONFERIR mostrou tipo=PORTA|LUZ|BAU`.
+
+**Ir ver.** Chegar a 4 blocos dela (o alcance da mão: clicar também desfaz a miragem) desfaz a diferença: `CONFERIR foi_ver`, e conta como marca para as famílias. Se a miragem some sem ele ir ver (mudou de dimensão, recarregou o chunk), a diferença acaba sem dívida (`CONFERIR sumiu`).
+
+**A regra, e ela é verdadeira.** A margem da página 2 (a das três tochas, que já falava em contar tudo): "Conte a casa antes de deitar. O que não estiver como você deixou, vá ver de perto. Quem deita sem ir ver não acorda na própria cama." Deitar com uma diferença que ele não foi ver, **depois da primeira ida ao outro lado**, marca a noite (`Avesso.MARCADO`, o mesmo da carta do baralho): ele é levado, mesmo antes dos dias de espera entre visitas. Antes da primeira ida, deitar só desfaz a diferença (`CONFERIR deitou_sem_ir_ver marcou=nao`); a margem ali "falha", e o jogador só descobre que vale depois. A marca espera a próxima vez em que o Avesso pode levar (fase 3, cliente, mundo normal), como a carta.
+
+**Por que assim.** A casa vira um lugar que ele olha, todo dia, antes de deitar, e às vezes não há nada: é o "será que eu vi?" levado para dentro de casa, e o que faz a virada e o que fica assustarem depois. A consequência tira da zona de conforto (dormir em casa deixa de ser seguro sem conferir) e não mata nem estraga nada.
+
+**Verificado.** JUnit (`ConferirTest`): quando deitar marca. Servidor (`TestesDeConferir`, dz −11800 e −11900, na casinha do `TestesDeAlguem` com uma tocha e um baú a mais): a diferença sai (nas execuções, LUZ, BAU e PORTA), é miragem e o mundo não muda bloco por bloco; antes da primeira ida, deitar não marca; depois, marca; indo ver, ela se desfaz, conta como marca e deitar não marca. As margens (`MargensTest`, `TestesDasMargens`) contam agora onze. **Sem verificação:** se o cliente mostra a porta aberta e a luz sumida como esperado (a miragem da tocha já foi conferida em jogo em 08/10; a da porta e a do baú, não), se ele repara, e se a regra muda o jeito de deitar.
