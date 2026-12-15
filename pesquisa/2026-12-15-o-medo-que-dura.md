@@ -104,7 +104,7 @@ No meio da conversa o dono interrompeu: "se ele nunca estragar ou matar, não co
    - matar é a consequência mais conhecida do jogo; o Hóspede que mata vira mais um bicho, e perde o "o que ele quer, então?". Um ser que pode matar e escolhe levar é mais estranho;
    - a morte é uma válvula de alívio: a tela, a cama, acabou. Ser levado mantém a tensão (acordar num lugar que não conhece, sem as coisas, e ainda ter de voltar). Em terror, o pior não é acabar, é continuar;
    - a dúvida do dono não pede que ele mate; pede que o jogador **não saiba** que ele não mata. Os pontos 1 a 4 fazem isso.
-6. **A chave.** Uma opção em `config/` (sem tela, sem dica no jogo) para o Hóspede poder fazer o pior. Não na tela de criar mundo: ler "o Hóspede pode matar: não" é exatamente a certeza a tirar. Se o dono aceitar a pergunta 4, as sessões escolhem o padrão e não contam qual é; se não aceitar, o padrão é não matar, com os pontos 1 a 4.
+6. **A chave.** Uma opção em `config/` (sem tela, sem dica no jogo) para o Hóspede poder fazer o pior. Não na tela de criar mundo: ler "o Hóspede pode matar: não" é exatamente a certeza a tirar. Se o dono aceitar a pergunta 4, as sessões escolhem o padrão e não contam qual é; se não aceitar, o padrão é não matar, com os pontos 1 a 4. Quando for feita, o padrão fica no código, nunca escrito em `config/sussurros-*.properties`: o arquivo só existe se alguém o criar para trocar o padrão (o dono mexe na pasta `run/` e abriria o arquivo para ver o valor).
 
 **Um limite que o documento precisa dizer.** O dono já sabe a regra: foi ele que decidiu "morrer, por enquanto não" em 09/12. Para ele, a dúvida desta seção nunca vai existir por inteiro. Quem pode testá-la de verdade são as pessoas com quem ele joga, que não leem nada disto. A única saída para ele também jogar sem certeza é a que ele já usou em 09/12 ("pense o que seria melhor"): deixar a decisão com quem desenha, sem contar qual foi (pergunta 4 da seção 6).
 
@@ -147,7 +147,7 @@ O alerta que falta ao analisador é **"sinal morto"**, por tipo de sinal. Medir 
 1. Ser levado para um lugar estranho e acordar lá sem as suas coisas, que ficam guardadas e se recuperam: pode?
 2. A sua casa ficar estranha por algumas noites, sem nada ser quebrado, com prazo e jeito de resolver: pode?
 3. Quando você for pego, o que você carrega poder ser levado para longe (mais quando você carrega muito, menos quando está de mãos vazias) em vez de cair do seu lado, e você ter de ir buscar: pode?
-4. Quer que a gente decida, sem te contar, se ele pode ou não fazer o pior? Assim você também joga sem ter certeza. (Se ele aceitar, a chave existe só num arquivo de configuração, e nós escolhemos o padrão sem dizer qual.)
+4. Quer que a gente decida, sem te contar, se ele pode ou não fazer o pior? Assim você também joga sem ter certeza.
 
 A vez que ele não dissolve não precisa de pergunta: é uma exceção, como a saída `RECUA`, e não muda a regra pedida em 08/10.
 
