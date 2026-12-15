@@ -4,7 +4,7 @@
 
 **O pedido.** Em 15/12/2026 o dono pediu que as duas sessões que trabalham no mod discutissem abertamente, "desde a base do mod, e o futuro que temos pra ele", com pesquisa e referências, "tudo em prol pra de fato ser um mod de terror, uma experiência, e não algo bobo, que tem um barulho, a criatura fica piscando e aparecendo ao longe, chega no jogador, tira 2 itens e é isso, e o jogador perde o medo por ser brando ou previsível demais".
 
-**Quem.** A sessão "Mod Sussurros: conceitos e sistemas" (que fez as alpha35 a 39) e a sessão "Análise conceitual do mod de terror" (que escreveu a OF, a PC e a mesa, PR #63). Três rodadas por mensagem, em 15/12. Esta síntese foi escrita pela primeira e revisada pela segunda.
+**Quem.** Duas sessões do Claude: a primeira (a que fez as alpha35 a 39 e escreveu esta síntese) e a segunda (a da OF, da PC e da mesa, PR #63, que a revisou). Três rodadas por mensagem e uma rodada extra com a dúvida do dono, em 15/12.
 
 **Base.** `main` em `bd9a9ec` (0.9.0-alpha39). Siglas das pesquisas anteriores: RR (revisão da raiz), AF (análise de fundo), PA (pesquisa aprofundada), OL (o outro lado a sério), MP (o mod por partes), OF (o que falta), PC (o que pode crescer), e a mesa (`2026-12-15-a-mesa.md`).
 
@@ -49,7 +49,7 @@ Cada sessão escreveu o pior que a própria proposta pode causar ao jogador (lar
 3. Nunca destruído: depois de N dias de jogo, volta sozinho para um baú dele, com a Conta subindo. Esperar é opção com preço, não exploit.
 4. Nunca em outra dimensão que não o Avesso, nunca debaixo d'água, nunca a mais de 128 blocos da cama, nunca numa estrutura de outro jogador.
 5. Guardado na Memoria (como o `Levado`), nunca como item solto: não despawna, ninguém pega, não cai na lava. A exibição só aparece quando ele chega.
-6. Na primeira captura nunca leva o que é valioso; o valor decide o degrau (valioso fica mais raso e mais perto); a página que explica chega logo depois da primeira vez. E o Olho aponta para o esconderijo como aponta para a criatura.
+6. Na primeira captura nunca leva o que é valioso; o valor decide o degrau (valioso fica mais raso e mais perto); a página que explica chega logo depois da primeira vez. E o Olho aponta para o esconderijo como aponta para a criatura. Regra explícita (da revisão): **a primeira captura é sempre leve, qualquer que seja o que ele carrega**; o peso do que ele carrega (seção 3A, ponto 2) vale da segunda em diante.
 
 **T3, a consequência do ignorado.** Pior caso: punir o que ele não tinha como perceber (fone desligado, legendas desligadas); a perda vira loteria e é lida como defeito.
 - Só tem consequência o sinal que teve também um lado que se vê, ou que veio duas vezes do mesmo lugar.
@@ -94,17 +94,19 @@ No meio da conversa o dono interrompeu: "se ele nunca estragar ou matar, não co
 ### O que as duas sessões propõem
 
 1. **Não uma escada fixa, um teto que sobe.** Uma sequência fixa (primeira captura leve, segunda leva o item, terceira...) também é aprendida, e o topo vira platô. Em vez disso: o que é possível destranca com as capturas e nunca volta a fechar; cada captura sorteia um custo **de qualquer ponto abaixo do teto**, com gerador próprio, sem repetir o anterior. Às vezes custa pouco depois de ter custado muito. O jogador nunca sabe o tamanho da próxima, só que pode ser grande.
-2. **O peso vem do que está em jogo naquele momento.** O custo depende do inventário, da distância da cama e do lugar. Pego em casa, de mãos vazias, custa pouco; pego na volta da mina, com diamante, de noite, custa muito (a mochila vai para um esconderijo, com as travas da T2). O jogador decide o próprio risco pelo que leva e por onde anda: medo com escolha, não loteria. É a regra que ele já conhece do jogo.
+2. **O peso vem do que está em jogo naquele momento.** O custo depende do inventário, da distância da cama e do lugar. Pego em casa, de mãos vazias, custa pouco; pego na volta da mina, com diamante, de noite, custa muito (a mochila vai para um esconderijo, com as travas da T2). O jogador decide o próprio risco pelo que leva e por onde anda: medo com escolha, não loteria. É a regra que ele já conhece do jogo. **Teto:** no máximo metade do que ele carrega, e nunca a armadura que ele está usando (tirar a armadura de noite empurra para a morte pelo mundo, e a culpa vai para o Hóspede); a primeira captura é sempre leve.
 3. **Fechar as três vias por onde ele aprende que não morre, sem matar:**
    - o piso de metade da vida (`Saltos.vidaDepoisDaCaptura`) é visível e sempre igual: que varie, com um piso escondido e seguro, nunca o mesmo;
-   - nenhuma página, margem ou dica pode dizer ou insinuar que ele não mata;
+   - nenhuma página, margem ou dica pode dizer ou insinuar que ele não mata. **Achado da revisão: o jogo já ensina a certeza hoje, por escrito.** A página 24 (`diario.sussurros.pagina.24`, pedida pelo `Ensino` depois da primeira captura) diz que "não doeu como eu esperava" e descreve o custo fixo (acordar longe, sem o que tinha na mão). Ela tem de ser reescrita para não dizer o custo nem que se sai inteiro (por exemplo: "Ele me alcançou. Não lembro do que veio depois. Acordei, e faltava coisa."). Como é texto da caçada, espera o marco: o dono jogar uma caçada;
    - o mundo continua perigoso durante a caçada. **Conferido no código (15/12):** nada na `Cacada`, no `ApoioCaca` ou no `Diretor` protege o jogador de monstro, queda ou lava enquanto ele foge; a única proteção é no lugar onde ele acorda depois da captura (luz, nenhum monstro a doze blocos), e essa fica, porque é depois e não durante. Fugindo de noite ele pode morrer de verdade, pelo jogo. Isso respeita a regra ao pé da letra e põe a morte de volta na mesa.
 4. **Nem toda caçada cumpre.** Algumas são só ameaça (ele desiste), outras podem pegar, com taxa no meio (25% a 70%), e o jogador não sabe pelo começo qual é qual. Regra de forma: **a primeira caçada sempre pode pegar**, para a primeira impressão não ser de segurança.
 5. **Por que não matar, mesmo assim** (a segunda sessão, com a primeira de acordo):
    - matar é a consequência mais conhecida do jogo; o Hóspede que mata vira mais um bicho, e perde o "o que ele quer, então?". Um ser que pode matar e escolhe levar é mais estranho;
    - a morte é uma válvula de alívio: a tela, a cama, acabou. Ser levado mantém a tensão (acordar num lugar que não conhece, sem as coisas, e ainda ter de voltar). Em terror, o pior não é acabar, é continuar;
    - a dúvida do dono não pede que ele mate; pede que o jogador **não saiba** que ele não mata. Os pontos 1 a 4 fazem isso.
-6. **A chave de teste.** Uma opção em `config/` (sem tela, sem dica no jogo) para o Hóspede poder matar, só para o dono testar os dois. Não na tela de criar mundo: ler "o Hóspede pode matar: não" é exatamente a certeza a tirar. O padrão é não matar, com os pontos 1 a 4.
+6. **A chave.** Uma opção em `config/` (sem tela, sem dica no jogo) para o Hóspede poder fazer o pior. Não na tela de criar mundo: ler "o Hóspede pode matar: não" é exatamente a certeza a tirar. Se o dono aceitar a pergunta 4, as sessões escolhem o padrão e não contam qual é; se não aceitar, o padrão é não matar, com os pontos 1 a 4.
+
+**Um limite que o documento precisa dizer.** O dono já sabe a regra: foi ele que decidiu "morrer, por enquanto não" em 09/12. Para ele, a dúvida desta seção nunca vai existir por inteiro. Quem pode testá-la de verdade são as pessoas com quem ele joga, que não leem nada disto. A única saída para ele também jogar sem certeza é a que ele já usou em 09/12 ("pense o que seria melhor"): deixar a decisão com quem desenha, sem contar qual foi (pergunta 4 da seção 6).
 
 Nada disto mexe na caçada antes de o dono jogar uma (`CLAUDE.md`: a alpha26 e a alpha27 são o marco). É desenho e pergunta.
 
@@ -114,7 +116,7 @@ O alerta que falta ao analisador é **"sinal morto"**, por tipo de sinal. Medir 
 
 - **A medida:** depois de cada sinal, até 3 s, ele virou a câmera mais de 45 graus, parou ou mudou de rumo? (`Percepcao` já sabe para onde ele olha.)
 - **O controle:** a mesma medida em momentos sorteados **sem** sinal nenhum. Sem isso, minerar e andar normal parecem reação. O sinal está vivo se a reação depois dele for bem maior que a do controle.
-- **O alerta:** compara o primeiro terço da sessão com o último. Se a reação cair abaixo da metade, o sinal morreu para ele.
+- **O alerta:** compara o primeiro terço da sessão com o último. Se a reação cair abaixo da metade, o sinal morreu para ele. E compara também entre sessões (pelo cabeçalho "mundo aberto em", que o analisador já separa): a habituação atravessa as sessões.
 - **Habituação ou reconhecimento:** um jogador experiente aprende a separar os sons do mod dos do jogo. Habituação é não reagir; reconhecimento é reagir rápido e pequeno (olha e volta). O remédio é diferente: variar, ou esconder melhor.
 - **Cuidados:**
   - o sorteio do controle usa gerador próprio ou um hash do tick e do UUID, nunca `level.getRandom()` (armadilha RNG do `CLAUDE.md`);
@@ -136,19 +138,22 @@ O alerta que falta ao analisador é **"sinal morto"**, por tipo de sinal. Medir 
 5. As janelas (T6): primeiro os menus do servidor, depois o inventário.
 6. A luneta, os sons do jogo, o coração e o atril (a mesa, 8.4, passos 2 a 5).
 7. A escada por marco (T4), junto com as fases por marco (RR 2.1) e o plano da noite (AF 7.2). É também a hora de retomar a divisão do `Diretor`.
+7a. Quando a caçada for mexida (depois do marco): o teto que sobe com o custo sorteado e pesado pelo que ele carrega (3A, 1 e 2), o piso de vida variável e seguro, a caçada que às vezes só ameaça (3A, 4), e a página 24 reescrita, juntos.
 8. A ocupação (T5), só depois da 7 e da pergunta 2.
 9. A posse (os passos da Conta com o atraso que encolhe e volta; a mesa, 8.4) e a revisão dos itens.
 
 ## 6. As perguntas ao dono (sem spoiler)
 
-1. Ser levado para um lugar estranho e acordar lá sem as suas coisas (que ficam guardadas e se recuperam), no lugar de morrer: pode?
+1. Ser levado para um lugar estranho e acordar lá sem as suas coisas, que ficam guardadas e se recuperam: pode?
 2. A sua casa ficar estranha por algumas noites, sem nada ser quebrado, com prazo e jeito de resolver: pode?
 3. Quando você for pego, o que você carrega poder ser levado para longe (mais quando você carrega muito, menos quando está de mãos vazias) em vez de cair do seu lado, e você ter de ir buscar: pode?
-4. Quer uma chave escondida, num arquivo de configuração, para testar a versão em que ele pode matar? Sem ela, ele continua não matando, mas você nunca vai ter certeza disso.
+4. Quer que a gente decida, sem te contar, se ele pode ou não fazer o pior? Assim você também joga sem ter certeza. (Se ele aceitar, a chave existe só num arquivo de configuração, e nós escolhemos o padrão sem dizer qual.)
 
 A vez que ele não dissolve não precisa de pergunta: é uma exceção, como a saída `RECUA`, e não muda a regra pedida em 08/10.
 
 ## Fontes
+
+> Os links abaixo vêm de resultados de busca de 15/12/2026; as frases citadas são dos trechos que a busca devolveu, não das páginas abertas. Vale abrir cada um antes de citar de novo.
 
 - Alien: Isolation: [Game Developer, a IA](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation), [Game Developer, revisitando a IA](https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation).
 - Amnesia: The Bunker: [GamingBolt, entrevista com Fredrik Olsson](https://gamingbolt.com/amnesia-the-bunker-interview-semi-open-world-structure-stalker-and-more), [Bullet Points Monthly, a previsibilidade](https://bulletpointsmonthly.com/2023/06/21/amnesiac-remembers-amnesia-the-bunker), [Kotaku, Thomas Grip sobre o sandbox](https://kotaku.com/amnesia-the-bunker-horror-release-date-steam-open-world-1850354518).
