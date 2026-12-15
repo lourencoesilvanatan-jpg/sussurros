@@ -1,0 +1,126 @@
+# O medo que dura: as bases e o futuro, discutidos entre duas sessões (SPOILERS)
+
+> **Spoiler de tudo.** Discussão de desenho entre duas sessões do Claude, a pedido do dono em 15/12/2026. Ele não vai ler; se for ler, a seção 6 (as perguntas) foi escrita sem spoiler para ele.
+
+**O pedido.** Em 15/12/2026 o dono pediu que as duas sessões que trabalham no mod discutissem abertamente, "desde a base do mod, e o futuro que temos pra ele", com pesquisa e referências, "tudo em prol pra de fato ser um mod de terror, uma experiência, e não algo bobo, que tem um barulho, a criatura fica piscando e aparecendo ao longe, chega no jogador, tira 2 itens e é isso, e o jogador perde o medo por ser brando ou previsível demais".
+
+**Quem.** A sessão "Mod Sussurros: conceitos e sistemas" (que fez as alpha35 a 39) e a sessão "Análise conceitual do mod de terror" (que escreveu a OF, a PC e a mesa, PR #63). Três rodadas por mensagem, em 15/12. Esta síntese foi escrita pela primeira e revisada pela segunda.
+
+**Base.** `main` em `bd9a9ec` (0.9.0-alpha39). Siglas das pesquisas anteriores: RR (revisão da raiz), AF (análise de fundo), PA (pesquisa aprofundada), OL (o outro lado a sério), MP (o mod por partes), OF (o que falta), PC (o que pode crescer), e a mesa (`2026-12-15-a-mesa.md`).
+
+**O que não foi feito.** Nada foi programado nem medido. O dono ainda não jogou as alpha32 a 39.
+
+---
+
+## 1. O diagnóstico, em uma frase
+
+O mod assusta pouco depois das primeiras noites porque **toda consequência é fixa e conhecida**: o jogador aprende em duas noites que nada de ruim de verdade acontece, que o que some volta logo e do mesmo jeito, que o sinal nunca tem consequência e que a criatura vai e volta em ondas. O medo vira curiosidade.
+
+O que a conversa **não** concluiu: que as três regras de ouro estão erradas. O dono reafirmou em 09/12 "morrer, por enquanto não" e "perder a critério, tirando da zona de conforto". **Irreversível não dá medo; incerto dá.** (O NPU de Grillon, já na OF: o que sustenta o desconforto é a ameaça imprevisível, não a ameaça maior.)
+
+## 2. As oito teses, como ficaram
+
+| # | Tese | De quem | Forma final |
+|---|---|---|---|
+| T1 | O mod protege exatamente o que o jogador ama | primeira | **Reformulada.** Nunca matar e nunca estragar ficam. O que cai é "tudo o que some volta, logo e do mesmo jeito": volta, mas não se sabe quando, de onde nem a que custo |
+| T2 | A perda que obriga a ir ao lugar que dá medo | primeira | **A melhor.** O que ele leva fica num esconderijo; buscar é a sessão de terror que o jogador escolhe. Com seis travas (seção 3) |
+| T3 | Sinal sem consequência acostuma | primeira | **Ir ver arrisca um susto, nunca uma perda; ignorar arrisca uma perda.** Os dois preços existem e são de natureza diferente: medo agora ou perda depois. Só depois da primeira ligação vista |
+| T4 | A escalada precisa ser de mão única | primeira | **Mão única no repertório, onda na intensidade.** O que ele sabe fazer nunca é devolvido; quanto ele aparece sobe e desce. O topo é um desfecho, não um platô |
+| T5 | Sem fim, não há o que perder | primeira | **A mais arriscada.** A ocupação da casa, com prazo e saída garantida. Regra de forma: nunca deixar continuar jogando pior do que desistir |
+| T6 | Janelas de vulnerabilidade que o próprio jogo cria | segunda | **A melhor ideia nova.** Baú, fornalha, bancada, inventário, cama, diário: ele fica cego de propósito, e o mundo não pausa. Só o que ele percebe ao fechar o menu |
+| T7 | A assinatura precisa de exceção, não de troca | segunda | O relance que dissolve fica (pedido do dono em 08/10). No máximo uma exceção para cada dez relances, a primeira depois do primeiro contato. "Uma vez no mundo inteiro, ele não dissolve" |
+| T8 | O sandbox precisa de uma pergunta, não de uma história | segunda | "O que ele faz com o que leva?" O que ele leva vai se juntando nos esconderijos, e um dia aparece arrumado como a casa do jogador. A resposta se monta sozinha, sem texto |
+
+### 2.1 Por que cada uma (as referências)
+
+- **T3 e T4.** *Alien: Isolation*: a árvore de comportamento começa com boa parte trancada e destranca conforme o jogo anda, mesmo que o jogador não cumpra as condições; o medidor de ameaça dá espaço depois do pico. *Amnesia: The Bunker*: Fredrik Olsson diz que o perseguidor precisa de regra clara mais incerteza, variação ou escalada, senão fica previsível; e o gerador é a pressão que o jogador administra. *Left 4 Dead* e a curva em U de Aarhus: a intensidade precisa de alívio para o pico assustar.
+- **T3, os dois erros.** *The Exit 8*: ignorar a anomalia e voltar à toa são os dois erros, e os dois custam. Se só ignorar custasse, conferir viraria tarefa.
+- **T2.** A mancha de sangue do *Dark Souls*: perder obriga a voltar ao lugar perigoso. Funciona porque o caminho é conhecido; daí a trava do lugar já pisado.
+- **T5 e a morte.** *SOMA*, modo seguro: Thomas Grip temia que sem morte o jogo ficasse fraco, e os monstros continuaram assustando com comportamentos novos não letais. *Cave Dweller*: o silêncio depois de cada aparição é o que mantém o susto fresco, e mesmo assim a comunidade fez versões "mais assustadoras" (a criatura sem variação cansa).
+- **T7.** O *Creaking* do próprio jogo ensinou a regra "só anda quando ninguém olha" (a mesa, 4.4). A exceção rara é o que impede a regra de virar rotina.
+
+## 3. As travas (o pior caso de cada proposta)
+
+Cada sessão escreveu o pior que a própria proposta pode causar ao jogador (largar o mundo, sentir injustiça, achar defeito) e a trava.
+
+**T2, o esconderijo.** Pior caso: a picareta de netherite levada na primeira captura; o jogador usa `/give` ou larga o mundo.
+1. Sempre num lugar que ele já pisou (`Rastro`, `Lugares`), achável com o que ele já sabe.
+2. Cada noite sem buscar, um degrau mais fundo, nunca fora do alcance.
+3. Nunca destruído: depois de N dias de jogo, volta sozinho para um baú dele, com a Conta subindo. Esperar é opção com preço, não exploit.
+4. Nunca em outra dimensão que não o Avesso, nunca debaixo d'água, nunca a mais de 128 blocos da cama, nunca numa estrutura de outro jogador.
+5. Guardado na Memoria (como o `Levado`), nunca como item solto: não despawna, ninguém pega, não cai na lava. A exibição só aparece quando ele chega.
+6. Na primeira captura nunca leva o que é valioso; o valor decide o degrau (valioso fica mais raso e mais perto); a página que explica chega logo depois da primeira vez. E o Olho aponta para o esconderijo como aponta para a criatura.
+
+**T3, a consequência do ignorado.** Pior caso: punir o que ele não tinha como perceber (fone desligado, legendas desligadas); a perda vira loteria e é lida como defeito.
+- Só tem consequência o sinal que teve também um lado que se vê, ou que veio duas vezes do mesmo lugar.
+- A consequência aparece no mesmo lugar ou no mesmo ângulo do sinal, para ele ligar uma coisa à outra. Se não dá para ligar, é ruído.
+- Até ele ver a primeira ligação sinal → consequência, o ignorado deixa só a prova (o `Referente` da alpha32), sem perda.
+
+**T4, a escada.** Pior caso: o casual nunca vê nada; o intenso chega ao topo na primeira tarde.
+- Degrau por marco da vida do jogador **e** um tempo mínimo real entre degraus.
+- O analisador mostra degraus por hora.
+- Cada degrau estreia com uma cena que não se repete, e só com o jogador num estado em que a vê (luz, de frente, sem menu); senão espera, como a `Cota`.
+
+**T5, a ocupação.** Pior caso: largar o mundo.
+- Prazo de no máximo três noites do jogo; a cama continua sendo ponto de renascer.
+- Nada dele muda de verdade: só `Miragem`, o som de casa e `OQueFica`. Nada de mexer no baú dele enquanto durar.
+- Só depois de ele ter visto todos os degraus abaixo: é a consequência de uma escada que ele viu subir.
+- Acaba também se ele simplesmente passar as três noites fora ("fugir para longe vale", como na caçada). A noite final de retomar a casa, com as regras das margens, é a saída boa, não a obrigatória. O pacto (a tigela) só com preço visível.
+
+**T6, as janelas.** Pior caso: soar barato ("me pegou com o menu aberto").
+- Nada com consequência durante o menu; só o que ele percebe ao fechar (a porta aberta, o passo que parou).
+- No máximo uma vez por noite, nunca na caçada.
+- Técnica: baú, fornalha e bancada são menus do servidor (`p.containerMenu` diferente do `inventoryMenu`). O inventário do próprio jogador abre só no cliente; um `ScreenEvents` da Fabric e um pacote nosso avisam o servidor, sem mixin.
+
+**T7, a vez que não dissolve.** Pior caso: ser lida como defeito (bicho travado).
+- Ela faz o que um defeito não faz: a cabeça acompanha o jogador quando ele anda de lado, e ela dá um passo para trás antes de ele desviar.
+- Linha própria no log, para saber se ele ficou olhando ou fugiu.
+
+**A troca da morte (pergunta 1).** As duas sessões recomendam **não matar, nem do outro lado**: a tela de morte é a interface do jogo e quebra a imersão, e o sistema vira a corrida de cadáver comum. A mesma aposta, sem a tela: ser levado para o outro lado e acordar lá sem o inventário, que fica guardado deste lado (na Memoria, nunca no chão), com a saída de lá garantida e conhecida, e nunca na primeira ida.
+
+## 4. A medida: o sinal morreu?
+
+O alerta que falta ao analisador é **"sinal morto"**, por tipo de sinal. Medir a reação, não a marca K/J (que depende de ele apertar).
+
+- **A medida:** depois de cada sinal, até 3 s, ele virou a câmera mais de 45 graus, parou ou mudou de rumo? (`Percepcao` já sabe para onde ele olha.)
+- **O controle:** a mesma medida em momentos sorteados **sem** sinal nenhum. Sem isso, minerar e andar normal parecem reação. O sinal está vivo se a reação depois dele for bem maior que a do controle.
+- **O alerta:** compara o primeiro terço da sessão com o último. Se a reação cair abaixo da metade, o sinal morreu para ele.
+- **Habituação ou reconhecimento:** um jogador experiente aprende a separar os sons do mod dos do jogo. Habituação é não reagir; reconhecimento é reagir rápido e pequeno (olha e volta). O remédio é diferente: variar, ou esconder melhor.
+- **Cuidados:**
+  - o sorteio do controle usa gerador próprio ou um hash do tick e do UUID, nunca `level.getRandom()` (armadilha RNG do `CLAUDE.md`);
+  - o jogador de mentira nunca vira a câmera, então o teste de servidor só prova que a linha sai e que o sorteio do mundo não muda, não que a medida funciona;
+  - o alerta só sugere; nunca muda número sozinho.
+
+## 5. A ordem acertada
+
+**Antes da sessão do dono (não muda o jogo):**
+
+0. A métrica `REACAO` com o controle e a seção no analisador. Entra como versão só de medida; o dono decide se troca agora ou depois (ele decidiu em 10/12 jogar as alpha32 a 39 antes de qualquer versão nova, e trocar no meio mistura versões no log).
+
+**Depois de ler a sessão das alpha32 a 39:**
+
+1. Provar o sculk (o Hóspede já emite `GameEvent.STEP` ao andar; a mesa, 8.1) e dar motivo próprio no log ao dano que não vem do jogador (hoje um Warden faz o Hóspede sumir com motivo `FERIDO`).
+2. As exceções do relance (T7), as baratas primeiro: a cabeça que acompanha, a cinza que fica onde ele estava. A vez que não dissolve depois, com as travas.
+3. O esconderijo (T2) em cima do `Levado`, **sem a captura**: lugar já pisado, um degrau por noite, a volta em N dias, o Olho apontando. Já autorizado ("perder a critério").
+4. A consequência do ignorado (T3), em cima da 3, com a condição da primeira ligação.
+5. As janelas (T6): primeiro os menus do servidor, depois o inventário.
+6. A luneta, os sons do jogo, o coração e o atril (a mesa, 8.4, passos 2 a 5).
+7. A escada por marco (T4), junto com as fases por marco (RR 2.1) e o plano da noite (AF 7.2). É também a hora de retomar a divisão do `Diretor`.
+8. A ocupação (T5), só depois da 7 e da pergunta 2.
+9. A posse (os passos da Conta com o atraso que encolhe e volta; a mesa, 8.4) e a revisão dos itens.
+
+## 6. As perguntas ao dono (sem spoiler)
+
+1. Ser levado para um lugar estranho e acordar lá sem as suas coisas (que ficam guardadas e se recuperam), no lugar de morrer: pode?
+2. A sua casa ficar estranha por algumas noites, sem nada ser quebrado, com prazo e jeito de resolver: pode?
+3. Quando você for pego, o que estiver na sua mão ser levado para longe em vez de cair do seu lado, e você ter de ir buscar: pode?
+
+A vez que ele não dissolve não precisa de pergunta: é uma exceção, como a saída `RECUA`, e não muda a regra pedida em 08/10.
+
+## Fontes
+
+- Alien: Isolation: [Game Developer, a IA](https://www.gamedeveloper.com/design/the-perfect-organism-the-ai-of-alien-isolation), [Game Developer, revisitando a IA](https://www.gamedeveloper.com/design/revisiting-the-ai-of-alien-isolation).
+- Amnesia: The Bunker: [GamingBolt, entrevista com Fredrik Olsson](https://gamingbolt.com/amnesia-the-bunker-interview-semi-open-world-structure-stalker-and-more), [Bullet Points Monthly, a previsibilidade](https://bulletpointsmonthly.com/2023/06/21/amnesiac-remembers-amnesia-the-bunker), [Kotaku, Thomas Grip sobre o sandbox](https://kotaku.com/amnesia-the-bunker-horror-release-date-steam-open-world-1850354518).
+- SOMA: [Game Developer, os monstros e o modo seguro](https://gamedeveloper.com/design/the-tricky-design-problem-of-i-soma-i-s-memorable-monsters).
+- Cave Dweller: [CurseForge, perguntas frequentes](https://blog.curseforge.com/cave-dweller-minecraft-mod-frequently-asked-questions/), [Cave Dweller Reimagined](https://www.curseforge.com/minecraft/mc-mods/cave-dweller-reimagined/files/all).
+- As demais (Aarhus, Grillon, The Exit 8, Creaking) estão nas fontes da RR, da OF e da mesa.
