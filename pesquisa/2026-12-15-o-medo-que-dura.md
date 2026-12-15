@@ -16,7 +16,7 @@
 
 O mod assusta pouco depois das primeiras noites porque **toda consequência é fixa e conhecida**: o jogador aprende em duas noites que nada de ruim de verdade acontece, que o que some volta logo e do mesmo jeito, que o sinal nunca tem consequência e que a criatura vai e volta em ondas. O medo vira curiosidade.
 
-O que a conversa **não** concluiu: que as três regras de ouro estão erradas. O dono reafirmou em 09/12 "morrer, por enquanto não" e "perder a critério, tirando da zona de conforto". **Irreversível não dá medo; incerto dá.** (O NPU de Grillon, já na OF: o que sustenta o desconforto é a ameaça imprevisível, não a ameaça maior.)
+O que a conversa **não** concluiu: que as três regras de ouro estão erradas. O dono reafirmou em 09/12 "morrer, por enquanto não" e "perder a critério, tirando da zona de conforto". **Irreversível não dá medo; incerto dá. E certeza de segurança é extinção: o jogador nunca pode ter certeza de que está seguro, nem de que vai morrer.** (O NPU de Grillon, já na OF: o que sustenta o desconforto é a ameaça imprevisível, não a ameaça maior. A segunda frase veio da dúvida do dono no meio da conversa, seção 3A.)
 
 ## 2. As oito teses, como ficaram
 
@@ -76,7 +76,37 @@ Cada sessão escreveu o pior que a própria proposta pode causar ao jogador (lar
 - Ela faz o que um defeito não faz: a cabeça acompanha o jogador quando ele anda de lado, e ela dá um passo para trás antes de ele desviar.
 - Linha própria no log, para saber se ele ficou olhando ou fugiu.
 
-**A troca da morte (pergunta 1).** As duas sessões recomendam **não matar, nem do outro lado**: a tela de morte é a interface do jogo e quebra a imersão, e o sistema vira a corrida de cadáver comum. A mesma aposta, sem a tela: ser levado para o outro lado e acordar lá sem o inventário, que fica guardado deste lado (na Memoria, nunca no chão), com a saída de lá garantida e conhecida, e nunca na primeira ida.
+**A troca da morte (pergunta 1).** (Revista na seção 3A.) As duas sessões recomendam **não matar, nem do outro lado**: a tela de morte é a interface do jogo e quebra a imersão, e o sistema vira a corrida de cadáver comum. A mesma aposta, sem a tela: ser levado para o outro lado e acordar lá sem o inventário, que fica guardado deste lado (na Memoria, nunca no chão), com a saída de lá garantida e conhecida, e nunca na primeira ida.
+
+## 3A. A dúvida do dono: e se ele souber que nunca morre?
+
+No meio da conversa o dono interrompeu: "se ele nunca estragar ou matar, não corre o risco de em alguma cena de perseguição, quando o jogador entender que ele nunca vai morrer ou sofrer de fato com aquilo, ele não vai perder o medo?" E pediu pesquisa de verdade, de comunidade e de estudos sobre o medo.
+
+### O que a pesquisa diz
+
+- **Ameaça que nunca se cumpre é extinção.** No condicionamento de medo, omitir a ameaça ensina uma memória de segurança que compete com a de ameaça, presa ao sinal e ao contexto em que foi aprendida (a ameaça se generaliza; a segurança, não). A caçada que nunca custa nada vira "a caçada é segura". A dúvida do dono procede.
+- **O que se cumpre às vezes resiste.** O efeito do reforço parcial (PREE): em humanos, revisões o dão como consistente no condicionamento de medo; num estudo em ratos a persistência é maior em taxas intermediárias (25% a 70%), num U invertido. Um estudo de 2025 em camundongos não achou o efeito: não é lei, mas a direção em humanos é clara.
+- **Cumprir não é a tela de morte.** Jogadores e crítica: morrer em jogo de terror dá raiva e frustração quando o custo é repetir o trecho (GamesRadar; o SOMA "fez da morte uma frustração", Dread Central). Mas o que mais assusta no *Alien: Isolation* é o poder de "mandar de volta dez minutos" (PC Gamer): perda de progresso. No fio das discussões de comunidade, quando o jogador aprende que o monstro é inofensivo ou previsível, a tensão vai junto.
+- **O medo cresce com o investimento.** O hardcore do Minecraft foi desenhado para o risco subir com o tempo jogado. No Minecraft comum, o medo nativo não é morrer: é morrer **com coisas**, longe de casa, de noite.
+- **O medo fundamental é o do desconhecido** (Carleton, 2016), ligado à intolerância à incerteza. Saber que é seguro é a forma mais forte de certeza.
+- **E o U invertido continua** (Andersen et al., 2020, *Psychological Science*): a diversão acompanha uma excitação na medida certa. Castigo pesado toda vez não é a resposta.
+
+### O que as duas sessões propõem
+
+1. **Não uma escada fixa, um teto que sobe.** Uma sequência fixa (primeira captura leve, segunda leva o item, terceira...) também é aprendida, e o topo vira platô. Em vez disso: o que é possível destranca com as capturas e nunca volta a fechar; cada captura sorteia um custo **de qualquer ponto abaixo do teto**, com gerador próprio, sem repetir o anterior. Às vezes custa pouco depois de ter custado muito. O jogador nunca sabe o tamanho da próxima, só que pode ser grande.
+2. **O peso vem do que está em jogo naquele momento.** O custo depende do inventário, da distância da cama e do lugar. Pego em casa, de mãos vazias, custa pouco; pego na volta da mina, com diamante, de noite, custa muito (a mochila vai para um esconderijo, com as travas da T2). O jogador decide o próprio risco pelo que leva e por onde anda: medo com escolha, não loteria. É a regra que ele já conhece do jogo.
+3. **Fechar as três vias por onde ele aprende que não morre, sem matar:**
+   - o piso de metade da vida (`Saltos.vidaDepoisDaCaptura`) é visível e sempre igual: que varie, com um piso escondido e seguro, nunca o mesmo;
+   - nenhuma página, margem ou dica pode dizer ou insinuar que ele não mata;
+   - o mundo continua perigoso durante a caçada. **Conferido no código (15/12):** nada na `Cacada`, no `ApoioCaca` ou no `Diretor` protege o jogador de monstro, queda ou lava enquanto ele foge; a única proteção é no lugar onde ele acorda depois da captura (luz, nenhum monstro a doze blocos), e essa fica, porque é depois e não durante. Fugindo de noite ele pode morrer de verdade, pelo jogo. Isso respeita a regra ao pé da letra e põe a morte de volta na mesa.
+4. **Nem toda caçada cumpre.** Algumas são só ameaça (ele desiste), outras podem pegar, com taxa no meio (25% a 70%), e o jogador não sabe pelo começo qual é qual. Regra de forma: **a primeira caçada sempre pode pegar**, para a primeira impressão não ser de segurança.
+5. **Por que não matar, mesmo assim** (a segunda sessão, com a primeira de acordo):
+   - matar é a consequência mais conhecida do jogo; o Hóspede que mata vira mais um bicho, e perde o "o que ele quer, então?". Um ser que pode matar e escolhe levar é mais estranho;
+   - a morte é uma válvula de alívio: a tela, a cama, acabou. Ser levado mantém a tensão (acordar num lugar que não conhece, sem as coisas, e ainda ter de voltar). Em terror, o pior não é acabar, é continuar;
+   - a dúvida do dono não pede que ele mate; pede que o jogador **não saiba** que ele não mata. Os pontos 1 a 4 fazem isso.
+6. **A chave de teste.** Uma opção em `config/` (sem tela, sem dica no jogo) para o Hóspede poder matar, só para o dono testar os dois. Não na tela de criar mundo: ler "o Hóspede pode matar: não" é exatamente a certeza a tirar. O padrão é não matar, com os pontos 1 a 4.
+
+Nada disto mexe na caçada antes de o dono jogar uma (`CLAUDE.md`: a alpha26 e a alpha27 são o marco). É desenho e pergunta.
 
 ## 4. A medida: o sinal morreu?
 
@@ -113,7 +143,8 @@ O alerta que falta ao analisador é **"sinal morto"**, por tipo de sinal. Medir 
 
 1. Ser levado para um lugar estranho e acordar lá sem as suas coisas (que ficam guardadas e se recuperam), no lugar de morrer: pode?
 2. A sua casa ficar estranha por algumas noites, sem nada ser quebrado, com prazo e jeito de resolver: pode?
-3. Quando você for pego, o que estiver na sua mão ser levado para longe em vez de cair do seu lado, e você ter de ir buscar: pode?
+3. Quando você for pego, o que você carrega poder ser levado para longe (mais quando você carrega muito, menos quando está de mãos vazias) em vez de cair do seu lado, e você ter de ir buscar: pode?
+4. Quer uma chave escondida, num arquivo de configuração, para testar a versão em que ele pode matar? Sem ela, ele continua não matando, mas você nunca vai ter certeza disso.
 
 A vez que ele não dissolve não precisa de pergunta: é uma exceção, como a saída `RECUA`, e não muda a regra pedida em 08/10.
 
@@ -123,4 +154,7 @@ A vez que ele não dissolve não precisa de pergunta: é uma exceção, como a s
 - Amnesia: The Bunker: [GamingBolt, entrevista com Fredrik Olsson](https://gamingbolt.com/amnesia-the-bunker-interview-semi-open-world-structure-stalker-and-more), [Bullet Points Monthly, a previsibilidade](https://bulletpointsmonthly.com/2023/06/21/amnesiac-remembers-amnesia-the-bunker), [Kotaku, Thomas Grip sobre o sandbox](https://kotaku.com/amnesia-the-bunker-horror-release-date-steam-open-world-1850354518).
 - SOMA: [Game Developer, os monstros e o modo seguro](https://gamedeveloper.com/design/the-tricky-design-problem-of-i-soma-i-s-memorable-monsters).
 - Cave Dweller: [CurseForge, perguntas frequentes](https://blog.curseforge.com/cave-dweller-minecraft-mod-frequently-asked-questions/), [Cave Dweller Reimagined](https://www.curseforge.com/minecraft/mc-mods/cave-dweller-reimagined/files/all).
+- Extinção do medo e segurança aprendida: [PMC4469636](https://pmc.ncbi.nlm.nih.gov/articles/PMC4469636); reforço parcial e extinção: [biorxiv 725648](https://www.biorxiv.org/content/10.1101/725648v1.full), [Learning & Memory, 2025, camundongos](https://learnmem.cshlp.org/content/32/2/a054033.full).
+- Carleton, medo do desconhecido: [PubMed 27067453](https://pubmed.ncbi.nlm.nih.gov/27067453/). Andersen et al. 2020: [Aarhus](https://pure.au.dk/portal/en/publications/playing-with-fear-a-field-study-in-recreational-horror/).
+- Morte e frustração: [PC Gamer, "Why horror games need to quit killing us"](https://www.pcgamer.com/why-horror-games-need-to-quit-killing-us), [GamesRadar, "Why scary games are never scary"](https://gamesradar.com/why-scary-games-are-never-scary), [Dread Central, a morte em Amnesia](https://www.dreadcentral.com/editorials/457052/the-changing-face-of-death-in-the-amnesia-series). Hardcore: [PC Gamer](https://www.pcgamer.com/minecraft-hardcore-mode-teased-when-you-die-the-world-dies-with-you/).
 - As demais (Aarhus, Grillon, The Exit 8, Creaking) estão nas fontes da RR, da OF e da mesa.
