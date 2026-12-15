@@ -86,6 +86,9 @@ public final class Ensino {
 	 */
 	private static final String TEVE_CAPTURA = "teve_captura";
 	private static final int PAGINA_DA_CAPTURA = 24;
+	/** 0.9.0-alpha40: a página do encalço, depois do primeiro (ver Encalco). Ela não sai na ordem: só pedida. */
+	private static final String TEVE_ENCALCO = "teve_encalco";
+	private static final int PAGINA_DO_ENCALCO = 30;
 
 	/** A página chega um pouco depois de ele pegar o item, nunca na mesma hora. */
 	private static final int ESPERA_DA_PAGINA = 20;
@@ -122,6 +125,9 @@ public final class Ensino {
 		}
 		if (m.get(Afronta.VISITAS) >= 1) {
 			pedirUmaVez(p, m, seg, TEVE_VISITA, PAGINA_DA_AFRONTA, "AFRONTA");
+		}
+		if (m.get(Encalco.VEZES) >= 1) {
+			pedirUmaVez(p, m, seg, TEVE_ENCALCO, PAGINA_DO_ENCALCO, "ENCALCO");
 		}
 		entregarPagina(level, p, m, e, seg, tick);
 	}

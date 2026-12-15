@@ -708,6 +708,29 @@ def analisar(linhas, jogador, caminho):
         out.append('Nada posto nesta sessão (um em cada três sons com lugar, desde a 0.9.0-alpha32).')
     out.append('')
 
+    # ----- o encalço (0.9.0-alpha40) -----
+    out.append('## O encalço')
+    out.append('')
+    encalcos = [(t, m.group(1), int(m.group(2)), float(m.group(3)), int(m.group(4)), m.group(5), m.group(6)) for t, m in
+                ((t, re.match(r'^ENCALCO id=\S+ resumo fim=(\S+) duracao=(\d+)s menor=(-?[\d.]+) reacoes=(\d+) tipos=(\S+) forcado=(\S+)', texto))
+                 for t, texto in linhas) if m]
+    golpes_encalco = sum(1 for _, texto in linhas if 'etapa=GOLPE' in texto and 'golpe=ENCALCO' in texto)
+    if encalcos or golpes_encalco:
+        out.append('Golpes decididos como encalço: %d. Encalços: %d (de comando: %d).' % (
+            golpes_encalco, len(encalcos), sum(1 for e in encalcos if e[6] == 'sim')))
+        out.append('')
+        out.append('| quando | fim | duração | mais perto | reações |')
+        out.append('|---|---|---|---|---|')
+        for t, fim, dur, menor, n, tipos, forcado in encalcos:
+            out.append('| %s%s | %s | %ds | %.1f | %d (%s) |' % (hms(t), ' (comando)' if forcado == 'sim' else '', fim, dur, menor, n, tipos))
+        alcancados = sum(1 for e in encalcos if e[1] == 'ALCANCOU' and e[6] != 'sim')
+        if alcancados and alcancados == sum(1 for e in encalcos if e[6] != 'sim'):
+            out.append('')
+            out.append('**Alerta:** todos os encalços terminaram com ele alcançado: ele não correu, ou não entendeu que era para correr.')
+    else:
+        out.append('Nenhum nesta sessão (é o golpe da ameaça da fase 3 em diante; o primeiro é certo).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')

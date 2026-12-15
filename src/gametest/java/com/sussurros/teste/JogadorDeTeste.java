@@ -119,6 +119,13 @@ public final class JogadorDeTeste {
 					while (fila.size() > 64) {
 						fila.removeFirst();
 					}
+				} else if (pacote instanceof ClientboundSoundEntityPacket naCabeca) {
+					// O som preso numa entidade (o que o mod toca "na cabeça" dele). Não tem lugar: guardado só pelo nome.
+					java.util.ArrayDeque<String> fila = SONS_NA_CABECA.computeIfAbsent(jogador.getUUID(), k -> new java.util.ArrayDeque<>());
+					fila.addLast(naCabeca.getSound().getRegisteredName());
+					while (fila.size() > 64) {
+						fila.removeFirst();
+					}
 				}
 			} else if (pacote instanceof ClientboundLevelParticlesPacket) {
 				n[1]++;
@@ -143,6 +150,21 @@ public final class JogadorDeTeste {
 	}
 
 	private static final Map<UUID, java.util.ArrayDeque<SomOuvido>> ULTIMOS_SONS = new HashMap<>();
+	private static final Map<UUID, java.util.ArrayDeque<String>> SONS_NA_CABECA = new HashMap<>();
+
+	/**
+	 * Entre os últimos sons presos a uma entidade que "recebidos" contou (até 64), quantos têm este nome (por
+	 * exemplo "sussurros:batimento"). São os que o mod toca na cabeça do jogador: não têm lugar para comparar.
+	 */
+	public static int sonsNaCabeca(ServerPlayer jogador, String nome) {
+		int n = 0;
+		for (String s : SONS_NA_CABECA.getOrDefault(jogador.getUUID(), new java.util.ArrayDeque<>())) {
+			if (s.equals(nome)) {
+				n++;
+			}
+		}
+		return n;
+	}
 
 	/**
 	 * Entre os últimos sons que "recebidos" contou para este jogador (até 64), quantos vieram de até "raio"
@@ -203,6 +225,7 @@ public final class JogadorDeTeste {
 	public static void esquecerSons(ServerPlayer jogador) {
 		recebidos(jogador);
 		ULTIMOS_SONS.remove(jogador.getUUID());
+		SONS_NA_CABECA.remove(jogador.getUUID());
 	}
 
 	/** Os mesmos sons, por extenso, para a mensagem de um teste que falha. */

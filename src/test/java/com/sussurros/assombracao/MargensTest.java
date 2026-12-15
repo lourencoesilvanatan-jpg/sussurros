@@ -33,6 +33,16 @@ class MargensTest {
 	@Test
 	void nuncaAntesDeLerAPagina() {
 		assertEquals(-1, Diario.margem(0, 0, 3), "a regra da caçada não chega antes da página dela");
-		assertTrue(Integer.bitCount(Diario.COM_MARGEM) == 11);
+		assertTrue(Integer.bitCount(Diario.COM_MARGEM) == 12);
+	}
+
+	@Test
+	void aPaginaDoEncalcoNaoSaiNaOrdem() {
+		// 0.9.0-alpha40: lidas as trinta da ordem, o diário acabou para a leitura normal; a 31 só sai pedida.
+		int lidas = (1 << Diario.NA_ORDEM) - 1;
+		assertEquals(-1, Diario.proxima(lidas, 0), "a do encalço não chega antes de ser vivida");
+		assertEquals(30, Diario.proxima(lidas, 1 << 30), "pedida, ela vem");
+		assertEquals(5, Diario.proxima(lidas & ~(1 << 5), 0), "as da ordem continuam vindo na ordem");
+		assertEquals(30, Diario.proxima(0, 1 << 30), "pedida vem antes das da ordem");
 	}
 }

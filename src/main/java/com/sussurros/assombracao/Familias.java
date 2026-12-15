@@ -70,7 +70,7 @@ final class Familias {
 	static Familia de(Evento ev) {
 		return switch (ev) {
 			case PASSOS, PASSO_UNICO, ECO, PASSAGEM, SINAL_DISTANTE, RUIDO_RETORNO, ECO_PASSOS, SINAL, SEGUIDOR, CANTIGA,
-					BATIDA, PRENUNCIO -> Familia.SOM;
+					BATIDA, PRENUNCIO, ENCALCO -> Familia.SOM;
 			case LUZ_ERRADA, TOCHA -> Familia.LUZ;
 			case VESTIGIO, TRILHA_INTERROMPIDA, PEGADAS -> Familia.MARCA;
 			case OBJETO_FORA_LUGAR, PORTA -> Familia.OBJETO;

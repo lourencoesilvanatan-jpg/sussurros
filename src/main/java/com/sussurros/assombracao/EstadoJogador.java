@@ -41,6 +41,17 @@ final class EstadoJogador {
 	long cenaAte;
 	boolean golpeDado;
 	long ameacaLiberadaEm;
+	/** 0.9.0-alpha40: o golpe desta sequência é o encalço (decidido uma vez, ao chegar ao golpe). */
+	boolean golpeEncalco;
+	/** O encalço desta sequência alcançou e a aparição atrás já foi tentada (uma vez só). */
+	boolean encalcoCumprido;
+
+	// --- O encalço (0.9.0-alpha40, ver Encalco) ---
+	Encalco.@Nullable Ativo encalco;
+	/** Terminou e ainda não foi guardado na Memoria (o tick do Diretor guarda). */
+	Encalco.@Nullable Fim encalcoTerminou;
+	/** Como terminou o último, para o log e os testes. */
+	Encalco.@Nullable Fim encalcoUltimoFim;
 
 	// --- Cena "Ele voltou com você" (v0.4.2a) ---
 	enum CenaCasa {

@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import com.sussurros.Sussurros;
 import com.sussurros.assombracao.Diretor;
+import com.sussurros.assombracao.Encalco;
 import com.sussurros.assombracao.Evento;
 import com.sussurros.assombracao.PrimeiroContato;
 import com.sussurros.entidade.HospedeEntity;
@@ -180,6 +181,8 @@ public class TestesDePerto {
 		ServerLevel level = helper.getLevel();
 		Diretor.definirFase(jogador, 3);
 		PrimeiroContato.darPorFeitoParaTeste(jogador);
+		// 0.9.0-alpha40: o primeiro golpe da fase 3 é o encalço, que não tem corpo; este teste é sobre a aparição.
+		Encalco.jaTeveParaTeste(jogador);
 		int[] relogio = {0};
 		int[] vistoHa = {0};
 		int[] aparicoes = {0};

@@ -282,7 +282,7 @@ public final class Diretor {
 		});
 	}
 
-	private static EstadoJogador estado(ServerPlayer p) {
+	static EstadoJogador estado(ServerPlayer p) {
 		return ESTADOS.computeIfAbsent(p.getUUID(), id -> new EstadoJogador());
 	}
 
@@ -668,6 +668,7 @@ public final class Diretor {
 		Caverna.tick(level, tick);
 		Referente.tick();
 		Levado.tick();
+		Encalco.tick(level, tick);
 
 		Agenda.tick(level);
 
@@ -909,6 +910,7 @@ public final class Diretor {
 		Oferenda.segundo(level, p, m, e, fase, noite, seg, tick);
 		Afronta.segundo(level, p, m, e, fase, seg);
 		Conta.segundo(level, p, m, e, seg, tick);
+		Encalco.segundo(p, m, e);
 		Ensino.segundo(level, p, m, e, seg, tick);
 		ChamasPalidas.segundo(level, p, e, fase, calma, seg);
 		Veu.segundo(level, p, e, tick);
@@ -1047,7 +1049,7 @@ public final class Diretor {
 	}
 
 	private static void transicao(ServerLevel level, ServerPlayer p, Memoria m, int fase) {
-		boolean darPagina = m.get(Memoria.PAGINAS_ENTREGUES) < Diario.TOTAL_PAGINAS;
+		boolean darPagina = m.get(Memoria.PAGINAS_ENTREGUES) < Diario.NA_ORDEM;
 		boolean darOlho = fase >= 3 && m.get(Memoria.RECEBEU_OLHO) == 0;
 		// 0.9.0-alpha14: a Caixa de Música deixou de ser largada aqui, na fase 2. Ela chegava antes de o
 		// jogador ter visto a criatura e sem nada que a explicasse. Agora ela é achada num lugar (a Casa do
@@ -1447,7 +1449,7 @@ public final class Diretor {
 			case CACA -> escuro && inq >= 60 && podeComecarCacada(level, p, m, e);
 			// O falso aviso tem de caber nos mesmos lugares da caçada, senão o lugar denuncia qual dos dois é.
 			case PRENUNCIO -> escuro && podeComecarCacada(level, p, m, e);
-			case ESPERA, ESPREITA -> false;
+			case ESPERA, ESPREITA, ENCALCO -> false;
 		};
 	}
 
@@ -1902,6 +1904,12 @@ public final class Diretor {
 				prenunciar(level, p, e, tick, rnd, false);
 			}
 			case ESPERA -> ok = invocarNaBordaDaZona(level, p, e, ousadia, pedido);
+			case ENCALCO -> {
+				// 0.9.0-alpha40: a perseguição sem corpo. Ela mesma conduz o resto, tick a tick (ver Encalco).
+				ok = Encalco.comecar(level, p, m, e, seg, e.forcando);
+				fonte = Encalco.ponto(p, e);
+				obs = 0.9;
+			}
 		}
 
 		if (!ok) {
@@ -3600,12 +3608,25 @@ public final class Diretor {
 				if (seg >= e.cenaAte) {
 					e.cena = EstadoJogador.Cena.GOLPE;
 					e.cenaDesde = seg;
-					Depuracao.log(p, seg, "CENA id=" + e.ameacaId + " etapa=GOLPE aguardando escuro (até 120s)");
+					// 0.9.0-alpha40: decidido uma vez, aqui, se o golpe é o encalço (um sorteio por sequência).
+					e.golpeEncalco = Encalco.vez(fase, m.get(Encalco.VEZES), Encalco.diasDesde(level, m), rnd.nextFloat());
+					Depuracao.log(p, seg, "CENA id=" + e.ameacaId + " etapa=GOLPE aguardando escuro (até 120s)"
+							+ (e.golpeEncalco ? " golpe=ENCALCO" : ""));
 				}
 			}
 			case GOLPE -> {
-				if (criaturaPresente) {
-					return; // a caça (ou a aparição) está acontecendo
+				if (criaturaPresente || e.encalco != null) {
+					return; // a caça (ou a aparição, ou o encalço) está acontecendo
+				}
+				if (e.golpeDado && e.golpeEncalco && e.encalcoUltimoFim == Encalco.Fim.ALCANCOU && !e.encalcoCumprido) {
+					// 0.9.0-alpha40: alcançado, o encalço se cumpre. Ele está ali, atrás, de verdade, por um instante
+					// (a aparição atrás de sempre, nunca a caçada). Ameaça que nunca se cumpre ensina que é segura
+					// (pesquisa/2026-12-15-o-medo-que-dura.md, 3A); esta não mata e não leva nada.
+					e.encalcoCumprido = true;
+					boolean veio = executar(level, p, m, e, Evento.ATRAS, seg, tick);
+					Depuracao.log(p, seg, "CENA id=" + e.ameacaId + " etapa=GOLPE alcancado evento=ATRAS veio=" + (veio ? "sim" : "nao")
+							+ " manifestacao=" + manifestacaoAtiva(e));
+					return;
 				}
 				if (e.golpeDado) {
 					fimAmeaca(p, e, seg, rnd, "GOLPE_CONCLUIDO", 0.4);
@@ -3618,10 +3639,10 @@ public final class Diretor {
 				if (!escuro || bloqueado(p, e, tick)) {
 					return; // espera o escuro
 				}
-				if (fase >= 4 && !podeComecarCacada(level, p, m, e)) {
-					return; // caçada não começa na base nem colado num amigo: espera ele sair
+				if ((fase >= 4 || e.golpeEncalco) && !podeComecarCacada(level, p, m, e)) {
+					return; // caçada (e encalço) não começa na base nem colado num amigo: espera ele sair
 				}
-				Evento golpe = fase >= 4 ? Evento.CACA : Evento.ATRAS;
+				Evento golpe = e.golpeEncalco ? Evento.ENCALCO : fase >= 4 ? Evento.CACA : Evento.ATRAS;
 				if (executar(level, p, m, e, golpe, seg, tick)) {
 					e.golpeDado = true;
 					Depuracao.log(p, seg, "CENA id=" + e.ameacaId + " etapa=GOLPE evento=" + golpe + " manifestacao=" + manifestacaoAtiva(e));
@@ -3638,6 +3659,8 @@ public final class Diretor {
 		e.obsessao *= fatorObsessao;
 		e.cena = EstadoJogador.Cena.NENHUMA;
 		e.golpeDado = false;
+		e.golpeEncalco = false;
+		e.encalcoCumprido = false;
 		e.ameacaLiberadaEm = Math.max(e.ameacaLiberadaEm, seg + 600);
 		mudarEstado(p, e, EstadoDiretor.RECUANDO, seg, rnd);
 		e.duracaoEstado = 180 + rnd.nextInt(121); // silêncio de verdade depois do pico
@@ -3813,7 +3836,7 @@ public final class Diretor {
 		boolean cartaPresente = m.get(Baralho.PRESENTE) == 1;
 		if (cartaPresente) {
 			m.set(Baralho.PRESENTE, 0);
-			if (fase >= 2 && m.get(Memoria.PAGINAS_ENTREGUES) >= Diario.TOTAL_PAGINAS) {
+			if (fase >= 2 && m.get(Memoria.PAGINAS_ENTREGUES) >= Diario.NA_ORDEM) {
 				// Não há mais página para deixar: deixa cinza.
 				BlockPos chao = acharChao(level, pos.getX() + 0.5 + p.getRandom().nextInt(3) - 1, pos.getY(), pos.getZ() + 0.5 + p.getRandom().nextInt(3) - 1);
 				if (chao != null) {
@@ -3823,7 +3846,7 @@ public final class Diretor {
 				}
 			}
 		}
-		if (fase >= 2 && m.get(Memoria.PAGINAS_ENTREGUES) < Diario.TOTAL_PAGINAS && (rnd.nextFloat() < 0.45F || cartaPresente)) {
+		if (fase >= 2 && m.get(Memoria.PAGINAS_ENTREGUES) < Diario.NA_ORDEM && (rnd.nextFloat() < 0.45F || cartaPresente)) {
 			m.add(Memoria.PAGINAS_ENTREGUES, 1);
 			BlockPos chao = acharChao(level, pos.getX() + 0.5 + rnd.nextInt(3) - 1, pos.getY(), pos.getZ() + 0.5 + rnd.nextInt(3) - 1);
 			if (chao != null) {
