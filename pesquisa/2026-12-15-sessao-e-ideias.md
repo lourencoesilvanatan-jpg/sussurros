@@ -13,7 +13,7 @@ Este arquivo continua o `2026-12-09-o-mod-por-partes.md` (chamado aqui de **MP**
 3. **A criatura apareceu pouco:** 3 segundos na tela, somados, em 41 minutos; nada perto e com luz. A cota ficou devendo. O "quero ela mais ativa" bate com o número.
 4. **O verbo conferir (alpha39) funcionou:** ele foi ver a diferença na casa três vezes.
 5. **Ele ainda não esteve no outro lado** (`Visitas ao outro lado: 0`; a garantia da primeira ida estava na noite 1 de 3). O "outro lado, que nem sei o que é" vem das páginas e das margens, não de uma visita. Não contar a ele o que é.
-6. **O caminho que este arquivo propõe** (seção 5): consertar a caçada que trava, fazer a **perseguição sem corpo** como momento forte novo, o **susto raro e bem montado** (com o relance colado nas costas), a criatura **vista fazendo alguma coisa** e as construções que respondem. O outro lado segue o trilho A do MP, depois da primeira visita dele. O sósia e os hábitos (trilho C, passos 4 e 6) ficam para depois, como ele pediu.
+6. **O caminho que este arquivo propõe** (seção 5): a caçada que travou foi conferida e não tem defeito (seção 2.2); fazer a **perseguição sem corpo** como momento forte novo, o **susto raro e bem montado** (com o relance colado nas costas), a criatura **vista fazendo alguma coisa** e as construções que respondem. O outro lado segue o trilho A do MP, depois da primeira visita dele. O sósia e os hábitos (trilho C, passos 4 e 6) ficam para depois, como ele pediu.
 
 ---
 
@@ -72,7 +72,10 @@ Três leituras:
 ```
 
 - A chama pálida não foi parte da caçada: é a `ChamasPalidas` comum, que por acaso pegou uma tocha do caminho dele. **O acaso montou a cena que ele descreve como ideia.**
-- A criatura ficou 21 segundos no mesmo ponto, `(-28,35,464)`, cinco blocos abaixo dele. É o alerta `CAMINHO_FALHOU caminho=MESMO` do CLAUDE.md: conferir no mundo com `ler_mundo.py` antes de mexer (queda, escada, água?). A cópia da região é `r.-1.0.mca` (x de -512 a -1, z de 0 a 511).
+- A criatura ficou 21 segundos no mesmo ponto, `(-28,35,464)`, cinco blocos abaixo dele. É o alerta `CAMINHO_FALHOU caminho=MESMO` do CLAUDE.md.
+- **Conferido no mundo dele (15/12, `ler_mundo.py` em `r.-1.0.mca`): não é defeito.** Ela entrou pela superfície em `(-5,57,449)`, passou de quatro por um vão para uma bolsa com água (y 40 a 43, z 452 a 456) e dali para um túnel estreito (x -29 e -28, y 35 a 37, z 460 a 464) que acaba em pedra. A caverna dele começa em z 471 e tem outra entrada: entre as duas há uns dez blocos de pedra maciça, em todas as alturas de 35 a 43. O `MESMO` está certo: aquele era o ponto mais perto dele a que ela conseguia chegar.
+- **E a regra da alpha26 respondeu como devia.** Ele estava a 26 a 31 blocos no chão: longe demais para a conta de "sem caminho" (só anda até 16) e para o anel; o que valeria ali é o atalho de longe, que só destranca depois de duas caçadas em que ele fugiu para longe (`Saltos.REPETICOES`). Esta foi a primeira, e ficou anotada (`fugiu=sim`, `Saltos.fugiu`: 24 blocos ou mais, e 12 mais longe que o mais perto). Na próxima em que ele fugir assim, a segunda, o atalho destranca. "Fugir para longe vale, e vira dívida" (CLAUDE.md, "A caçada"): foi exatamente isso.
+- **O que não mexer:** o J de 4417s veio com ela presa, mas o melhor momento da sessão também. Encurtar a espera ou destrancar antes tiraria o "invisível" que ele elogiou. Se a próxima caçada tiver o mesmo vazio depois de destrancada, aí sim é assunto.
 - **A caçada foi jogada depois da alpha26 e da alpha27.** O marco do CLAUDE.md ("até o dono jogar uma caçada com as duas, não mexa na caçada") foi cumprido, embora numa caçada só e que travou.
 
 ### 2.3 Uma coisa a perguntar
@@ -180,7 +183,7 @@ Saem do caminho, por enquanto, sem apagar: o sósia (MP 3.10), a criatura com pe
 
 Na ordem, cada passo com o seu PR e a sessão sintética antes e depois quando mexer em ritmo:
 
-1. **Consertar a caçada que trava.** Copiar `r.-1.0.mca` do mundo dele, olhar em volta de `(-28,35,464)` e `(-27,40,490)` com `ler_mundo.py`, exportar como terreno de teste se o lugar for o problema. Pequeno, e a caçada já foi jogada (seção 2.2).
+1. ~~Consertar a caçada que trava.~~ **Conferido: não é defeito** (seção 2.2). Ver de novo só se uma caçada já destrancada travar do mesmo jeito.
 2. **O encalço** (3.3). É a ideia dele, a sessão é a prova, e não depende de achar caminho. O maior passo desta lista.
 3. **O relance colado** (3.2), com a figura desenhada no cliente e foto no job `fotos`.
 4. **A criatura vista fazendo alguma coisa** (3.4) e **as construções que respondem na hora** (3.1). Podem ir juntas: usam as mesmas peças (miragem, tampa do baú, `Conferir`).
