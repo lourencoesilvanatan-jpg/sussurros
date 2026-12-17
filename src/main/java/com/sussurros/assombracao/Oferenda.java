@@ -198,7 +198,7 @@ public final class Oferenda {
 		String presente = "-";
 		if (m.get(ACEITAS) >= 2 && (aceitar != null ? false : sorte.nextFloat() < 0.25F)) {
 			ItemStack deixado;
-			if (m.get(Memoria.PAGINAS_ENTREGUES) < Diario.TOTAL_PAGINAS) {
+			if (m.get(Memoria.PAGINAS_ENTREGUES) < Diario.NA_ORDEM) {
 				m.add(Memoria.PAGINAS_ENTREGUES, 1);
 				deixado = new ItemStack(ModItems.PAGINA_RASGADA);
 			} else {

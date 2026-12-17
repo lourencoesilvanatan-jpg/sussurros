@@ -24,10 +24,11 @@ public class TestesDasMargens {
 			int folhas = 0;
 			while (Diario.lerProxima(jogador)) {
 				folhas++;
-				helper.assertTrue(folhas <= 11, "as folhas soltas têm de acabar");
+				helper.assertTrue(folhas <= 12, "as folhas soltas têm de acabar");
 			}
-			helper.assertTrue(folhas == 10, "as dez margens que faltavam: " + folhas);
-			helper.assertTrue(Integer.bitCount(Diario.margensParaTeste(jogador)) == 11, "todas mostradas");
+			// 0.9.0-alpha40: onze, com a da página 31 (lida, já que o teste dá todas por lidas).
+			helper.assertTrue(folhas == 11, "as onze margens que faltavam: " + folhas);
+			helper.assertTrue(Integer.bitCount(Diario.margensParaTeste(jogador)) == 12, "todas mostradas");
 			JogadorDeTeste.remover(jogador);
 			helper.succeed();
 		});

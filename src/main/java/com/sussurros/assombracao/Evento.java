@@ -41,7 +41,8 @@ public enum Evento {
 	VISTO(3, Categoria.MENTE, 10, false),
 	PRENUNCIO(3, Categoria.MENTE, 14, true), // 0.9: o aviso da caçada (o mundo emudece, uma luz falha) sem caçada nenhuma
 	CACA(4, Categoria.AMEACA, 45, true),
-	ESPERA(4, Categoria.AMEACA, 30, false);
+	ESPERA(4, Categoria.AMEACA, 30, false),
+	ENCALCO(3, Categoria.AMEACA, 40, false); // 0.9.0-alpha40: a perseguição sem corpo (ver Encalco). Só como golpe da ameaça
 
 	public enum Categoria {
 		SOM, AMBIENTE, MENTE, VISAO, AMEACA;

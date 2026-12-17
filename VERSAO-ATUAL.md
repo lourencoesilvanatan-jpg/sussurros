@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha40
+
+A primeira das ideias que você deu em 15/12, e uma página nova no diário, que chega depois. Nada do que você construiu muda, e nada morre.
+
 ## 0.9.0-alpha39
 
 Mais um motivo para reparar na sua casa, e uma linha a mais no diário. Nada do que você construiu muda, e nada morre.

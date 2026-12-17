@@ -16,7 +16,14 @@ import net.minecraft.sounds.SoundSource;
  * página, então quem lê a 11 antes da 2 vê que há páginas faltando.
  */
 public final class Diario {
-	public static final int TOTAL_PAGINAS = 30;
+	public static final int TOTAL_PAGINAS = 31;
+	/**
+	 * Quantas páginas saem na ordem, uma depois da outra (as Páginas Rasgadas que o mundo deixa). As de depois destas
+	 * só chegam pedidas, depois de vividas: a 31 (0.9.0-alpha40) é a do encalço, e lida antes dele ensinaria o que ainda
+	 * não aconteceu.
+	 */
+	public static final int NA_ORDEM = 30;
+	private static final int SO_PEDIDA = ~((1 << NA_ORDEM) - 1);
 
 	/** Bit N ligado: a página N (contando do zero) já foi lida. */
 	static final String MASCARA = "paginas_mascara";
@@ -33,7 +40,8 @@ public final class Diario {
 	 *
 	 * Bit N ligado: a página N tem margem. O texto é `diario.sussurros.margem.N`.
 	 */
-	static final int COM_MARGEM = 1 << 1 | 1 << 4 | 1 << 5 | 1 << 9 | 1 << 18 | 1 << 19 | 1 << 22 | 1 << 23 | 1 << 26 | 1 << 28 | 1 << 29;
+	static final int COM_MARGEM = 1 << 1 | 1 << 4 | 1 << 5 | 1 << 9 | 1 << 18 | 1 << 19 | 1 << 22 | 1 << 23 | 1 << 26 | 1 << 28 | 1 << 29
+			| 1 << 30;
 	/** Bit N ligado: a margem da página N já foi mostrada. */
 	static final String MARGENS = "paginas_margens";
 
@@ -45,7 +53,7 @@ public final class Diario {
 		int mascara = m.get(MASCARA);
 		int contagem = m.get(Memoria.PAGINAS_LIDAS);
 		if (mascara == 0 && contagem > 0) {
-			mascara = contagem >= TOTAL_PAGINAS ? TODAS : (1 << contagem) - 1;
+			mascara = (1 << Math.min(contagem, NA_ORDEM)) - 1;
 			m.set(MASCARA, mascara);
 		}
 		return mascara & TODAS;
@@ -75,12 +83,16 @@ public final class Diario {
 
 	/** A página que a próxima leitura mostra: a pedida mais antiga na ordem do diário, senão a primeira não lida. -1 se acabou. */
 	static int proxima(Memoria m) {
-		int lidas = lidas(m);
-		int pedidas = m.get(PEDIDAS) & ~lidas & TODAS;
+		return proxima(lidas(m), m.get(PEDIDAS));
+	}
+
+	/** A mesma conta, sem a Memoria (MargensTest). */
+	static int proxima(int lidas, int pedidasTodas) {
+		int pedidas = pedidasTodas & ~lidas & TODAS;
 		if (pedidas != 0) {
 			return Integer.numberOfTrailingZeros(pedidas);
 		}
-		int faltam = ~lidas & TODAS;
+		int faltam = ~lidas & ~SO_PEDIDA & TODAS;
 		return faltam == 0 ? -1 : Integer.numberOfTrailingZeros(faltam);
 	}
 
