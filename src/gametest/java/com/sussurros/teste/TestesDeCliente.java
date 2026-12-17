@@ -1188,9 +1188,14 @@ public class TestesDeCliente implements FabricClientGameTest {
 	 * que ela foi mostrada. As verificações derrubam o teste.
 	 */
 	private static void relance(ClientGameTestContext context, TestSingleplayerContext mundo) {
-		BlockPos partida = mundo.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).blockPosition());
+		// O jogador volta exatamente para onde estava e para onde olhava: as fotos seguintes (a saída andando) dependem
+		// disso. Na primeira versão deste teste ele ficava virado, e a etapa seguinte achou a parede de lã das fotos
+		// dos sentidos no caminho da criatura.
+		String voltar = mundo.getServer().computeOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			return String.format(Locale.ROOT, "tp @p %.4f %.4f %.4f %.3f %.3f", p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+		});
 		mundo.getServer().runCommand("time set noon");
-		camera(mundo, partida, 0, 0, 0);
 		context.waitTicks(20);
 		mundo.getServer().runOnServer(server -> Relance.armarParaTeste(server.getPlayerList().getPlayers().get(0)));
 		context.waitTicks(5);
@@ -1231,6 +1236,7 @@ public class TestesDeCliente implements FabricClientGameTest {
 			throw new AssertionError("Relance: o servidor deveria saber que foi mostrado; fim=" + fim);
 		}
 		mundo.getServer().runOnServer(server -> Diretor.esquecer(server.getPlayerList().getPlayers().get(0)));
+		mundo.getServer().runCommand(voltar);
 		context.waitTicks(20);
 	}
 
