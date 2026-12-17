@@ -600,6 +600,17 @@ public class HospedeEntity extends PathfinderMob {
 		return this.entityData.get(OBSERVANDO);
 	}
 
+	/**
+	 * 0.9.0-alpha41: só para a figura do relance colado, que existe apenas no cliente de um jogador
+	 * (client.RelanceCliente): olhando para ele, já avistada, com os olhos pálidos. Não toca no servidor.
+	 */
+	public void prepararFiguraDoCliente(int variante) {
+		this.entityData.set(OBSERVANDO, true);
+		this.entityData.set(AVISTADO_VISUAL, true);
+		this.entityData.set(OLHOS_VISUAIS, true);
+		this.entityData.set(VARIANTE_VISUAL, Math.floorMod(variante, 3));
+	}
+
 	private void setObservando(boolean valor) {
 		if (this.isObservando() != valor) {
 			this.entityData.set(OBSERVANDO, valor);

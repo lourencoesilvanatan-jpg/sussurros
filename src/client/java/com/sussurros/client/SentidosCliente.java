@@ -127,6 +127,7 @@ public final class SentidosCliente {
 			case TREMOR -> {
 				// Reservado: o tremor de câmera precisa de um gancho no desenho do mundo que ainda não existe.
 			}
+			case RELANCE -> RelanceCliente.armar(duracao);
 		}
 	}
 
@@ -142,6 +143,7 @@ public final class SentidosCliente {
 		escuroAnterior = escuroAtual = 0;
 		campoEnviado = -1;
 		TrilhaCliente.parar();
+		RelanceCliente.zerar();
 	}
 
 	private static void tick(Minecraft mc) {
@@ -152,6 +154,7 @@ public final class SentidosCliente {
 			return;
 		}
 		idade++;
+		RelanceCliente.tick(mc);
 
 		// O servidor parou de falar (outra dimensão, mod desligado no servidor): tudo volta ao neutro, devagar.
 		if (++semPacote > 100) {

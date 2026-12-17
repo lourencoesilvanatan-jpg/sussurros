@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import com.sussurros.assombracao.Marcas;
 import com.sussurros.assombracao.Percepcao;
+import com.sussurros.assombracao.Relance;
 
 /** Os pacotes próprios do mod. O mod funciona sem eles (cliente sem o mod não recebe nada), só fica mais pobre. */
 public final class Rede {
@@ -19,11 +20,14 @@ public final class Rede {
 		PayloadTypeRegistry.clientboundPlay().register(PacoteEfeito.TIPO, PacoteEfeito.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PacoteCampo.TIPO, PacoteCampo.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PacoteMarca.TIPO, PacoteMarca.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PacoteRelance.TIPO, PacoteRelance.CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(PacoteCampo.TIPO, (pacote, contexto) ->
 				Percepcao.definirCampo(contexto.player(), pacote.fov(), pacote.proporcao()));
 		ServerPlayNetworking.registerGlobalReceiver(PacoteMarca.TIPO, (pacote, contexto) ->
 				Marcas.anotar(contexto.player(), pacote.tipo()));
+		ServerPlayNetworking.registerGlobalReceiver(PacoteRelance.TIPO, (pacote, contexto) ->
+				Relance.relatar(contexto.player(), pacote.resultado()));
 	}
 
 	/** O cliente deste jogador tem o mod e entende os sentidos? Efeitos que só existem no cliente dependem disso. */
