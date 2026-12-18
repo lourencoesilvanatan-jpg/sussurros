@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha41
+
+A segunda das ideias que você deu em 15/12. É rara de propósito: pode passar uma noite inteira sem você notar nada. Nada do que você construiu muda, e nada morre.
+
 ## 0.9.0-alpha40
 
 A primeira das ideias que você deu em 15/12, e uma página nova no diário, que chega depois. Nada do que você construiu muda, e nada morre.

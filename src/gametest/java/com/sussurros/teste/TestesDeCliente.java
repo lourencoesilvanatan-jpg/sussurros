@@ -34,6 +34,7 @@ import com.sussurros.assombracao.Avesso;
 import com.sussurros.assombracao.Diretor;
 import com.sussurros.assombracao.Levado;
 import com.sussurros.assombracao.Memoria;
+import com.sussurros.assombracao.Relance;
 import com.sussurros.bloco.CinzaEspalhadaBlock;
 import com.sussurros.entidade.HospedeEntity;
 import com.sussurros.bloco.LampiaoPalidoBlock;
@@ -70,6 +71,7 @@ public class TestesDeCliente implements FabricClientGameTest {
 			avesso(context, mundo);
 			virada(context, mundo);
 			sentidos(context, mundo);
+			relance(context, mundo);
 			saidaAndando(context, mundo);
 			dePerto(context, mundo);
 			planoB(context, mundo);
@@ -1177,6 +1179,64 @@ public class TestesDeCliente implements FabricClientGameTest {
 		context.waitTicks(15);
 		context.takeScreenshot("36-caca-abaixado-de-lado");
 		mundo.getServer().runCommand("execute as @p run sussurros cena parar");
+		context.waitTicks(20);
+	}
+
+	/**
+	 * O relance colado (0.9.0-alpha41), de dia para dar para ver: armado, o jogador vira a câmera depressa, e a figura
+	 * tem de estar no mundo do cliente, colada, no lado do giro; nove ticks depois, não; e o servidor tem de saber
+	 * que ela foi mostrada. As verificações derrubam o teste.
+	 */
+	private static void relance(ClientGameTestContext context, TestSingleplayerContext mundo) {
+		// O jogador volta exatamente para onde estava e para onde olhava: as fotos seguintes (a saída andando) dependem
+		// disso. Na primeira versão deste teste ele ficava virado, e a etapa seguinte achou a parede de lã das fotos
+		// dos sentidos no caminho da criatura.
+		String voltar = mundo.getServer().computeOnServer(server -> {
+			ServerPlayer p = server.getPlayerList().getPlayers().get(0);
+			return String.format(Locale.ROOT, "tp @p %.4f %.4f %.4f %.3f %.3f", p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+		});
+		mundo.getServer().runCommand("time set noon");
+		context.waitTicks(20);
+		mundo.getServer().runOnServer(server -> Relance.armarParaTeste(server.getPlayerList().getPlayers().get(0)));
+		context.waitTicks(5);
+		for (int i = 0; i < 3; i++) {
+			context.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 32.0F));
+			context.waitTick();
+		}
+		context.waitTick();
+		context.takeScreenshot("09r1-relance-colado");
+		String perto = context.computeOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity ent : mc.level.entitiesForRendering()) {
+				if (ent instanceof HospedeEntity && ent.getId() < 0) {
+					return String.format(Locale.ROOT, "%.1f", ent.distanceTo(mc.player));
+				}
+			}
+			return "";
+		});
+		if (perto.isEmpty()) {
+			throw new AssertionError("Relance: depois do giro, a figura deveria estar no mundo do cliente");
+		}
+		context.waitTicks(15);
+		context.takeScreenshot("09r2-relance-sumiu");
+		boolean sobrou = context.computeOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity ent : mc.level.entitiesForRendering()) {
+				if (ent instanceof HospedeEntity && ent.getId() < 0) {
+					return true;
+				}
+			}
+			return false;
+		});
+		if (sobrou) {
+			throw new AssertionError("Relance: a figura deveria ter sumido");
+		}
+		context.waitTicks(40);
+		String fim = mundo.getServer().computeOnServer(server -> Relance.ultimoFimParaTeste(server.getPlayerList().getPlayers().get(0)));
+		Sussurros.LOGGER.info("[teste] relance: figura a {} blocos, fim no servidor={}", perto, fim);
+		if (!"MOSTRADO".equals(fim)) {
+			throw new AssertionError("Relance: o servidor deveria saber que foi mostrado; fim=" + fim);
+		}
+		mundo.getServer().runOnServer(server -> Diretor.esquecer(server.getPlayerList().getPlayers().get(0)));
+		mundo.getServer().runCommand(voltar);
 		context.waitTicks(20);
 	}
 

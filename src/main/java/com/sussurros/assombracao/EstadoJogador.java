@@ -53,6 +53,20 @@ final class EstadoJogador {
 	/** Como terminou o último, para o log e os testes. */
 	Encalco.@Nullable Fim encalcoUltimoFim;
 
+	// --- O relance colado (0.9.0-alpha41, ver assombracao.Relance) ---
+	enum Relance {
+		NENHUM, PREPARO, ARMADO
+	}
+
+	Relance relance = Relance.NENHUM;
+	@Nullable String relanceId;
+	boolean relanceForcado;
+	/** Até quando (tick) se espera a resposta do cliente. */
+	long relanceAte;
+	/** O que o cliente contou (PacoteRelance), ou 0. */
+	int relanceResposta;
+	@Nullable String relanceUltimoFim;
+
 	// --- Cena "Ele voltou com você" (v0.4.2a) ---
 	enum CenaCasa {
 		NENHUMA, ESPERA, SOM_FORA, PORTA, ESPERA_DENTRO, PRESENCA, ESPREITANDO, SILENCIO

@@ -731,6 +731,32 @@ def analisar(linhas, jogador, caminho):
         out.append('Nenhum nesta sessão (é o golpe da ameaça da fase 3 em diante; o primeiro é certo).')
     out.append('')
 
+    # ----- o relance colado (0.9.0-alpha41) -----
+    out.append('## O relance colado')
+    out.append('')
+    noites_relance = [m.group(1) for m in (re.match(r'^RELANCE noite dia=\d+ vez=(\S+)', texto) for _, texto in linhas) if m]
+    relances = [(t, m.group(1), m.group(2)) for t, m in
+                ((t, re.match(r'^RELANCE id=\S+ resumo fim=(\S+) forcado=(\S+)', texto)) for t, texto in linhas) if m]
+    if noites_relance or relances:
+        out.append('Noites decididas: %d (com relance: %d). Relances: %d (de comando: %d).' % (
+            len(noites_relance), noites_relance.count('sim'), len(relances), sum(1 for r in relances if r[2] == 'sim')))
+        if relances:
+            out.append('')
+            out.append('| quando | fim |')
+            out.append('|---|---|')
+            for t, fim, forcado in relances:
+                out.append('| %s%s | %s |' % (hms(t), ' (comando)' if forcado == 'sim' else '', fim))
+        de_verdade = [r for r in relances if r[2] != 'sim']
+        if de_verdade and all(r[1] == 'SEM_RESPOSTA' for r in de_verdade):
+            out.append('')
+            out.append('**Alerta:** nenhum relance teve resposta do cliente: o cliente não está armando (versões diferentes?).')
+        if len(de_verdade) >= 2 and all(r[1] == 'NAO_VIROU' for r in de_verdade):
+            out.append('')
+            out.append('**Alerta:** em todos ele não virou a câmera depressa: o giro pedido pode estar alto demais.')
+    else:
+        out.append('Nenhum nesta sessão (da fase 3 em diante, de noite e no escuro; o primeiro é certo).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')

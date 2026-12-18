@@ -21,7 +21,13 @@ public record PacoteEfeito(int tipo, int duracao, float forca) implements Custom
 		/** A tela abre do preto, devagar. */
 		ACORDAR,
 		/** A câmera treme de leve. */
-		TREMOR
+		TREMOR,
+		/**
+		 * 0.9.0-alpha41: o cliente fica armado pela duração; se o jogador virar a câmera depressa, a figura aparece
+		 * colada, por um instante (ver assombracao.Relance e client.RelanceCliente). Sempre o último: o tipo vai
+		 * pela rede como número.
+		 */
+		RELANCE
 	}
 
 	public static final Type<PacoteEfeito> TIPO = new Type<>(Sussurros.id("efeito"));
