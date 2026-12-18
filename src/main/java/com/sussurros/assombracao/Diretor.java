@@ -669,6 +669,7 @@ public final class Diretor {
 		Referente.tick();
 		Levado.tick();
 		Encalco.tick(level, tick);
+		Reflexo.tick(level.getServer(), tick);
 
 		Agenda.tick(level);
 
@@ -3970,6 +3971,7 @@ public final class Diretor {
 
 	/** O jogador saiu do jogo. Se era no meio de uma caçada de verdade, ela fica devendo. */
 	public static void aoSair(ServerPlayer p) {
+		Reflexo.aoSair(p);
 		EstadoJogador e = ESTADOS.get(p.getUUID());
 		if (e == null) {
 			return;
