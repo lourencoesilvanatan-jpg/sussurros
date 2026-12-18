@@ -156,6 +156,7 @@ final class Familias {
 		if (e.forcando) {
 			return;
 		}
+		Reflexo.sinal(p, familia, de, p.level().getGameTime());
 		Estado st = e.familias;
 		boolean subsolo = e.contexto == ContextoMundo.Tipo.SUBSOLO;
 		int naJanela = 0;

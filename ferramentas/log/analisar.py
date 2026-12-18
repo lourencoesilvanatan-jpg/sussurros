@@ -306,7 +306,42 @@ def tabela(cabecalho, linhas):
     return saida
 
 
-def analisar(linhas, jogador, caminho):
+REFLEXO = re.compile(r'^REFLEXO tipo=(\S+) de=(\S+) familia=(\S+) giro=(\d+) tGiro=(\S+) .*voltou=(\S+) .*menu=(\S+) reagiu=(\S+)')
+
+
+def reflexos(linhas):
+    """As janelas do reflexo (0.9.0-alpha42), sem as que ele passou num menu: (t, tipo, de, familia, tGiro, voltou, reagiu)."""
+    saida = []
+    for t, texto in linhas:
+        m = REFLEXO.match(texto)
+        if m and m.group(7) != 'sim':
+            tg = None if m.group(5) == '-' else float(m.group(5))
+            saida.append((t, m.group(1), m.group(2), m.group(3), tg, m.group(6) == 'sim', m.group(8) == 'sim'))
+    return saida
+
+
+def taxa(janelas):
+    return sum(1 for j in janelas if j[6]) / len(janelas) if janelas else 0.0
+
+
+def reflexo_por_abertura(caminho, jogador):
+    """A reação ao sinal e ao controle em cada abertura do mundo do arquivo inteiro (a habituação atravessa sessões)."""
+    aberturas = []
+    atual = None
+    with io.open(caminho, encoding='utf-8', errors='replace') as arquivo:
+        for bruta in arquivo:
+            bruta = bruta.rstrip('\r\n')
+            if CABECALHO.match(bruta):
+                atual = [bruta.split(' - mundo aberto em ')[-1], []]
+                aberturas.append(atual)
+                continue
+            m = LINHA.match(bruta)
+            if m and atual is not None and m.group(2) == jogador:
+                atual[1].append((int(m.group(1)), m.group(3)))
+    return [(quando, reflexos(ls)) for quando, ls in aberturas if reflexos(ls)]
+
+
+def analisar(linhas, jogador, caminho, historico=None):
     out = []
     trechos = trechos_de_jogo(linhas)
     jogado = sum(b - a for a, b in trechos) or 1
@@ -757,6 +792,62 @@ def analisar(linhas, jogador, caminho):
         out.append('Nenhum nesta sessão (da fase 3 em diante, de noite e no escuro; o primeiro é certo).')
     out.append('')
 
+    # ----- o reflexo (0.9.0-alpha42) -----
+    out.append('## O reflexo (ele reagiu ao que saiu?)')
+    out.append('')
+    janelas = reflexos(linhas)
+    controles = [j for j in janelas if j[1] == 'controle']
+    sinais = [j for j in janelas if j[1] == 'sinal']
+    sinais_mortos = []
+    sinais_caindo = []
+    if sinais:
+        base = taxa(controles)
+        out.append('Três segundos depois de cada saída: virou a câmera 45 graus ou mais, parou de andar ou mudou de rumo. '
+                   'O controle é a mesma conta em momentos sem nada (sorteados por hash, sem gerador). '
+                   'Janelas com ele num menu ficam de fora.')
+        out.append('')
+        out.append('- Controle: **%.0f%%** de %d momentos sem nada.%s' % (
+            100 * base, len(controles), '' if len(controles) >= 5 else ' **Poucos: a comparação ainda não vale.**'))
+        out.append('- Depois de um sinal: **%.0f%%** de %d.' % (100 * taxa(sinais), len(sinais)))
+        out.append('')
+        por_de = collections.defaultdict(list)
+        for j in sinais:
+            por_de[j[2]].append(j)
+        inicio = linhas[0][0]
+        duracao = max(1, linhas[-1][0] - inicio)
+        out.append('| o que saiu | família | vezes | reagiu | olhou e voltou | tempo até virar (mediana) | 1º terço | último terço |')
+        out.append('|---|---|---|---|---|---|---|---|')
+        for de, js in sorted(por_de.items(), key=lambda kv: -len(kv[1])):
+            tempos = [j[4] for j in js if j[4] is not None]
+            primeiro = [j for j in js if j[0] - inicio < duracao / 3]
+            ultimo = [j for j in js if j[0] - inicio >= 2 * duracao / 3]
+            out.append('| %s | %s | %d | %.0f%% | %d | %s | %s | %s |' % (
+                de, js[0][3], len(js), 100 * taxa(js), sum(1 for j in js if j[5]),
+                ('%.1fs' % percentil(tempos, 50)) if tempos else '-',
+                ('%.0f%% (%d)' % (100 * taxa(primeiro), len(primeiro))) if primeiro else '-',
+                ('%.0f%% (%d)' % (100 * taxa(ultimo), len(ultimo))) if ultimo else '-'))
+            if len(js) >= 4 and len(controles) >= 5 and taxa(js) <= base * 1.2:
+                sinais_mortos.append(de)
+            if len(primeiro) >= 3 and len(ultimo) >= 3 and taxa(primeiro) > 0 and taxa(ultimo) < taxa(primeiro) / 2:
+                sinais_caindo.append(de)
+        out.append('')
+        out.append('"Olhou e voltou" é o reconhecimento: ele percebe e volta ao que fazia (um olhar rápido e pequeno). '
+                   'Pouca reação com muitos "olhou e voltou" é ele separando o mod do jogo: o remédio é esconder melhor. '
+                   'Pouca reação sem eles é costume: o remédio é variar.')
+    else:
+        out.append('Nenhum sinal medido nesta sessão (%d momentos de controle; a medida existe desde a 0.9.0-alpha42).' % len(controles))
+    if historico and len(historico) > 1:
+        out.append('')
+        out.append('Por abertura do mundo, no arquivo inteiro:')
+        out.append('')
+        out.append('| aberto em | sinais | reagiu | controle | reagiu no controle |')
+        out.append('|---|---|---|---|---|')
+        for quando, js in historico:
+            s_ = [j for j in js if j[1] == 'sinal']
+            c_ = [j for j in js if j[1] == 'controle']
+            out.append('| %s | %d | %.0f%% | %d | %.0f%% |' % (quando, len(s_), 100 * taxa(s_), len(c_), 100 * taxa(c_)))
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')
@@ -1093,6 +1184,11 @@ def analisar(linhas, jogador, caminho):
 
     # ----- alertas: o que merece ser olhado primeiro (vão para o começo do relatório) -----
     alertas = []
+    if sinais_mortos:
+        alertas.append('**Sinal morto: %s.** Ele reagiu a eles quase tanto quanto a momento nenhum (o controle). Veja "O reflexo" '
+                       'antes de mexer: o "olhou e voltou" diz se é costume ou reconhecimento. Só sugere, não decide.' % ', '.join(sinais_mortos))
+    if sinais_caindo:
+        alertas.append('**A reação caiu à metade do começo para o fim da sessão: %s.** Pode ser costume. Só sugere, não decide.' % ', '.join(sinais_caindo))
     # O prazo final do contato só COMEÇA a tentar aos 25 minutos (PrimeiroContato.JANELA_FECHA); ele ainda
     # precisa achar lugar e ser olhado. Com o limite nos 25 em ponto, o alerta disparava justamente quando o
     # prazo funcionava. Cinco minutos de folga, contados em tempo de jogo.
@@ -1209,7 +1305,7 @@ def main():
     if not linhas:
         print('Nenhuma linha reconhecida em %s. Jogadores vistos: %s' % (args.log, dict(jogadores)), file=sys.stderr)
         return 1
-    relatorio = analisar(linhas, jogador, args.log)
+    relatorio = analisar(linhas, jogador, args.log, reflexo_por_abertura(args.log, jogador))
     if args.saida:
         with io.open(args.saida, 'w', encoding='utf-8', newline='\n') as arquivo:
             arquivo.write(relatorio)

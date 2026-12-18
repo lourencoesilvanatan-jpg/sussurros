@@ -29,6 +29,7 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha38 | Leia as **Páginas Rasgadas** que achar, como sempre (mesmo depois de ler todas, continue lendo as que aparecerem) | Alguma coisa que você leu mudou o jeito como você jogou depois? Alguma pareceu **errada**? |
 | alpha39 | Saia de casa de dia (para minerar, explorar) e volte para dormir, por várias noites do jogo. Leia as páginas que achar | Você reparou em alguma coisa da casa ao voltar? O que fez antes de deitar? |
 | alpha40 | **Longe de casa, de noite ou debaixo da terra**, como na alpha26, com fone. Se em algum momento você sentir que precisa fazer alguma coisa, **faça o que vier à cabeça**, sem parar para pensar. Leia as páginas que achar | Deu para entender o que estava acontecendo? O que você fez? Algum som pareceu **alto demais** ou de mau gosto? Pareceu **injusto**, ou **sem graça**? |
+| alpha42 | Nada a fazer de diferente: jogue como sempre. Se puder, jogue as alpha40 e 41 já com esta | — |
 | alpha41 | **De noite, longe da luz**, com fone, jogando como sempre: olhe em volta como olharia de verdade, sem procurar nada | Algo te pegou de surpresa? Em que momento? Pareceu **barato**, ou **injusto**? |
 
 **Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
@@ -41,6 +42,8 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 Aperte na hora, sem pensar se "valeu" ou não; pode apertar quantas vezes quiser. Aparece um "anotado" pequeno embaixo da tela, e só. Elas não mudam nada no jogo: só me dizem o que você sentiu e quando, e eu cruzo com o que o mod tinha acabado de fazer. É a única medida que eu tenho do medo de verdade; o resto do registro só conta o que o mod fez. Se K ou J atrapalharem, troque em Opções, Controles, na categoria "Sussurros: o que você sentiu". Se alguém que não conhece o mod for jogar, explique as duas teclas antes.
 
 ## O que entrou (em termos gerais)
+
+Versão 0.9.0-alpha42: **só medida.** O registro do mod anota mais uma coisa sobre como você joga. Nada no jogo muda, e não há nada para testar: é para a próxima sessão já sair medida.
 
 Versão 0.9.0-alpha41: **a segunda das ideias que você deu em 15/12.** É rara de propósito, e só das fases em que as coisas já aparecem: pode passar uma noite inteira sem acontecer, e se não acontecer não tem nada errado. Não procure; jogue como sempre. Se ela te pegar, aperte o K.
 
@@ -176,6 +179,7 @@ Pelos logs das sessões de 08/10 e 09/10/2026 e pelas suas respostas: o jogo abr
 Você não precisa repetir isto. Fica registrado para quem programa.
 
 - O mod carrega num servidor de verdade e todos os eventos rodam sem erro.
+- O que entrou na alpha42 é só registro: as contas estão em três casos de teste, e duas situações contra um jogador de mentira conferem que a anotação sai. Que ela não muda nada no jogo se confere lendo o código; nenhum teste prova uma ausência.
 - O que mudou na alpha41 foi exercitado contra um jogador de mentira em duas situações (uma delas confere que quem está a vinte blocos de você não ouve o que é só seu), e as contas por trás disso em quatro casos. A parte que aparece na tela só existe no jogo de verdade: ela é conferida, com fotos, no GitHub, quando o PR for aberto. Como soa e se assusta, nenhum teste diz.
 - O que mudou na alpha40 foi exercitado contra um jogador de mentira em cinco situações (uma delas confere que quem está a vinte blocos de você não ouve o que é só seu, e outra que nada do mundo muda de verdade), e as contas por trás disso em seis casos. Como soa e se assusta, nenhum teste diz. Nada foi fotografado ainda: as fotos rodam no GitHub quando o PR for aberto.
 - O que mudou na alpha29 foi medido num teste novo, que confere quanto tempo ele fica parado no começo e quanto demora para sair do lugar quando você para de olhar. Os testes antigos da caçada continuam passando.

@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha42
+
+Só medida: o registro do mod passa a anotar mais uma coisa sobre como você joga, para saber depois o que funcionou. Nada no jogo muda.
+
 ## 0.9.0-alpha41
 
 A segunda das ideias que você deu em 15/12. É rara de propósito: pode passar uma noite inteira sem você notar nada. Nada do que você construiu muda, e nada morre.
