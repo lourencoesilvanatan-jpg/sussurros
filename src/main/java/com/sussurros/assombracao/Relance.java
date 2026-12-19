@@ -156,7 +156,7 @@ public final class Relance {
 		return escuro && !calma && !criatura && !casaProibida && !colega && !e.forcando
 				&& e.estado != EstadoDiretor.AMEACANDO && e.cena == EstadoJogador.Cena.NENHUMA
 				&& e.cenaCasa == EstadoJogador.CenaCasa.NENHUMA && e.cenaTunel == EstadoJogador.CenaTunel.NENHUMA
-				&& e.encalco == null && tick >= e.veuAte && !Diretor.bloqueado(p, e, tick)
+				&& e.encalco == null && e.ocupadoTipo == null && tick >= e.veuAte && !Diretor.bloqueado(p, e, tick)
 				&& Atencao.podeGastar(e, Atencao.custo(INTENSIDADE), seg);
 	}
 

@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha43
+
+Mais duas das ideias que você deu em 15/12, juntas. Acontecem de vez em quando, no máximo uma por dia do jogo. Nada do que você construiu muda, e nada morre.
+
 ## 0.9.0-alpha41
 
 A segunda das ideias que você deu em 15/12. É rara de propósito: pode passar uma noite inteira sem você notar nada. Nada do que você construiu muda, e nada morre.
