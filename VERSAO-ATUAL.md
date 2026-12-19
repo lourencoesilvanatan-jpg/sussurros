@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha44
+
+Uma correção pequena, vista no registro da sua sessão de 19/12: o mod procurava à toa, sem descanso, quando não achava lugar. Você não sentia nada disso no jogo.
+
 ## 0.9.0-alpha43
 
 Mais duas das ideias que você deu em 15/12, juntas. Acontecem de vez em quando, no máximo uma por dia do jogo. Nada do que você construiu muda, e nada morre.

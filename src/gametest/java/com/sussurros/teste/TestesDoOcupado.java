@@ -109,6 +109,36 @@ public class TestesDoOcupado {
 		});
 	}
 
+	/** Sem lugar, ele não tenta de novo no segundo seguinte (0.9.0-alpha44: no dia 19/12 eram 39 tentativas seguidas). */
+	@GameTest(maxTicks = 100)
+	public void semLugarNaPortaEsperaAntesDeTentarDeNovo(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos chao = JogadorDeTeste.chao(helper, 4, -13000);
+		BlockPos canto = TestesDeAlguem.casinha(level, chao);
+		BlockPos porta = canto.offset(3, 1, 6);
+		// Pedra do lado de fora da porta, a um e a dois blocos, do chão até acima da cabeça: não cabe ninguém.
+		for (int afasta = 1; afasta <= 2; afasta++) {
+			for (int dy = -1; dy <= 3; dy++) {
+				level.setBlock(porta.south(afasta).above(dy), Blocks.STONE.defaultBlockState(), 2);
+			}
+		}
+		ServerPlayer jogador = JogadorDeTeste.criarNoChao(helper, GameType.SURVIVAL, 4, -13000, 0);
+		Diretor.esquecer(jogador);
+		camaEm(jogador, canto.offset(2, 1, 2));
+		jogador.snapTo(porta.getX() + 0.5, porta.getY() + 0.1, porta.getZ() + 30.5, 180.0F, 0.0F);
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(Ocupado.esperaParaTeste(jogador) == 0, "antes, pode tentar");
+			helper.assertFalse(Ocupado.portaParaTeste(jogador), "a porta está tapada: não cabe");
+			helper.assertTrue(Ocupado.esperaParaTeste(jogador) == 0, "o pedido forçado não mexe na espera");
+			helper.assertFalse(Ocupado.portaComoODiretorParaTeste(jogador), "nem como o Diretor tentaria");
+			helper.assertTrue(Ocupado.criaturaParaTeste(jogador) == null && Ocupado.emCursoParaTeste(jogador) == null, "e ninguém nasce");
+			long espera = Ocupado.esperaParaTeste(jogador);
+			helper.assertTrue(espera >= 15 && espera <= 20, "não coube: espera antes de tentar de novo: " + espera);
+			JogadorDeTeste.remover(jogador);
+			helper.succeed();
+		});
+	}
+
 	@GameTest(maxTicks = 300)
 	public void noCampoAtravessaSemOlharEParaQuandoVisto(GameTestHelper helper) {
 		ServerPlayer jogador = JogadorDeTeste.criarNoChao(helper, GameType.SURVIVAL, 0, -12800, 0);

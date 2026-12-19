@@ -43,6 +43,8 @@ Aperte na hora, sem pensar se "valeu" ou não; pode apertar quantas vezes quiser
 
 ## O que entrou (em termos gerais)
 
+Versão 0.9.0-alpha44: **uma correção pequena**, vista no registro da sua sessão de 19/12. Não muda o que você faz: o roteiro da alpha43 continua valendo.
+
 Versão 0.9.0-alpha43: **mais duas das ideias que você deu em 15/12, juntas.** São coisas novas que acontecem de vez em quando, no máximo uma por dia do jogo, e só das fases em que as coisas já aparecem. Nada do que você construiu é trocado, tapado ou quebrado, e nada morre. Não procure; jogue como sempre. Se algo te pegar, aperte o K; se ficar parado, o J.
 
 Versão 0.9.0-alpha41: **a segunda das ideias que você deu em 15/12.** É rara de propósito, e só das fases em que as coisas já aparecem: pode passar uma noite inteira sem acontecer, e se não acontecer não tem nada errado. Não procure; jogue como sempre. Se ela te pegar, aperte o K.
@@ -180,6 +182,7 @@ Você não precisa repetir isto. Fica registrado para quem programa.
 
 - O mod carrega num servidor de verdade e todos os eventos rodam sem erro.
 - O que mudou na alpha43 foi exercitado contra um jogador de mentira em três situações (uma casinha com porta e cama, vista de fora e de dentro, e um campo aberto). Duas delas conferem que quem está a vinte blocos de você não ouve o que é só seu, e que nada do mundo muda de verdade, bloco por bloco. As contas por trás disso foram conferidas em quatro casos. Nada disso foi fotografado. Como soa e se assusta, nenhum teste diz.
+- A correção da alpha44 foi conferida contra um jogador de mentira, num lugar onde não cabe ninguém.
 - O que mudou na alpha41 foi exercitado contra um jogador de mentira em duas situações (uma delas confere que quem está a vinte blocos de você não ouve o que é só seu), e as contas por trás disso em quatro casos. A parte que aparece na tela só existe no jogo de verdade: ela é conferida, com fotos, no GitHub, quando o PR for aberto. Como soa e se assusta, nenhum teste diz.
 - O que mudou na alpha40 foi exercitado contra um jogador de mentira em cinco situações (uma delas confere que quem está a vinte blocos de você não ouve o que é só seu, e outra que nada do mundo muda de verdade), e as contas por trás disso em seis casos. Como soa e se assusta, nenhum teste diz. Nada foi fotografado ainda: as fotos rodam no GitHub quando o PR for aberto.
 - O que mudou na alpha29 foi medido num teste novo, que confere quanto tempo ele fica parado no começo e quanto demora para sair do lugar quando você para de olhar. Os testes antigos da caçada continuam passando.
