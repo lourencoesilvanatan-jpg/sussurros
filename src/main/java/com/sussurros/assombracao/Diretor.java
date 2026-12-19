@@ -912,6 +912,7 @@ public final class Diretor {
 		Conta.segundo(level, p, m, e, seg, tick);
 		Encalco.segundo(p, m, e);
 		Relance.segundo(level, p, m, e, fase, noite, escuro, calma, seg, tick);
+		Ocupado.segundo(level, p, m, e, fase, noite, calma, seg, tick);
 		Ensino.segundo(level, p, m, e, seg, tick);
 		ChamasPalidas.segundo(level, p, e, fase, calma, seg);
 		Veu.segundo(level, p, e, tick);

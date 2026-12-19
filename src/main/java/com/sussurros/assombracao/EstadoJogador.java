@@ -67,6 +67,28 @@ final class EstadoJogador {
 	int relanceResposta;
 	@Nullable String relanceUltimoFim;
 
+	// --- Ocupado (0.9.0-alpha43, ver assombracao.Ocupado) ---
+	/** O que está em curso, ou null. */
+	Ocupado.@Nullable Tipo ocupadoTipo;
+	@Nullable String ocupadoId;
+	boolean ocupadoForcado;
+	/** A criatura da vez (porta e campo). */
+	com.sussurros.entidade.@Nullable HospedeEntity ocupadoCriatura;
+	/** Ele a viu de verdade (marcado pela própria criatura, fora do tick do Diretor). */
+	boolean ocupadoVisto;
+	/** Até quando (tick) o que está em curso pode durar, no máximo. */
+	long ocupadoAte;
+	/** Antes deste segundo não tenta de novo (a última tentativa ninguém viu). */
+	long ocupadoProximo;
+	/** A porta da casa dele, procurada de tempos em tempos. */
+	net.minecraft.core.@Nullable BlockPos ocupadoPorta;
+	long ocupadoPortaEm = -1;
+	/** A distância dele à porta no segundo anterior, e há quantos segundos seguidos ele vem chegando. */
+	double ocupadoDistCasa = -1;
+	int ocupadoChegando;
+	/** Como terminou o último, para o log e os testes. */
+	@Nullable String ocupadoUltimoFim;
+
 	// --- Cena "Ele voltou com você" (v0.4.2a) ---
 	enum CenaCasa {
 		NENHUMA, ESPERA, SOM_FORA, PORTA, ESPERA_DENTRO, PRESENCA, ESPREITANDO, SILENCIO

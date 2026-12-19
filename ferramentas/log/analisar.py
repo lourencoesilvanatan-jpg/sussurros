@@ -757,6 +757,37 @@ def analisar(linhas, jogador, caminho):
         out.append('Nenhum nesta sessão (da fase 3 em diante, de noite e no escuro; o primeiro é certo).')
     out.append('')
 
+    # ----- ocupado: a criatura fazendo alguma coisa (0.9.0-alpha43) -----
+    out.append('## Ocupado')
+    out.append('')
+    dias_ocupado = [m.group(1) for m in (re.match(r'^OCUPADO dia=\d+ vez=(\S+)', texto) for _, texto in linhas) if m]
+    comecos_ocupado = [(t, m.group(1), m.group(2)) for t, m in
+                       ((t, re.match(r'^OCUPADO id=\S+ comecou tipo=(\S+) .*forcado=(\S+)', texto)) for t, texto in linhas) if m]
+    ocupados = [(t, m.group(1), m.group(2), m.group(3), m.group(4)) for t, m in
+                ((t, re.match(r'^OCUPADO id=\S+ resumo tipo=(\S+) fim=(\S+) visto=(\S+) forcado=(\S+)', texto)) for t, texto in linhas) if m]
+    sem_lugar_ocupado = collections.Counter(m.group(1) for m in (re.match(r'^OCUPADO (porta|campo) sem_lugar', texto) for _, texto in linhas) if m)
+    if dias_ocupado or ocupados or sem_lugar_ocupado:
+        out.append('Dias decididos: %d (com um: %d). Começaram: %d. Terminaram: %d (de teste: %d).' % (
+            len(dias_ocupado), dias_ocupado.count('sim'), len(comecos_ocupado), len(ocupados),
+            sum(1 for o in ocupados if o[4] == 'sim')))
+        if sem_lugar_ocupado:
+            out.append('Sem lugar: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(sem_lugar_ocupado.items())) + '.')
+        if ocupados:
+            out.append('')
+            out.append('| quando | tipo | fim | visto |')
+            out.append('|---|---|---|---|')
+            for t, tipo, fim, visto, forcado in ocupados:
+                out.append('| %s%s | %s | %s | %s |' % (hms(t), ' (teste)' if forcado == 'sim' else '', tipo, fim, visto))
+        de_verdade = [o for o in ocupados if o[4] != 'sim' and o[1] in ('PORTA', 'CAMPO')]
+        nao_vistos = [o for o in de_verdade if o[3] != 'sim']
+        if len(de_verdade) >= 3 and len(nao_vistos) * 2 > len(de_verdade):
+            out.append('')
+            out.append('**Alerta:** mais da metade das tentativas com corpo (porta e campo) terminou sem ser vista (%d de %d): '
+                       'o lugar escolhido não está à vista dele.' % (len(nao_vistos), len(de_verdade)))
+    else:
+        out.append('Nenhum nesta sessão (da fase 2 em diante; no máximo um por dia do jogo, e o primeiro dia é certo).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')

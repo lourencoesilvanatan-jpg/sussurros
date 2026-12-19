@@ -66,7 +66,8 @@ public class HospedeEntity extends PathfinderMob {
 		ESPERAR,   // fica na borda da luz da vela, esperando ela apagar.
 		CACAR,     // procura pela última posição conhecida e só se aproxima quando não está vendo.
 		VULTO,     // parado a dezenas de blocos. Some um segundo depois de você mirar nele, ou se você chegar perto.
-		AVESSO     // do outro lado: não some ao ser visto. Fica parado; depois vem andando devagar, olhado ou não.
+		AVESSO,    // do outro lado: não some ao ser visto. Fica parado; depois vem andando devagar, olhado ou não.
+		OCUPADO    // 0.9.0-alpha43: fazendo alguma coisa, sem olhar para o jogador, até ser visto (ver assombracao.Ocupado)
 	}
 
 	/** Quem criou esta criatura. Fica gravado nela (0.4.1 guardava no jogador e confundia aparições). */
@@ -195,6 +196,17 @@ public class HospedeEntity extends PathfinderMob {
 	private Vec3 destinoDaRetirada;
 	@Nullable
 	private Vec3 ultimaPosNaRetirada;
+
+	// Ocupado (0.9.0-alpha43): isto é comportamento. Ver assombracao.Ocupado.
+	@Nullable
+	private Vec3 rumoOcupado;            // para onde ele está virado, parado, ou aonde vai, andando
+	private boolean andaOcupado = false;
+	private boolean olhaQuandoVisto = false; // visto, ele para e vira a cabeça para o jogador (senão, continua virado)
+	@Nullable
+	private Runnable aoSerVistoOcupado;  // o que acontece no mundo quando ele é visto (a porta, por exemplo)
+	private int vistoOcupado = -1;       // ticks desde que foi visto; -1: ainda não
+	private int seguraOcupado = 12;      // quantos ticks fica depois de visto, antes de dissolver
+	private int chegouOcupado = -1;      // ticks desde que chegou aonde ia; -1: ainda andando
 
 	// Espreita
 	private int reposicoes = 0;
@@ -743,6 +755,104 @@ public class HospedeEntity extends PathfinderMob {
 			case CACAR -> this.tickCacar(level, percebido, distSqr);
 			case VULTO -> this.tickVulto(level, percebido, distSqr);
 			case AVESSO -> this.tickAvesso(level, distSqr);
+			case OCUPADO -> this.tickOcupado(level, percebido, encarado, distSqr);
+		}
+	}
+
+	/**
+	 * O que ele está fazendo, no modo OCUPADO (0.9.0-alpha43, ver assombracao.Ocupado). rumo: para onde fica virado
+	 * (parado) ou aonde vai (andando). olhaQuandoVisto: visto, ele para e vira a cabeça para o jogador; senão,
+	 * continua virado para o que fazia. aoSerVisto: o que acontece no mundo no instante em que ele é visto.
+	 */
+	public void definirOcupado(Vec3 rumo, boolean anda, boolean olhaQuandoVisto, @Nullable Runnable aoSerVisto) {
+		this.rumoOcupado = rumo;
+		this.andaOcupado = anda;
+		this.olhaQuandoVisto = olhaQuandoVisto;
+		this.aoSerVistoOcupado = aoSerVisto;
+		this.virarPara(rumo);
+	}
+
+	/** Já foi visto, no modo OCUPADO. */
+	public boolean ocupadoFoiVisto() {
+		return this.vistoOcupado >= 0;
+	}
+
+	private void virarPara(Vec3 ponto) {
+		double dx = ponto.x - this.getX();
+		double dz = ponto.z - this.getZ();
+		if (dx * dx + dz * dz < 1.0E-4) {
+			return;
+		}
+		float yaw = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
+		this.setYRot(yaw);
+		this.setYBodyRot(yaw);
+		this.setYHeadRot(yaw);
+		this.getLookControl().setLookAt(ponto.x, this.getEyeY(), ponto.z, 30.0F, 30.0F);
+	}
+
+	/**
+	 * Ocupado: ele não está ali para o jogador. Parado, fica virado para o que faz (uma porta); andando, vai de um
+	 * lado para o outro sem olhar. Visto de verdade (a mesma definição de sempre), ou visto de canto por tempo
+	 * bastante, ele para: o que ele fazia acontece no mundo (a porta), ou ele vira a cabeça para o jogador; um
+	 * instante depois, dissolve. A regra do relance continua: visto, ele não fica. Chegar perto (distSumir) o faz
+	 * não estar mais lá, e quem atravessou sem ser visto não está mais lá quando sai da vista.
+	 */
+	private void tickOcupado(ServerLevel level, boolean percebido, boolean encarado, double distSqr) {
+		if (distSqr < this.distSumir * this.distSumir) {
+			this.notarInvestida(percebido);
+			this.sumir(level, false, "CHEGOU_PERTO");
+			return;
+		}
+		Vec3 rumo = this.rumoOcupado;
+		if (this.vistoOcupado >= 0) {
+			this.vistoOcupado++;
+			this.getNavigation().stop();
+			this.setDeltaMovement(0, this.getDeltaMovement().y, 0);
+			if (this.olhaQuandoVisto) {
+				this.ficarParadoOlhando();
+			} else if (rumo != null) {
+				this.setObservando(false);
+				this.virarPara(rumo);
+			}
+			if (this.vistoOcupado == 3 && this.aoSerVistoOcupado != null) {
+				Runnable acao = this.aoSerVistoOcupado;
+				this.aoSerVistoOcupado = null;
+				acao.run();
+			}
+			if (this.vistoOcupado >= this.seguraOcupado) {
+				this.sumir(level, false, "VISTO_OCUPADO");
+			}
+			return;
+		}
+		if (this.vistoDeVerdade || this.contarVisto(percebido, encarado, 30)) {
+			this.vistoOcupado = 0;
+			// Quem vira a cabeça segura o olhar um pouco mais. Sai do ID, não do gerador do mundo.
+			this.seguraOcupado = (this.olhaQuandoVisto ? 16 : 10) + this.numeroDoId() % 8;
+			Diretor.criaturaFoiVista(this.alvo, this);
+			return;
+		}
+		if (rumo == null) {
+			this.ficarParadoOlhando();
+			return;
+		}
+		this.setObservando(false);
+		if (!this.andaOcupado) {
+			this.getNavigation().stop();
+			this.virarPara(rumo);
+			return;
+		}
+		boolean chegou = this.chegouOcupado >= 0
+				|| (Math.pow(this.getX() - rumo.x, 2) + Math.pow(this.getZ() - rumo.z, 2)) < 1.5 * 1.5;
+		if (chegou) {
+			this.getNavigation().stop();
+			this.chegouOcupado++;
+			if (this.foraDaTelaTicks >= 10 || this.chegouOcupado > 60) {
+				this.sumir(level, false, "ATRAVESSOU");
+			}
+			return;
+		}
+		if (this.tickCount % 10 == 0 || this.getNavigation().isDone()) {
+			this.getNavigation().moveTo(rumo.x, rumo.y, rumo.z, Cacada.modificadorPara(Retirada.VELOCIDADE));
 		}
 	}
 
