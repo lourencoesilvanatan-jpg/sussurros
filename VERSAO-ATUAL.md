@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha47
+
+Mais uma das ideias que você deu em 20/12, a dos bichos estranhos, do jeito que você deixou. Nada morre e nada do que você construiu muda.
+
 ## 0.9.0-alpha46
 
 Mais uma das ideias que você deu em 20/12: outros lugares são piores que a casa. Nada morre, nada do que você construiu muda, e o sono nunca fica preso.

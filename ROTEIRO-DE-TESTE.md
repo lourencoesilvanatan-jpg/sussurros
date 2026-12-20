@@ -33,6 +33,7 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 | alpha43 | **Vários dias do jogo**, com fone: de dia, saia para explorar a céu aberto; de noite, volte para casa vindo de longe e fique um tempo lá dentro. Olhe em volta como olharia de verdade | Viu alguma coisa que pareceu **diferente** do que já tinha visto? Deu vontade de **ir ver**? Pareceu **barato**, ou **sem graça**? |
 | alpha45 | **Várias noites do jogo**, dormindo como sempre, em casa. De vez em quando, durma uma noite **longe de casa**, numa cama que você levou | Alguma noite a cama te deu trabalho? O que você fez em seguida? Pareceu **defeito**, ou parte do jogo? |
 | alpha46 | Como na alpha45, e **durma mais de uma noite longe de casa**, em lugares diferentes (uma cama que você levou numa viagem, numa mina) | Dormir longe pareceu **diferente** de dormir em casa? Deu vontade de **voltar para casa** para dormir? Pareceu **injusto**? |
+| alpha47 | Tenha **bichos num cercado** perto de casa e, se quiser, um gato ou um lobo seu. Durma em casa várias noites e, de manhã, dê uma volta pela casa | Reparou em alguma coisa nos bichos? Pareceu **estranho** ou pareceu **defeito**? |
 
 **Desde a alpha30 você não precisa digitar nenhum comando.** O registro fica ligado sozinho, toda vez que você abre o jogo. Se usar `/sussurros debug off`, ele fica desligado até você usar `/sussurros debug on`.
 
@@ -44,6 +45,8 @@ Você vai jogar várias versões de uma vez. Não precisa testar uma por uma: é
 Aperte na hora, sem pensar se "valeu" ou não; pode apertar quantas vezes quiser. Aparece um "anotado" pequeno embaixo da tela, e só. Elas não mudam nada no jogo: só me dizem o que você sentiu e quando, e eu cruzo com o que o mod tinha acabado de fazer. É a única medida que eu tenho do medo de verdade; o resto do registro só conta o que o mod fez. Se K ou J atrapalharem, troque em Opções, Controles, na categoria "Sussurros: o que você sentiu". Se alguém que não conhece o mod for jogar, explique as duas teclas antes.
 
 ## O que entrou (em termos gerais)
+
+Versão 0.9.0-alpha47: **mais uma das ideias que você deu em 20/12**, a dos bichos estranhos, do jeito que você deixou (nunca soltos, nunca feridos). Nada morre e nada do que você construiu muda.
 
 Versão 0.9.0-alpha46: **mais uma das ideias que você deu em 20/12**, a de que outros lugares são piores que a casa. Ela depende da alpha45 (a casa é a cama em que você mais dorme). Nada morre, nada do que você construiu muda, e o sono nunca fica preso.
 
@@ -191,6 +194,7 @@ Você não precisa repetir isto. Fica registrado para quem programa.
 - A correção da alpha44 foi conferida contra um jogador de mentira, num lugar onde não cabe ninguém.
 - O que mudou na alpha45 foi exercitado contra um jogador de mentira com duas camas (as noites contadas uma a uma, uma cama quebrada, e um mundo antigo), e as contas por trás disso em cinco casos. Ninguém dormiu de verdade de noite num teste: o mundo de teste não espera a noite. Como a frase aparece na tela, nenhum teste viu.
 - O que mudou na alpha46 foi exercitado contra um jogador de mentira em duas situações (as noites longe contadas uma a uma, e uma cama com ele de costas), e as contas por trás disso em quatro casos. Ninguém dormiu de verdade de noite num teste.
+- O que mudou na alpha47 foi exercitado contra um jogador de mentira com vacas num cercado e numa casinha, conferida bloco por bloco, e as contas por trás disso em três casos. A parte dos bichos domados não tem teste.
 - O que mudou na alpha41 foi exercitado contra um jogador de mentira em duas situações (uma delas confere que quem está a vinte blocos de você não ouve o que é só seu), e as contas por trás disso em quatro casos. A parte que aparece na tela só existe no jogo de verdade: ela é conferida, com fotos, no GitHub, quando o PR for aberto. Como soa e se assusta, nenhum teste diz.
 - O que mudou na alpha40 foi exercitado contra um jogador de mentira em cinco situações (uma delas confere que quem está a vinte blocos de você não ouve o que é só seu, e outra que nada do mundo muda de verdade), e as contas por trás disso em seis casos. Como soa e se assusta, nenhum teste diz. Nada foi fotografado ainda: as fotos rodam no GitHub quando o PR for aberto.
 - O que mudou na alpha29 foi medido num teste novo, que confere quanto tempo ele fica parado no começo e quanto demora para sair do lugar quando você para de olhar. Os testes antigos da caçada continuam passando.

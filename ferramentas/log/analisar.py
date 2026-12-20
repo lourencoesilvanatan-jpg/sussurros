@@ -845,6 +845,24 @@ def analisar(linhas, jogador, caminho):
         out.append('Nada nesta sessão (da fase 2 em diante, e a primeira noite longe de casa não conta).')
     out.append('')
 
+    # ----- os bichos (0.9.0-alpha47) -----
+    out.append('## Os bichos')
+    out.append('')
+    formas = collections.Counter(m.group(1) for m in (re.match(r'^CERCADO arrumou forma=(\S+)', texto) for _, texto in linhas) if m)
+    sem_cercado = sum(1 for _, texto in linhas if texto.startswith('CERCADO sem_cercado'))
+    soltos = collections.Counter(m.group(1) for m in (re.match(r'^CERCADO solto motivo=(\S+)', texto) for _, texto in linhas) if m)
+    avisos = sum(1 for _, texto in linhas if texto.startswith('BICHO avisou'))
+    if formas or sem_cercado or avisos:
+        out.append('Cercado arrumado: %s. Sem cercado: %d. Soltos: %s. Domados que avisaram: %d.' % (
+            ', '.join('%s %d' % (k, v) for k, v in sorted(formas.items())) or 'nenhum', sem_cercado,
+            ', '.join('%s %d' % (k, v) for k, v in sorted(soltos.items())) or 'nenhum', avisos))
+        if sum(formas.values()) >= 2 and soltos['PERTO'] == 0:
+            out.append('')
+            out.append('**Alerta:** o cercado foi arrumado e ele nunca chegou perto: talvez nem tenha visto.')
+    else:
+        out.append('Nada nesta sessão (de manhã, em casa, da fase 2 em diante, com um cercado fechado perto da cama).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')
