@@ -58,7 +58,9 @@ import com.sussurros.registro.ModSons;
  */
 public final class Ocupado {
 	public enum Tipo {
-		PORTA, CAMPO, COMODO
+		PORTA, CAMPO, COMODO,
+		/** 0.9.0-alpha50: de noite, com ele em casa, ela lá fora, parada, virada para a casa. */
+		OLHA
 	}
 
 	static final String DECIDIDO = "ocupado_decidido"; // dia + 1 do dia já decidido
@@ -174,6 +176,9 @@ public final class Ocupado {
 		boolean contato = PrimeiroContato.liberado(m);
 		if (noite && contato && podeTipo(m, Tipo.PORTA, dia) && e.ocupadoChegando >= CHEGANDO) {
 			porta(level, p, e, seg, tick, false);
+		} else if (noite && contato && fase >= 3 && e.contexto == ContextoMundo.Tipo.CASA && podeTipo(m, Tipo.OLHA, dia)
+				&& olha(level, p, e, seg, tick, false)) {
+			// Começou: o fim (visto ou não) é contado em acompanhar.
 		} else if (noite && e.contexto == ContextoMundo.Tipo.CASA && m.get(Avesso.VISITAS) >= 1 && podeTipo(m, Tipo.COMODO, dia)) {
 			if (comodo(level, p, e, seg, tick, false)) {
 				m.set(DIA, dia + 1);
@@ -431,6 +436,73 @@ public final class Ocupado {
 		return atual;
 	}
 
+	// ----- Ela olha a casa (0.9.0-alpha50) -----
+
+	static final double OLHA_PERTO = 22.0;
+	static final double OLHA_LONGE = 45.0;
+	static final double OLHA_SOME = 18.0;
+
+	/**
+	 * O que o dono viu por acaso em 20/12 (ela parada perto da casa, "observando a casa naturalmente", sem som) como um
+	 * momento próprio: de noite, com ele em casa, ela lá fora, de pé, a 22-45 blocos da cama, virada para a casa e não
+	 * para ele. Não anda. Vista, continua olhando a casa um instante e dissolve; sem ser vista, some em um minuto; ele
+	 * chegando a dezoito blocos, some. Prefere um lugar que ele enxerga de onde está (uma janela, a porta aberta) e com
+	 * luz; sem nenhum, qualquer um fora da tela (ele a acha se sair). Devolve se coube.
+	 */
+	private static boolean olha(ServerLevel level, ServerPlayer p, EstadoJogador e, long seg, long tick, boolean forcado) {
+		BlockPos cama = camaDe(p);
+		if (cama == null) {
+			return false;
+		}
+		RandomSource sorte = p.getRandom();
+		BlockPos melhor = null;
+		int melhorNota = -1;
+		double giro = sorte.nextDouble() * Math.PI * 2;
+		for (int i = 0; i < 24; i++) {
+			double ang = giro + i * (Math.PI * 2 / 24);
+			double dist = OLHA_PERTO + sorte.nextDouble() * (OLHA_LONGE - OLHA_PERTO);
+			BlockPos chao = Retirada.chaoPerto(level, cama.getX() + 0.5 + Math.cos(ang) * dist, cama.getY(),
+					cama.getZ() + 0.5 + Math.sin(ang) * dist, 5);
+			if (chao == null || !level.canSeeSky(chao.above()) || !level.isPositionEntityTicking(chao)
+					|| Diretor.naTela(p, chao) || Diretor.emZonaCalma(p, chao.getX(), chao.getY(), chao.getZ())
+					|| p.distanceToSqr(Vec3.atCenterOf(chao)) < OLHA_SOME * OLHA_SOME + 16) {
+				continue;
+			}
+			int nota = (enxerga(level, p, chao.above()) ? 2 : 0) + (Diretor.temLuzParaVer(level, chao) ? 1 : 0);
+			if (nota > melhorNota) {
+				melhorNota = nota;
+				melhor = chao;
+			}
+		}
+		if (melhor == null) {
+			if (!forcado) {
+				e.ocupadoProximo = Math.max(e.ocupadoProximo, seg + ESPERA_SEM_LUGAR);
+			}
+			Depuracao.log(p, seg, "OCUPADO olha sem_lugar cama=" + pos(cama));
+			return false;
+		}
+		String id = novoId();
+		PedidoManifestacao pedido = (forcado ? PedidoManifestacao.deComando(null) : PedidoManifestacao.doDiretor(null))
+				.comNota("OCUPADO_OLHA");
+		Diretor.criar(level, p, e, melhor, HospedeEntity.Modo.OCUPADO, 20 * 60, 1.0, OLHA_SOME, pedido);
+		HospedeEntity h = e.criatura;
+		if (h == null) {
+			return false;
+		}
+		BlockPos lugar = melhor;
+		h.definirOcupado(Vec3.atBottomCenterOf(cama), false, false, () -> {
+			if (!p.isRemoved() && id.equals(e.ocupadoId)) {
+				visto(p, e);
+				Depuracao.log(p, level.getGameTime() / 20, "OCUPADO id=" + id + " olha visto dist="
+						+ String.format(Locale.ROOT, "%.0f", Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(lugar)))));
+			}
+		});
+		iniciar(p, e, Tipo.OLHA, id, h, tick + 20 * 65, forcado, seg, String.format(Locale.ROOT,
+				"dist=%.0f daCama=%.0f pos=%s nota=%d", Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(melhor))),
+				Math.sqrt(melhor.distSqr(cama)), pos(melhor), melhorNota));
+		return true;
+	}
+
 	// ----- O cômodo -----
 
 	/** Apaga as luzes do cômodo, da mais longe para a mais perto, e as devolve numa piscada. Devolve se coube. */
@@ -620,6 +692,20 @@ public final class Ocupado {
 		ServerLevel level = p.level();
 		EstadoJogador e = Diretor.estado(p);
 		return e.ocupadoTipo == null && campo(level, p, e, level.getGameTime() / 20, level.getGameTime(), true);
+	}
+
+	/** Hoje já teve: o Diretor não começa nenhum (para o teste que precisa de nada em volta, em casa, de noite). */
+	public static void descansarHojeParaTeste(ServerPlayer p) {
+		Memoria m = Memoria.de(p);
+		m.set(DIA, dia(p.level()) + 1);
+		m.salvar();
+	}
+
+	/** Ela lá fora olhando a casa, agora. Não conta para a memória. */
+	public static boolean olhaParaTeste(ServerPlayer p) {
+		ServerLevel level = p.level();
+		EstadoJogador e = Diretor.estado(p);
+		return e.ocupadoTipo == null && olha(level, p, e, level.getGameTime() / 20, level.getGameTime(), true);
 	}
 
 	/** As luzes do cômodo, agora. Não conta para a memória. */

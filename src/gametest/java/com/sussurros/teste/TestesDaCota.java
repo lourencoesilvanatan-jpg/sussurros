@@ -13,6 +13,7 @@ import com.sussurros.assombracao.Cota;
 import com.sussurros.assombracao.Diretor;
 import com.sussurros.assombracao.Evento;
 import com.sussurros.assombracao.Memoria;
+import com.sussurros.assombracao.Ocupado;
 import com.sussurros.assombracao.PrimeiroContato;
 import com.sussurros.entidade.HospedeEntity;
 
@@ -288,6 +289,8 @@ public class TestesDaCota {
 						m.set(Memoria.CAMA_Y, jogador.getBlockY());
 						m.set(Memoria.CAMA_Z, jogador.getBlockZ());
 						m.salvar();
+						// Em casa, de noite, da fase 3, a criatura pode ir olhar a casa lá de fora (Ocupado OLHA, alpha50): não é a cota.
+						Ocupado.descansarHojeParaTeste(jogador);
 						Diretor.definirFase(jogador, 3);
 						passo[0] = 2;
 						desde[0] = relogio[0];

@@ -85,6 +85,7 @@ final class Atmosfera {
 		Miragem.tick(level, tick);
 		if (tick % 5 == 0) {
 			Bichos.tick(level, tick);
+			BichoQueSegue.tick(level, tick);
 		}
 		if (OLHARES.isEmpty() || tick % 5 != 0) {
 			return;

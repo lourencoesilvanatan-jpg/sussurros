@@ -214,6 +214,7 @@ public final class Diretor {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> aoSair(handler.getPlayer()));
 
 		CamaQueRecusa.registrar();
+		CasaDela.registrar();
 		DormirFora.registrar();
 
 		EntitySleepEvents.START_SLEEPING.register((entity, sleepingPos) -> {
@@ -274,6 +275,7 @@ public final class Diretor {
 		Referente.inicializar();
 		Levado.inicializar();
 		Bichos.inicializar();
+		BichoQueSegue.inicializar();
 
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ESTADOS.clear();
@@ -732,6 +734,7 @@ public final class Diretor {
 		}
 		soltarCriaturaParada(p, e, seg);
 		Trapaca.segundo(level, p, m, e, seg);
+		BichoQueSegue.segundo(level, p, m, e, m.get(Memoria.FASE), seg);
 		if (e.estadoDesde < 0) {
 			e.estadoDesde = seg;
 			e.duracaoEstado = sortearDuracao(EstadoDiretor.CALMO, rnd);
