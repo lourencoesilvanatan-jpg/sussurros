@@ -89,6 +89,12 @@ final class EstadoJogador {
 	/** Como terminou o último, para o log e os testes. */
 	@Nullable String ocupadoUltimoFim;
 
+	// --- A cama que recusa (0.9.0-alpha45, ver assombracao.CamaQueRecusa) ---
+	/** O segundo em que ele viu a criatura de verdade pela última vez (as de comando não contam), ou -1. */
+	long criaturaVistaEm = -1;
+	/** O dia do jogo da última recusa, ou -1: na mesma noite a segunda tentativa sempre deixa dormir. */
+	int camaRecusouDia = -1;
+
 	// --- Cena "Ele voltou com você" (v0.4.2a) ---
 	enum CenaCasa {
 		NENHUMA, ESPERA, SOM_FORA, PORTA, ESPERA_DENTRO, PRESENCA, ESPREITANDO, SILENCIO

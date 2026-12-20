@@ -2560,3 +2560,21 @@ As ideias 3.1 e 3.4 do dono de 15/12, juntas ("mais interações com as constru�
 Na primeira sessão do dono com a alpha43 (19/12, 36 minutos) o campo, numa floresta, escreveu `OCUPADO campo sem_lugar` 39 vezes seguidas: a cada segundo a vez do dia estava de pé e nada barrava a próxima procura. Agora a porta e o campo sem lugar esperam `ESPERA_SEM_LUGAR` (20 s) antes de tentar de novo, pelo mesmo `ocupadoProximo` da tentativa não vista. Só o caminho natural: o pedido forçado não mexe na espera (comando não conta para a agenda). Teste: `semLugarNaPortaEsperaAntesDeTentarDeNovo` (porta tapada por pedra do lado de fora, dz −13000).
 
 Na mesma sessão: o campo começou uma vez e foi visto a 38 blocos (susto marcado 2 s depois); a porta e o cômodo não começaram, porque nas noites em casa o Diretor estava em `RECUANDO` (`livre` falso). Leitura para a próxima: com o recuo cobrindo justamente a volta para casa, os dois podem raramente achar a hora. Não mexido ainda: uma sessão só.
+
+## A casa e a cama que recusa (0.9.0-alpha45, 20/12/2026)
+
+As duas primeiras propostas de `pesquisa/2026-12-20-cama-bichos-trapaca-e-o-outro-lado.md` (4.1 e 4.3), com as respostas do dono de 20/12.
+
+**A casa** (`Casa`). Até a alpha44, qualquer cama clicada ou dormida virava a casa na hora. Agora a casa é a cama com mais noites entre as três últimas em que ele deitou (uma noite por dia do jogo; empate fica com a de antes). Clicar só muda a casa se ele não tem uma, ou se a dele não existe mais. Mundo antigo: a casa de antes entra na conta com as noites do "você sempre dorme aqui" (`CAMA_VEZES`), contadas para o dia em que entra. O "você sempre dorme aqui, %s" ao acordar só sai na cama da casa. Linhas `CASA dormiu`, `CASA mudou motivo=NOITES|CLIQUE`, `CASA clicou ... deFora=`. "Cama de fora" (`Casa.deFora`, mais de 64 blocos) ainda não tem consequência: é a base do 4.2 (dormir fora é pior).
+
+**A cama que recusa** (`CamaQueRecusa`, a ideia do dono). Pelo `EntitySleepEvents.ALLOW_SLEEPING`, devolvendo um `Player.BedSleepingProblem` com texto próprio: o jogo mostra no lugar e no formato da recusa dos monstros. Textos: "Você não pode dormir agora: está sendo observado" (sempre o primeiro) e "...: tem alguém lá fora".
+
+- **Verdade:** a criatura existe a até 48 blocos, o encalço está vindo, ou ele a viu de verdade (`criaturaFoiVista`, que agora guarda `e.criaturaVistaEm`) nos últimos 120 s.
+- **Mentira:** fase 4, depois de pelo menos uma verdade vista (`cama_recusas` na Memoria), numa noite em dez (hash do UUID e do dia).
+- **A segunda tentativa na mesma noite sempre deixa** (`e.camaRecusouDia`). Uma recusa por noite, no máximo.
+- Só de noite, mundo normal, fora de criativo e espectador, fase 2 em diante, depois do primeiro contato, fora do Avesso. Não gasta atenção (resposta ao clique); registra família CABECA. Com criatura de comando recusa (o teste usa), mas não conta para destrancar a mentira nem registra família.
+- Linhas `CAMA recusou motivo= porque= texto= deFora= fase= forcado=` e `CAMA deixou segunda=sim`; seção "A casa e a cama" no analisador.
+
+**Testes:** `TestesDaCama` (dz −13100 e −13200): as noites contadas uma a uma, duas vezes na mesma noite contando uma, o empate, a casa quebrada, o mundo antigo, a cama de fora; a recusa com a criatura perto, a segunda que deixa, fase 1, sem ninguém. `CamaTest` (JUnit, 5 casos): a escolha, a vaga nova, o motivo caso por caso, a frequência da mentira (perto de uma em dez em mil noites), o texto.
+
+**Não verificado:** a recusa no evento de verdade, de noite (o mundo de teste não tem noite própria; o teste pergunta direto); a frase na tela (nenhuma foto); em criativo (o jogador de mentira não troca de modo no meio do teste). Ninguém sabe se assusta ou se parece defeito: a pergunta do roteiro é essa. Se parecer defeito, o caminho é uma página do diário depois da primeira recusa vivida (`Ensino.pedirUmaVez`), não tirar a recusa.

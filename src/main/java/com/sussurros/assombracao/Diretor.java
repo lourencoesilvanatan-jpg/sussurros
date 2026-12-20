@@ -194,7 +194,7 @@ public final class Diretor {
 				BlockPos clicado = hitResult.getBlockPos();
 				BlockState bloco = nivel.getBlockState(clicado);
 				if (bloco.getBlock() instanceof BedBlock) {
-					registrarCasa(jogador, clicado);
+					registrarCasa(jogador, nivel, clicado);
 				} else if (bloco.getBlock() instanceof DoorBlock && !bloco.is(Blocks.IRON_DOOR)) {
 					registrarPorta(jogador, nivel, clicado); // v0.4.2: a porta mais usada vira âncora
 					avisarCacador(estado(jogador), Vec3.atCenterOf(clicado), "PORTA");
@@ -212,6 +212,8 @@ public final class Diretor {
 		});
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> aoSair(handler.getPlayer()));
+
+		CamaQueRecusa.registrar();
 
 		EntitySleepEvents.START_SLEEPING.register((entity, sleepingPos) -> {
 			if (entity instanceof ServerPlayer jogador) {
@@ -3754,33 +3756,17 @@ public final class Diretor {
 				&& Math.abs(m.get(Memoria.CAMA_Z) - pos.getZ()) <= 4;
 	}
 
-	/** Cama clicada: vira a "casa". Só dormir conta para o "você sempre dorme aqui". */
-	private static void registrarCasa(ServerPlayer p, BlockPos pos) {
-		Memoria m = Memoria.de(p);
-		if (mesmaCama(m, pos)) {
-			return;
-		}
-		m.set(Memoria.CAMA_VEZES, 0);
-		m.set(Memoria.TEM_CAMA, 1);
-		m.set(Memoria.CAMA_X, pos.getX());
-		m.set(Memoria.CAMA_Y, pos.getY());
-		m.set(Memoria.CAMA_Z, pos.getZ());
-		m.salvar();
-		Depuracao.log(p, p.level().getGameTime() / 20, "casa: cama em " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+	/**
+	 * Cama clicada. Desde a alpha45 só vira a "casa" se ele ainda não tem uma, ou se a dele não existe mais: a casa
+	 * é a cama em que ele mais dorme (ver Casa).
+	 */
+	private static void registrarCasa(ServerPlayer p, ServerLevel level, BlockPos pos) {
+		Casa.clicou(p, level, pos);
 	}
 
+	/** Deitou: conta a noite naquela cama (ver Casa). Só dormir conta para o "você sempre dorme aqui". */
 	private static void aoDormir(ServerPlayer p, BlockPos pos) {
-		Memoria m = Memoria.de(p);
-		if (mesmaCama(m, pos)) {
-			m.add(Memoria.CAMA_VEZES, 1);
-		} else {
-			m.set(Memoria.CAMA_VEZES, 1);
-		}
-		m.set(Memoria.TEM_CAMA, 1);
-		m.set(Memoria.CAMA_X, pos.getX());
-		m.set(Memoria.CAMA_Y, pos.getY());
-		m.set(Memoria.CAMA_Z, pos.getZ());
-		m.salvar();
+		Casa.dormiu(p, pos);
 	}
 
 	private static void aoAcordar(ServerPlayer p, BlockPos pos) {
@@ -3864,7 +3850,8 @@ public final class Diretor {
 			int apagadas = rnd.nextBoolean()
 					? ApoioCaca.apagarLuzPerto(level, p, pos, 6, 20 * (60 + rnd.nextInt(61)), 1 + rnd.nextInt(3))
 					: 0;
-			if (m.get(Memoria.CAMA_VEZES) >= 4) {
+			// Desde a alpha45 a casa não muda ao deitar: numa cama de fora, o "você sempre dorme aqui" seria mentira.
+			if (m.get(Memoria.CAMA_VEZES) >= 4 && mesmaCama(m, pos)) {
 				p.sendOverlayMessage(Component.translatable("message.sussurros.acordar.mesma_cama", p.getName())
 						.withStyle(s -> s.withColor(0x7A1010).withItalic(true)));
 			} else if (apagadas > 0 || rnd.nextBoolean()) {
@@ -4111,6 +4098,7 @@ public final class Diretor {
 		}
 		EstadoJogador e = estado(p);
 		long seg = p.level().getGameTime() / 20;
+		e.criaturaVistaEm = seg;
 		e.pressao += 12;
 		if (criatura.getOrigem() == HospedeEntity.Origem.DIRETOR) {
 			somarObsessao(e, 5);

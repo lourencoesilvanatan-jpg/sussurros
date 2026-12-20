@@ -788,6 +788,34 @@ def analisar(linhas, jogador, caminho):
         out.append('Nenhum nesta sessão (da fase 2 em diante; no máximo um por dia do jogo, e o primeiro dia é certo).')
     out.append('')
 
+    # ----- a casa e a cama que recusa (0.9.0-alpha45) -----
+    out.append('## A casa e a cama')
+    out.append('')
+    dormidas = [(t, m.group(1)) for t, m in
+                ((t, re.match(r'^CASA dormiu .*deFora=(\S+)', texto)) for t, texto in linhas) if m]
+    mudancas = [(t, m.group(1), m.group(2), m.group(3)) for t, m in
+                ((t, re.match(r'^CASA mudou motivo=(\S+) de=(\S+) para=(\S+)', texto)) for t, texto in linhas) if m]
+    recusas = [(t, m.group(1), m.group(2), m.group(3), m.group(4)) for t, m in
+               ((t, re.match(r'^CAMA recusou motivo=(\S+) porque=(\S+) texto=\S+ deFora=(\S+) fase=\S+ forcado=(\S+)', texto))
+                for t, texto in linhas) if m]
+    deixou = sum(1 for _, texto in linhas if texto.startswith('CAMA deixou'))
+    if dormidas or mudancas or recusas:
+        out.append('Deitou: %d vez(es), %d delas numa cama de fora. A casa mudou: %d vez(es)%s.' % (
+            len(dormidas), sum(1 for d in dormidas if d[1] == 'sim'), len(mudancas),
+            (' (' + ', '.join('%s %s' % (hms(t), motivo) for t, motivo, _, _ in mudancas) + ')') if mudancas else ''))
+        out.append('A cama recusou: %d vez(es) (verdade %d, mentira %d, de teste %d); ele tentou de novo e dormiu: %d.' % (
+            len(recusas), sum(1 for r in recusas if r[1] == 'VERDADE'), sum(1 for r in recusas if r[1] == 'MENTIRA'),
+            sum(1 for r in recusas if r[4] == 'sim'), deixou))
+        if recusas:
+            out.append('')
+            out.append('| quando | motivo | porque | cama de fora |')
+            out.append('|---|---|---|---|')
+            for t, motivo, porque, fora, forcado in recusas:
+                out.append('| %s%s | %s | %s | %s |' % (hms(t), ' (teste)' if forcado == 'sim' else '', motivo, porque, fora))
+    else:
+        out.append('Nada nesta sessão (a cama só recusa de noite, da fase 2 em diante, com ele por perto).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')
