@@ -71,6 +71,11 @@ public final class Ocupado {
 	static final float CHANCE_DIA = 0.6F;
 	/** Segundos até tentar de novo quando ninguém viu. */
 	static final int ESPERA_SEM_VER = 240;
+	/**
+	 * Segundos até tentar de novo quando não coube (0.9.0-alpha44). Na sessão de 19/12/2026 o campo, numa floresta,
+	 * procurou lugar a cada segundo por 39 segundos seguidos: nada no jogo, mas o log cheio e a procura à toa.
+	 */
+	static final int ESPERA_SEM_LUGAR = 20;
 
 	// A porta
 	/** A até quantos blocos (no plano) da cama fica a porta da casa. */
@@ -291,6 +296,9 @@ public final class Ocupado {
 					"dist=%.0f porta=%s escondido=%s", d, pos(porta), escondido ? "sim" : "nao"));
 			return true;
 		}
+		if (!forcado) {
+			e.ocupadoProximo = Math.max(e.ocupadoProximo, seg + ESPERA_SEM_LUGAR);
+		}
 		Depuracao.log(p, seg, "OCUPADO porta sem_lugar porta=" + pos(porta));
 		return false;
 	}
@@ -393,6 +401,9 @@ public final class Ocupado {
 			iniciar(p, e, Tipo.CAMPO, id, h, tick + 20 * 45, forcado, seg, String.format(Locale.ROOT,
 					"dist=%.0f de=%s para=%s", Math.sqrt(p.distanceToSqr(Vec3.atCenterOf(chaoIni))), pos(chaoIni), pos(chaoFim)));
 			return true;
+		}
+		if (!forcado) {
+			e.ocupadoProximo = Math.max(e.ocupadoProximo, seg + ESPERA_SEM_LUGAR);
 		}
 		Depuracao.log(p, seg, "OCUPADO campo sem_lugar");
 		return false;
@@ -588,6 +599,22 @@ public final class Ocupado {
 		return porta(level, p, e, level.getGameTime() / 20, level.getGameTime(), true);
 	}
 
+	/**
+	 * A porta como o Diretor tentaria (não forçada), só para o teste da falta de lugar: o pedido forçado não mexe na
+	 * espera (comando não conta para a agenda). Use só onde não cabe ninguém: se couber, conta como do Diretor.
+	 */
+	public static boolean portaComoODiretorParaTeste(ServerPlayer p) {
+		ServerLevel level = p.level();
+		EstadoJogador e = Diretor.estado(p);
+		BlockPos cama = camaDe(p);
+		if (cama == null || e.ocupadoTipo != null) {
+			return false;
+		}
+		e.ocupadoPorta = portaDaCasa(level, cama);
+		e.ocupadoPortaEm = level.getGameTime() / 20;
+		return porta(level, p, e, level.getGameTime() / 20, level.getGameTime(), false);
+	}
+
 	/** A criatura atravessando o campo, agora. Não conta para a memória. */
 	public static boolean campoParaTeste(ServerPlayer p) {
 		ServerLevel level = p.level();
@@ -610,6 +637,11 @@ public final class Ocupado {
 	/** O que está em curso, ou null. */
 	public static @Nullable Tipo emCursoParaTeste(ServerPlayer p) {
 		return Diretor.estado(p).ocupadoTipo;
+	}
+
+	/** Quantos segundos faltam para ele poder tentar de novo (0: já pode). */
+	public static long esperaParaTeste(ServerPlayer p) {
+		return Math.max(0, Diretor.estado(p).ocupadoProximo - p.level().getGameTime() / 20);
 	}
 
 	/** Como terminou o último. */
