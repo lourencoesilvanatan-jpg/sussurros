@@ -214,12 +214,14 @@ public final class Diretor {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> aoSair(handler.getPlayer()));
 
 		CamaQueRecusa.registrar();
+		DormirFora.registrar();
 
 		EntitySleepEvents.START_SLEEPING.register((entity, sleepingPos) -> {
 			if (entity instanceof ServerPlayer jogador) {
 				aoDormir(jogador, sleepingPos);
 				Conferir.aoDeitar(jogador);
 				Avesso.aoDeitar(jogador);
+				DormirFora.aoDeitar(jogador, sleepingPos);
 			}
 		});
 
@@ -3780,6 +3782,7 @@ public final class Diretor {
 		}
 		int fase = m.get(Memoria.FASE);
 		RandomSource rnd = level.getRandom();
+		DormirFora.aoAcordar(level, p, m, pos);
 
 		// Dormir de verdade com uma vela acesa tira a marca da captura. Sair da cama no meio não conta.
 		Captura.tentarCurar(p, m, p.isSleepingLongEnough());
@@ -3814,7 +3817,8 @@ public final class Diretor {
 		}
 
 		// 0.9: quem dormiu a noite inteira pulou a hora da oferenda; ele passou pela tigela enquanto isso.
-		if (p.isSleepingLongEnough()) {
+		// (Ainda de noite: a noite não passou para ele, ver DormirFora. Ninguém passou pela tigela.)
+		if (p.isSleepingLongEnough() && !ehNoite(level)) {
 			Oferenda.aoAcordar(level, p, m, estado(p), fase, level.getGameTime());
 			Erguidos.aoAcordar(level, p, m, estado(p), fase);
 			AlguemEsteveAqui.aoAcordar(level, p, m, estado(p), fase);

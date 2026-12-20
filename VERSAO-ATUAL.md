@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha46
+
+Mais uma das ideias que você deu em 20/12: outros lugares são piores que a casa. Nada morre, nada do que você construiu muda, e o sono nunca fica preso.
+
 ## 0.9.0-alpha45
 
 As duas primeiras das ideias que você deu em 20/12. A sua casa passa a ser a cama em que você mais dorme, e entrou a ideia da cama que você mesmo descreveu. Nada morre e nada do que você construiu muda.
