@@ -2631,3 +2631,24 @@ Parados sem IA até ele chegar a oito blocos (o de dentro, a quatro), ou dez min
 **Testes:** `TestesDosBichos` (dz −13500 e −13600): sem cerca nada acontece; com cerca, do lado da cama, parados, soltos quando ele chega, depois em fila dentro da cerca; e numa casinha com porta, uma delas dentro, longe da cama e da porta, fora de qualquer bloco, e a casa igual bloco por bloco. `BichosTest` (JUnit, 3 casos).
 
 **Não verificado:** os domados encarando (sem teste: o olhar não sobra em nada que o teste leia); bicho parado que fica salvo ao fechar o mundo (o `ENTITY_LOAD` solta; sem teste); como fica de manhã na tela. Se o dono achar defeito (vaca "travada"), o caminho é soltar mais cedo, não tirar.
+
+## O espelho (0.9.0-alpha48, 20/12/2026)
+
+O primeiro item da proposta 4.7 de `pesquisa/2026-12-20-cama-bichos-trapaca-e-o-outro-lado.md` ("o nosso mundo só que espelhado", do dono, 15/12). Ele acorda do outro lado no mesmo bloco, e a casa é a dele, com leste e oeste trocados: a porta que ficava à direita da cama fica à esquerda, a escada sobe para o outro lado. Norte e sul não mudam, e o que está na linha dele fica no lugar: são esses os pontos fixos que deixam reconhecer a casa e ver que ela está errada.
+
+| visita | a cópia |
+|---|---|
+| 1 | a casa como ela é (apagada e vazia, como sempre) |
+| 2 | espelhada, sempre |
+| 3 | a fatia repetida, sem espelho (o erro dela continua sozinho) |
+| 4 em diante | metade espelhada (hash do UUID e da visita), com os erros de sempre |
+
+Como: cada bloco da cópia em `pos` vem de `(2·âncora.x − pos.x, y, z)` e é virado por `Mirror.FRONT_BACK`, que já troca a direção, a dobradiça e o lado do baú duplo. As paredes que somem da segunda visita em diante são contadas do lado de lá também. O que foi levado de um baú aparece em cima da cópia espelhada do baú (`Levado.naCopia`). Linha `AVESSO espelho visita=`. Só nas visitas pelo sono: na virada do Véu ele não está na âncora.
+
+**Referências:** a casa que é a mesma e está errada é o *P.T.* e o *Layers of Fear* ([Game Developer sobre P.T.](https://gamedeveloper.com/design/p-t-silent-hills-teaser-game-analysis), [Game Developer sobre Layers of Fear](https://gamedeveloper.com/audio/terrifying-players-with-unstable-level-design-in-i-layers-of-fear-i-)); o corredor espelhado em que um dos dois está sempre errado ([Mirror Backrooms](https://discord.com/game/hide-your-cash-1565578232676229190)); e um módulo de mesa com o mundo do espelho, em que o próprio leitor notou que esquerda e direita trocadas confundem ([itch.io](https://itch.io/post/12975045)). A lição tirada: o que fica igual (a cama, o eixo, norte e sul) é o que faz o resto parecer errado em vez de só outro lugar. Placa: a cópia não leva o texto (não copia o conteúdo dos blocos), então não há letra ao contrário.
+
+**Ficou para as próximas:** a casa que cresce, os bichos de lá, a criatura ativa lá, o macabro, as regras de lá e a caçada lá (itens 2 a 7 da proposta). A cama de fora copiada para longe de casa também (era a sobra da alpha46).
+
+**Testes:** `TestesDoAvesso.oEspelhoTrocaLesteEOeste` (dz −13700: porta, dobradiça, escada, a linha da âncora, norte e sul); `AvessoTest` (quando espelha, e a conta) e `LevadoTest` (o baú do outro lado da âncora, conferido contra a conta da cópia, da visita 2 à 6).
+
+**Não verificado:** a visita espelhada inteira (o servidor de teste não carrega a dimensão; o teste de cliente passa pela segunda visita, agora espelhada, mas não confere bloco); se ele acorda virado para uma parede onde antes havia passagem (o lugar dele é o mesmo, a vista não); se dá para se achar ou só confunde.

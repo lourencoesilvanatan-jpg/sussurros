@@ -79,4 +79,29 @@ class AvessoTest {
 		assertFalse(Avesso.saiuDaCasa(Avesso.VIRADA_SAIDA_APOS - 1, true), "nos dois primeiros segundos não conta");
 		assertFalse(Avesso.saiuDaCasa(1000, false), "debaixo de teto ele continua lá dentro");
 	}
+
+	/** O espelho (0.9.0-alpha48): a segunda visita sempre, a terceira nunca, da quarta em diante uma parte. */
+	@Test
+	void quandoACasaVemEspelhada() {
+		int espelhadas = 0;
+		for (int i = 0; i < 200; i++) {
+			java.util.UUID id = new java.util.UUID(i * 7919L, i * 104729L + 1);
+			assertFalse(Avesso.espelhada(id, 1), "a primeira é a casa como ela é");
+			assertTrue(Avesso.espelhada(id, 2), "a segunda é sempre espelhada");
+			assertFalse(Avesso.espelhada(id, 3), "a terceira tem o seu próprio erro");
+			assertEquals(Avesso.espelhada(id, 5), Avesso.espelhada(id, 5), "a mesma visita decide igual");
+			for (int v = 4; v <= 8; v++) {
+				espelhadas += Avesso.espelhada(id, v) ? 1 : 0;
+			}
+		}
+		assertTrue(espelhadas > 300 && espelhadas < 700, "da quarta em diante, perto de metade: " + espelhadas);
+	}
+
+	@Test
+	void oEspelhoGiraEmVoltaDaAncora() {
+		net.minecraft.core.BlockPos a = new net.minecraft.core.BlockPos(100, 64, -40);
+		assertEquals(new net.minecraft.core.BlockPos(97, 65, -38), Avesso.origem(a.offset(3, 1, 2), a, 2, true));
+		assertEquals(a.offset(0, 2, 5), Avesso.origem(a.offset(0, 2, 5), a, 2, true), "na linha da âncora, o mesmo lugar");
+		assertEquals(a.offset(3, 0, 0), Avesso.origem(a.offset(3, 0, 0), a, 2, false), "sem espelho, nada muda");
+	}
 }

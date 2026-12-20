@@ -344,7 +344,8 @@ public final class Avesso {
 		m.set(VOLTA_Z, ancora.getZ());
 		m.salvar();
 
-		int erros = copiar(mundo, avesso, ancora, visita, sorte);
+		boolean espelho = espelhada(p.getUUID(), visita);
+		int erros = copiar(mundo, avesso, ancora, visita, sorte, espelho);
 
 		long tick = mundo.getGameTime();
 		e.avessoAncora = ancora;
@@ -354,10 +355,13 @@ public final class Avesso {
 		e.avessoVulto = false;
 		e.avessoVem = false;
 		e.avessoTeste = teste;
-		e.levadoPosto = Levado.mostrar(avesso, p, ancora, visita, RAIO);
+		e.levadoPosto = Levado.mostrar(avesso, p, ancora, visita, RAIO, espelho);
 		p.teleportTo(avesso, p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot(), p.getXRot(), false);
 		p.fallDistance = 0;
 		sentir(p, e, 0.0F);
+		if (espelho) {
+			Depuracao.log(p, tick / 20, "AVESSO espelho visita=" + visita);
+		}
 		if (esperaParaAbrir <= 0) {
 			Rede.efeito(p, PacoteEfeito.Tipo.ACORDAR, 60, 1.0F);
 		} else {
@@ -377,6 +381,34 @@ public final class Avesso {
 	 * houver lá (inclusive o que sobrou da visita anterior). Devolve quantos blocos "errados" a visita ganhou.
 	 */
 	static int copiar(ServerLevel mundo, ServerLevel avesso, BlockPos ancora, int visita, RandomSource sorte) {
+		return copiar(mundo, avesso, ancora, visita, sorte, false);
+	}
+
+	/**
+	 * O espelho (0.9.0-alpha48, do 15/12 e da proposta 4.7 de 20/12): a cópia com leste e oeste trocados em volta da
+	 * âncora. Ele acorda no mesmo lugar (a âncora é o eixo), e a casa é a dele, com a porta do lado errado. A segunda
+	 * visita pelo sono é sempre espelhada; a terceira nunca (ela tem o seu erro, a fatia repetida); da quarta em diante,
+	 * metade (hash do UUID e da visita, sem gerador). Só
+	 * nas visitas pelo sono: na virada do Véu ele não está na âncora, e no espelho o lugar dele seria outro (podia ser
+	 * dentro de uma parede).
+	 */
+	public static boolean espelhada(java.util.UUID id, int visita) {
+		return visita == 2 || (visita >= 4 && Relance.sorteioDaNoite(id, visita * 97 + 3) < 0.5F);
+	}
+
+	/** De onde vem o bloco da cópia em `pos`: o espelho (se houver) e depois a fatia repetida da terceira visita. */
+	public static BlockPos origem(BlockPos pos, BlockPos ancora, int visita, boolean espelho) {
+		BlockPos p = espelho ? new BlockPos(2 * ancora.getX() - pos.getX(), pos.getY(), pos.getZ()) : pos;
+		return fonte(p, ancora, visita);
+	}
+
+	/** O bloco que a cópia põe em `pos`. */
+	public static BlockState copiaDe(ServerLevel mundo, BlockPos pos, BlockPos ancora, int visita, boolean espelho) {
+		BlockState s = apagado(mundo.getBlockState(origem(pos, ancora, visita, espelho)));
+		return espelho ? s.mirror(net.minecraft.world.level.block.Mirror.FRONT_BACK) : s;
+	}
+
+	static int copiar(ServerLevel mundo, ServerLevel avesso, BlockPos ancora, int visita, RandomSource sorte, boolean espelho) {
 		BlockPos de = ancora.offset(-RAIO, -ABAIXO, -RAIO);
 		BlockPos ate = ancora.offset(RAIO, ACIMA, RAIO);
 		// Gera os chunks de lá antes de escrever neles.
@@ -394,13 +426,14 @@ public final class Avesso {
 		int minY = Math.max(mundo.getMinY(), de.getY());
 		int maxY = Math.min(mundo.getMaxY() - 1, ate.getY());
 		for (BlockPos pos : BlockPos.betweenClosed(de.getX(), minY, de.getZ(), ate.getX(), maxY, ate.getZ())) {
-			BlockState copia = apagado(mundo.getBlockState(fonte(pos, ancora, visita)));
+			BlockState copia = copiaDe(mundo, pos, ancora, visita, espelho);
 			if (!avesso.getBlockState(pos).equals(copia)) {
 				avesso.setBlock(pos, copia, sinal);
 			}
 			// Parede: bloco cheio, feito por gente (não é o chão do mundo), com ar de um lado.
+			BlockPos de0 = origem(pos, ancora, visita, espelho);
 			if (visita >= 2 && copia.isSolidRender() && pos.getY() >= ancora.getY() && pos.getY() <= ancora.getY() + 2
-					&& mundo.getBlockState(pos.north()).isAir() != mundo.getBlockState(pos.south()).isAir()) {
+					&& mundo.getBlockState(de0.north()).isAir() != mundo.getBlockState(de0.south()).isAir()) {
 				paredes.add(pos.immutable());
 			}
 		}
@@ -588,7 +621,7 @@ public final class Avesso {
 		e.avessoVem = false;
 		e.avessoTeste = teste;
 		e.avessoVirada = true;
-		e.levadoPosto = Levado.mostrar(avesso, p, ancora, visita, RAIO);
+		e.levadoPosto = Levado.mostrar(avesso, p, ancora, visita, RAIO, false);
 		p.teleportTo(avesso, p.getX(), p.getY(), p.getZ(), Set.of(), p.getYRot(), p.getXRot(), false);
 		p.fallDistance = 0;
 		sentir(p, e, 0.0F);

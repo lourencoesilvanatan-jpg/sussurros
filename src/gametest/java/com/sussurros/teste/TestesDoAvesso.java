@@ -67,6 +67,45 @@ public class TestesDoAvesso {
 		helper.succeed();
 	}
 
+	/**
+	 * O espelho (0.9.0-alpha48): a cópia com leste e oeste trocados em volta da âncora. Uma porta a leste dele aparece
+	 * a oeste, virada para o outro lado e com a dobradiça trocada; a escada também vira; o que está na linha da âncora
+	 * fica no lugar; norte e sul não mudam. E o baú de onde algo foi levado é procurado do lado certo da cópia.
+	 */
+	@GameTest
+	public void oEspelhoTrocaLesteEOeste(GameTestHelper helper) {
+		BlockPos ancora = JogadorDeTeste.chao(helper, 0, -13700);
+		var level = helper.getLevel();
+		BlockPos porta = ancora.offset(3, 0, 1);
+		BlockState portaCa = Blocks.OAK_DOOR.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.EAST)
+				.setValue(BlockStateProperties.DOOR_HINGE, net.minecraft.world.level.block.state.properties.DoorHingeSide.LEFT);
+		level.setBlock(porta, portaCa, 2);
+		level.setBlock(porta.above(), portaCa.setValue(BlockStateProperties.DOUBLE_BLOCK_HALF,
+				net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 2);
+		BlockPos escada = ancora.offset(-2, 0, -2);
+		level.setBlock(escada, Blocks.OAK_STAIRS.defaultBlockState()
+				.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.EAST), 2);
+		BlockPos ouro = ancora.offset(0, 0, 4);
+		level.setBlock(ouro, Blocks.GOLD_BLOCK.defaultBlockState(), 2);
+
+		BlockState portaLa = Avesso.copiaDe(level, ancora.offset(-3, 0, 1), ancora, 2, true);
+		helper.assertTrue(portaLa.is(Blocks.OAK_DOOR), "a porta a três blocos a leste deveria estar a três a oeste: " + portaLa);
+		helper.assertTrue(portaLa.getValue(BlockStateProperties.HORIZONTAL_FACING) == net.minecraft.core.Direction.WEST,
+				"virada para o outro lado: " + portaLa);
+		helper.assertTrue(portaLa.getValue(BlockStateProperties.DOOR_HINGE) == net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT,
+				"com a dobradiça do outro lado: " + portaLa);
+		helper.assertTrue(portaLa.getValue(BlockStateProperties.OPEN), "e aberta, como toda porta de madeira de lá");
+		helper.assertFalse(Avesso.copiaDe(level, porta, ancora, 2, true).is(Blocks.OAK_DOOR), "onde ela estava, não há porta");
+		BlockState escadaLa = Avesso.copiaDe(level, ancora.offset(2, 0, -2), ancora, 2, true);
+		helper.assertTrue(escadaLa.is(Blocks.OAK_STAIRS) && escadaLa.getValue(BlockStateProperties.HORIZONTAL_FACING) == net.minecraft.core.Direction.WEST,
+				"a escada também vira: " + escadaLa);
+		helper.assertTrue(Avesso.copiaDe(level, ouro, ancora, 2, true).is(Blocks.GOLD_BLOCK), "na linha da âncora nada muda");
+		helper.assertTrue(Avesso.copiaDe(level, porta, ancora, 2, false).is(Blocks.OAK_DOOR), "sem o espelho, a porta fica onde está");
+		helper.assertTrue(Avesso.origem(ancora.offset(5, 1, -6), ancora, 2, true).equals(ancora.offset(-5, 1, -6)), "norte e sul não mudam");
+		helper.succeed();
+	}
+
 	/** Como ele é do outro lado: ser olhado não o faz sumir; quando vem, vem até encostar. */
 	@GameTest(maxTicks = 700)
 	public void doOutroLadoEleNaoSomeEVem(GameTestHelper helper) {

@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha48
+
+A primeira parte do outro lado maior, uma das ideias de 15/12 e 20/12. Só muda o que você vê lá; nada do que é seu muda.
+
 ## 0.9.0-alpha47
 
 Mais uma das ideias que você deu em 20/12, a dos bichos estranhos, do jeito que você deixou. Nada morre e nada do que você construiu muda.
