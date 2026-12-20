@@ -45,6 +45,8 @@
   "message.sussurros.dir.esquerda": "à esquerda",
   "message.sussurros.acordar.mesma_cama": "Você sempre dorme aqui, %s. Eu gosto de ver.",
   "message.sussurros.acordar.observado": "Você acorda com a sensação de que alguém esteve olhando.",
+  "message.sussurros.cama.recusa.0": "Você não pode dormir agora: está sendo observado",
+  "message.sussurros.cama.recusa.1": "Você não pode dormir agora: tem alguém lá fora",
   "message.sussurros.visto": "...você me viu, %s. eu vi você também...",
   "subtitles.sussurros.pano": "Algo se mexe",
   "subtitles.sussurros.respiracao": "Respiração",
