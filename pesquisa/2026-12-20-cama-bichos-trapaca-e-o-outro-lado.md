@@ -162,10 +162,12 @@ Agora que ele foi uma vez, o trilho do `o-outro-lado-a-serio.md` pode andar. Em 
 
 ## 8. O que precisa do dono
 
-1. **Trapaça.** Quando você usa `/gamemode` ou `/time` para testar alguma coisa, isso deveria contar? Proposta: conta, mas a escada começa por "nada acontece", e um arquivo de configuração desliga.
-2. **A cama que recusa.** Ela pode impedir de dormir de verdade (sempre deixando na segunda tentativa), ou deve só mostrar a frase e deixar dormir?
-3. **Os bichos do seu cercado.** O mod pode mudar eles de lugar **dentro** do cercado (nunca soltar, nunca ferir), e, raramente, pôr um dentro de casa?
-4. **A casa.** Hoje qualquer cama em que você clica vira a casa. Pode passar a ser a cama em que você dorme mais?
+Respondidas pelo dono em 20/12/2026, todas na opção proposta:
+
+1. **Trapaça.** `/gamemode` e `/time` usados para testar contam? **Contam, com a escada começando por "nada acontece", e um arquivo de configuração desliga.**
+2. **A cama que recusa.** Impede de verdade ou só mostra a frase? **Impede de verdade na primeira tentativa, e sempre deixa dormir na segunda.**
+3. **Os bichos do cercado.** Mudar de lugar dentro do cercado e, raramente, pôr um dentro de casa? **Pode as duas coisas** (nunca soltar, nunca ferir, sempre com saída).
+4. **A casa.** Passar a ser a cama em que ele dorme mais noites? **Pode.**
 
 ## Fontes
 
