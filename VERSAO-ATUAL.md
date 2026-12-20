@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha49
+
+A última das ideias de 20/12: mudar de modo de jogo, pular a hora ou se teletransportar passa a contar para o mod, começando sem acontecer nada. Para desligar, `config/sussurros-trapaca.properties` com `ligada=false`.
+
 ## 0.9.0-alpha48
 
 A primeira parte do outro lado maior, uma das ideias de 15/12 e 20/12. Só muda o que você vê lá; nada do que é seu muda.

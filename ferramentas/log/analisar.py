@@ -863,6 +863,26 @@ def analisar(linhas, jogador, caminho):
         out.append('Nada nesta sessão (de manhã, em casa, da fase 2 em diante, com um cercado fechado perto da cama).')
     out.append('')
 
+    # ----- a trapaça (0.9.0-alpha49) -----
+    out.append('## A trapaça')
+    out.append('')
+    notas = [re.match(r'^TRAPACA nota=(\S+) conta=(\d+) sobe=(\S+)', texto) for _, texto in linhas]
+    notas = [m for m in notas if m]
+    outras = collections.Counter(texto.split()[1] for _, texto in linhas
+                                 if texto.startswith('TRAPACA ') and not texto.startswith('TRAPACA nota='))
+    if notas or outras:
+        tipos = collections.Counter(m.group(1) for m in notas)
+        out.append('Notas: %s (subiram a escada: %d; conta no fim: %s). Respostas: %s.' % (
+            ', '.join('%s %d' % (k, v) for k, v in sorted(tipos.items())),
+            sum(1 for m in notas if m.group(3) == 'sim'), notas[-1].group(2) if notas else '-',
+            ', '.join('%s %d' % (k, v) for k, v in sorted(outras.items())) or 'nenhuma'))
+        if tipos.get('LUGAR', 0):
+            out.append('')
+            out.append('Confira as notas LUGAR contra o `run/command_history.txt`: uma volta da morte de longe não deveria contar.')
+    else:
+        out.append('Nada nesta sessão.')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')

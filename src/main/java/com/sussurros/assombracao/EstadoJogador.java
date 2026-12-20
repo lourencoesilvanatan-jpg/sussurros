@@ -100,6 +100,21 @@ final class EstadoJogador {
 	net.minecraft.core.BlockPos foraCama; // a cama em que ele deitou com um degrau decidido, ou null
 	int foraNoiteDia = -1;
 
+	// --- A trapaça (0.9.0-alpha49): o que o observador viu, e o que espera para acontecer ---
+	int trapacaModo = -1;                 // -1 não visto; 0 sobrevivência/aventura; 1 criativo/espectador
+	net.minecraft.world.phys.Vec3 trapacaPos;
+	net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> trapacaDim;
+	int trapacaEntidade = -1;
+	int trapacaPendentes;                 // notas que ainda não foram para a Memoria (quem grava é o tick do Diretor)
+	String trapacaTipo = "-";
+	long trapacaUltimaNota = -1;          // segundo do mundo
+	net.minecraft.core.BlockPos trapacaLugar;   // onde ele trapaceou (degrau 2)
+	long trapacaLugarDesde = -1;
+	boolean trapacaNoite;                 // a noite foi pulada (degrau 3)
+	long trapacaCriativoDesde = -1;
+	boolean trapacaCriativoFeito;         // nesta ida ao criativo ele já apareceu (degrau 4)
+	boolean trapacaFraseDevida;           // degrau 5, na volta
+
 	// --- Cena "Ele voltou com você" (v0.4.2a) ---
 	enum CenaCasa {
 		NENHUMA, ESPERA, SOM_FORA, PORTA, ESPERA_DENTRO, PRESENCA, ESPREITANDO, SILENCIO

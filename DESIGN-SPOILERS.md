@@ -2652,3 +2652,25 @@ Como: cada bloco da cópia em `pos` vem de `(2·âncora.x − pos.x, y, z)` e é
 **Testes:** `TestesDoAvesso.oEspelhoTrocaLesteEOeste` (dz −13700: porta, dobradiça, escada, a linha da âncora, norte e sul); `AvessoTest` (quando espelha, e a conta) e `LevadoTest` (o baú do outro lado da âncora, conferido contra a conta da cópia, da visita 2 à 6).
 
 **Não verificado:** a visita espelhada inteira (o servidor de teste não carrega a dimensão; o teste de cliente passa pela segunda visita, agora espelhada, mas não confere bloco); se ele acorda virado para uma parede onde antes havia passagem (o lugar dele é o mesmo, a vista não); se dá para se achar ou só confunde.
+
+## A trapaça que ele nota (0.9.0-alpha49, 20/12/2026)
+
+A proposta 4.5 de `pesquisa/2026-12-20-cama-bichos-trapaca-e-o-outro-lado.md` ("uma mecânica quando jogadores utilizam de algum cheat, e vai escalonando", do dono, 20/12). Ele escolheu: conta, começa por "nada acontece", e um arquivo desliga.
+
+**O que conta** (`Trapaca.observar`, uma vez por segundo, pelos efeitos): virar criativo ou espectador depois de ter sido visto em sobrevivência (abrir um mundo já em criativo não conta); a hora do mundo saltar mais de mil ticks num segundo sem ninguém dormindo (`/time`); mais de cem blocos num segundo na mesma dimensão, sendo a mesma entidade e fora do criativo (`/tp`; portal, o outro lado e morrer não contam). Uma nota a cada cinco minutos sobe a escada; as outras só vão para o log.
+
+| conta | o que acontece |
+|---|---|
+| 1 | nada: `TRAPACA nota=` |
+| 2+ | de volta à sobrevivência, depois de 30 s, ela de pé no lugar onde ele trapaceou, virada para ele, fora da tela, de 12 a 48 blocos dele (OCUPADO: vista, dissolve); o lugar vale dez minutos |
+| 3+ | se a nota foi pular a noite, na noite seguinte o descanso da ameaça acaba (`TRAPACA noite_volta`): a noite que ele não viveu |
+| 4+ | voando no criativo (ou espectador), depois de 20 s, uma vez por ida: ela parada longe, atrás e um pouco de lado, virada para ele; 56 blocos, quatro a menos a cada nota, nunca menos de 24 |
+| 5+ | na volta à sobrevivência depois do degrau 4, uma vez na vida do mundo, na barra de ação: "Você voltou." |
+
+**Mudanças da proposta:** no criativo ela dissolve quando vista (a proposta queria que ficasse olhando): nenhum modo de hoje faz isso fora do outro lado sem IA nova, e o modo do outro lado vem até encostar. Fica para depois, se o dono achar fraco. A criatura não caçar no criativo já era verdade (a caçada não começa com ele assim).
+
+**Referências:** a frase dita uma vez é o *Undertale*, que lembra o que o jogador fez mesmo depois de ele voltar atrás ([RIT Reporter](https://reporter.rit.edu/5437/culture/undertale-and-permanent-consequences-in-video-games), [AV Club](https://avclub.com/undertale-dares-players-to-make-a-mistake-they-can-neve-1798287299)); o jogo que nota o que o jogador faz fora das regras e responde no próprio mundo é o *IMSCARED* ([Wikipedia](https://wikipedia.com/wiki/IMSCARED)) e as mentiras da quarta parede ([WhatCulture](https://whatculture.com/gaming/8-games-that-scare-you-with-lies?page=8), [Fiction Horizon](https://fictionhorizon.com/games-that-broke-the-fourth-wall-and-terrified-players/)). A escada que começa em nada é a resposta ao risco da seção 8: o dono testa com esses comandos.
+
+**Testes:** `TrapacaTest` (JUnit, 5 casos: o arquivo, a hora, o teleporte, uma nota a cada cinco minutos, a distância no criativo); `TestesDaTrapaca` (dz −13800: a conta sobe uma vez e não duas, e ela aparece no lugar). O observador fica desligado sempre que o mod de testes está carregado.
+
+**Não verificado:** o observador inteiro (só roda no jogo do dono); se morrer e voltar na cama troca de entidade na 26.2 (se não trocar, a volta da morte de longe contaria como teleporte: confira a primeira linha `TRAPACA nota=LUGAR` de uma sessão dele); o degrau 4 e a frase; se ele lê isso como castigo por testar. Se ler, o arquivo desliga, e o caminho é subir os números da escada, não tirar.
