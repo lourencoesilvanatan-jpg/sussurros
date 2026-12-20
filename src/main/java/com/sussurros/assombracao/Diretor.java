@@ -694,6 +694,7 @@ public final class Diretor {
 			return;
 		}
 		long seg = tick / 20;
+		Trapaca.observar(level);
 		for (ServerPlayer jogador : level.getPlayers(j -> !j.isSpectator())) {
 			try {
 				segundo(level, jogador, seg, tick);
@@ -730,6 +731,7 @@ public final class Diretor {
 			m.set(Memoria.AMEACA_LIBERADA_EM, (int) Math.min(Integer.MAX_VALUE, e.ameacaLiberadaEm));
 		}
 		soltarCriaturaParada(p, e, seg);
+		Trapaca.segundo(level, p, m, e, seg);
 		if (e.estadoDesde < 0) {
 			e.estadoDesde = seg;
 			e.duracaoEstado = sortearDuracao(EstadoDiretor.CALMO, rnd);
