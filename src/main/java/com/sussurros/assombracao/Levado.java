@@ -131,6 +131,12 @@ public final class Levado {
 		return visita >= 3 && bau.getX() + 1 > ancora.getX() + 2 ? bau.east() : bau;
 	}
 
+	/** O mesmo, com o espelho (0.9.0-alpha48): a cópia fica do outro lado da âncora, de leste para oeste. */
+	static BlockPos naCopia(BlockPos bau, BlockPos ancora, int visita, boolean espelho) {
+		BlockPos b = naCopia(bau, ancora, visita);
+		return espelho ? new BlockPos(2 * ancora.getX() - b.getX(), b.getY(), b.getZ()) : b;
+	}
+
 	// =====================================================================
 	// Os baús que ele abre
 	// =====================================================================
@@ -279,13 +285,13 @@ public final class Levado {
 	 * deitado em cima da cópia do baú. Devolve onde, ou null.
 	 */
 	@Nullable
-	static Vec3 mostrar(ServerLevel la, ServerPlayer p, BlockPos ancora, int visita, int raio) {
+	static Vec3 mostrar(ServerLevel la, ServerPlayer p, BlockPos ancora, int visita, int raio, boolean espelho) {
 		Memoria m = Memoria.de(p);
 		String id = esperando(m);
 		if (id == null) {
 			return null;
 		}
-		BlockPos bau = naCopia(new BlockPos(m.get(BAU_X), m.get(BAU_Y), m.get(BAU_Z)), ancora, visita);
+		BlockPos bau = naCopia(new BlockPos(m.get(BAU_X), m.get(BAU_Y), m.get(BAU_Z)), ancora, visita, espelho);
 		if (Math.abs(bau.getX() - ancora.getX()) > raio || Math.abs(bau.getZ() - ancora.getZ()) > raio) {
 			Depuracao.log(p, la.getGameTime() / 20, "LEVADO fora_da_copia item=" + id);
 			return null;
@@ -388,7 +394,7 @@ public final class Levado {
 	/** Para os testes de servidor: põe a coisa num mundo qualquer (o de cá, já que lá não carrega) e devolve onde. */
 	@Nullable
 	public static Vec3 mostrarParaTeste(ServerPlayer p, BlockPos ancora, int visita) {
-		return mostrar(p.level(), p, ancora, visita, 14);
+		return mostrar(p.level(), p, ancora, visita, 14, false);
 	}
 
 	public static boolean conferirAchadoParaTeste(ServerPlayer p, Vec3 v) {

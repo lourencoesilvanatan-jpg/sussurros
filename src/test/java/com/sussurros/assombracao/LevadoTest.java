@@ -44,4 +44,20 @@ class LevadoTest {
 		assertEquals(Avesso.fonte(new BlockPos(3, 64, 0), ancora, 3), new BlockPos(2, 64, 0));
 		assertEquals(new BlockPos(3, 64, 0), Levado.naCopia(new BlockPos(2, 64, 0), ancora, 3));
 	}
+
+	/** Com o espelho (0.9.0-alpha48), o baú é procurado do outro lado da âncora, e a cópia de lá vem dele. */
+	@Test
+	void comOEspelhoOBauFicaDoOutroLado() {
+		BlockPos ancora = new BlockPos(10, 64, 0);
+		BlockPos bau = new BlockPos(14, 64, 3);
+		assertEquals(new BlockPos(6, 64, 3), Levado.naCopia(bau, ancora, 2, true));
+		assertEquals(bau, Levado.naCopia(bau, ancora, 2, false));
+		for (int visita = 2; visita <= 6; visita++) {
+			for (int dx = -9; dx <= 9; dx++) {
+				BlockPos b = ancora.offset(dx, 0, 2);
+				assertEquals(b, Avesso.origem(Levado.naCopia(b, ancora, visita, true), ancora, visita, true),
+						"a cópia de lá, onde ele procura, vem do baú de cá (visita " + visita + ", dx " + dx + ")");
+			}
+		}
+	}
 }
