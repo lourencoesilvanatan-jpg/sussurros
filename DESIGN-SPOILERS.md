@@ -2607,3 +2607,27 @@ Não por comando (o forçado não conta), não em criativo, não antes do primei
 **Testes:** `TestesDeDormirFora` (dz −13300 e −13400): as noites fora contadas uma a uma, a escada subindo com a fase, o lugar de acordar seguro e a dois ou três blocos, outra cama não muda nada; ela ao pé da cama com ele de costas, fora da tela, uma de cada vez. `DormirForaTest` (JUnit, 4 casos): a escada caso por caso.
 
 **Não verificado:** o acordar de verdade (o teste pergunta direto ao mesmo código); a noite que não passa no servidor de verdade (o jogo de teste tem muitos jogadores e uma hora só; a regra "sozinho" está no JUnit); como ela aparece na tela ao virar; os passos (ninguém ouviu).
+
+## Os bichos que ficam estranhos (0.9.0-alpha47, 20/12/2026)
+
+A proposta 4.4 de `pesquisa/2026-12-20-cama-bichos-trapaca-e-o-outro-lado.md`, a ideia do dono ("animais e criaturas ficassem estranhos, às vezes encarando o jogador ou tomando padrões completamente diferentes"). O encarar o jogador já existia (a perturbação dos animais da Atmosfera). A resposta dele de 20/12: pode mudar os bichos de lugar no cercado e, raramente, pôr um dentro de casa, nunca soltar nem ferir.
+
+**O bicho que avisa de verdade.** Em `Diretor.criar` (toda aparição que não é de comando), os bichos domados dele a até 24 blocos e a menos de 48 do lugar param e olham para onde ela nasceu, por cinco segundos. Nunca sem nada. Sem som (o som do lobo mudou de forma na 26.2 e o olhar basta). É um sinal que dá para aprender: o gato encarando o escuro quer dizer alguma coisa.
+
+**O cercado** (`Bichos.aoAcordar`, de dentro do `Diretor.aoAcordar`). De manhã, em casa (`!Casa.deFora`), depois de uma noite inteira, da fase 2 em diante, nunca duas manhãs seguidas: a primeira manhã é certa, depois 30% (hash do UUID e do dia). O cercado é o mais perto da cama (bichos de criação a até 24 blocos dela), achado andando pelo chão a partir de um bicho: se vazar (mais de 300 lugares, ou mais de 16 blocos), não é cercado. Precisa de dois bichos ou mais.
+
+| fase | forma |
+|---|---|
+| 2 | todos do lado do cercado mais perto da cama, virados para ela |
+| 3 | em fila (a linha reta mais comprida do cercado), virados para a cama |
+| 4 | metade das manhãs: em fila, e um deles dentro da casa, no meio do cômodo, virado para a cama |
+
+Parados sem IA até ele chegar a oito blocos (o de dentro, a quatro), ou dez minutos. O de dentro: um lugar debaixo de teto, alcançado andando do lado da cama sem passar por porta, a três a cinco blocos e meio da cama, a mais de dois de uma porta, fora da tela; só se o cômodo tem porta (é por onde ele "entrou"). Depois de solto, anda pela casa até ele o levar para fora. Família `OBJETO`; não gasta atenção (ele só acha olhando). Linhas `CERCADO arrumou forma= n= lugares= dentro=`, `CERCADO sem_cercado`, `CERCADO solto motivo=`, `BICHO avisou n=`.
+
+**Mudanças da proposta:** os bichos viram para a cama dele, não para o lugar de onde a criatura vem (o `Rastro` dela não existe na maior parte do tempo, e a cama é o ponto que ele reconhece). O terceiro item (o bicho que o segue de longe e para quando olhado) ficou para depois: precisa de IA nova e só vale com ele sozinho.
+
+**Referências:** detalhes pequenos e inocentes que juntos fazem o lugar mais assustador ([Game8 sobre Animal Well](https://game8.co/articles/reviews/animal-well-review)); o estranho como "um pouco errado", com a perda de controle, no uncanny freudiano aplicado a jogos ([Brunel](https://bura.brunel.ac.uk/bitstream/2438/11467/1/Fulltext.pdf), [White Rose](https://etheses.whiterose.ac.uk/31625/1/DalesTaniaMScThesis.pdf)); o bicho comum que deixa de parecer comum ([PC Gamer sobre Reanimal](https://pcgamer.com/games/horror/thanks-to-tarsier-studios-new-horror-game-reanimal-ill-never-look-at-a-sheep-in-the-same-way-again)); a rotina de olhar o gado e achar o que está errado ([The Cattle](https://san-nie.itch.io/the-cattle)). Não achei nada sobre gado que encara: a forma (parados, arrumados, virados para a cama) é nossa, pelo princípio do comportamento contido.
+
+**Testes:** `TestesDosBichos` (dz −13500 e −13600): sem cerca nada acontece; com cerca, do lado da cama, parados, soltos quando ele chega, depois em fila dentro da cerca; e numa casinha com porta, uma delas dentro, longe da cama e da porta, fora de qualquer bloco, e a casa igual bloco por bloco. `BichosTest` (JUnit, 3 casos).
+
+**Não verificado:** os domados encarando (sem teste: o olhar não sobra em nada que o teste leia); bicho parado que fica salvo ao fechar o mundo (o `ENTITY_LOAD` solta; sem teste); como fica de manhã na tela. Se o dono achar defeito (vaca "travada"), o caminho é soltar mais cedo, não tirar.

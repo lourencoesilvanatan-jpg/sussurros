@@ -74,9 +74,18 @@ final class Atmosfera {
 	private Atmosfera() {
 	}
 
+	/** Um bicho para e olha para um ponto por um tempo (usado pelos bichos que avisam, ver Bichos). */
+	static void fazerOlhar(ServerLevel level, Animal a, ServerPlayer p, Vec3 ponto, int ticks) {
+		long tick = level.getGameTime();
+		OLHARES.add(new OlharAnimal(level.dimension(), a.getUUID(), p.getUUID(), ponto, null, tick, tick + ticks, false));
+	}
+
 	static void tickRapido(ServerLevel level, long tick) {
 		AlteracoesTemporarias.tick(level, tick);
 		Miragem.tick(level, tick);
+		if (tick % 5 == 0) {
+			Bichos.tick(level, tick);
+		}
 		if (OLHARES.isEmpty() || tick % 5 != 0) {
 			return;
 		}

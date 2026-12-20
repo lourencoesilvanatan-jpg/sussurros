@@ -273,6 +273,7 @@ public final class Diretor {
 		Caverna.inicializar();
 		Referente.inicializar();
 		Levado.inicializar();
+		Bichos.inicializar();
 
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			ESTADOS.clear();
@@ -3091,6 +3092,7 @@ public final class Diretor {
 		// Toda aparição é uma saída de corpo, venha de um evento, de uma cena ou de uma regra (ver Familias).
 		if (!pedido.ehTeste()) {
 			Familias.registrar(p, e, Familias.Familia.CORPO, "HOSPEDE_" + modo, level.getGameTime() / 20);
+			Bichos.avisar(level, p, chao); // os bichos dele olham para onde ele nasceu (0.9.0-alpha47)
 		}
 		// Ele nasce fora da tela, e na maioria das vezes o mundo emudece antes de o jogador virar e ver.
 		// O vulto distante é mais frequente e mais discreto: emudece na metade das vezes das outras aparições.
@@ -3822,6 +3824,7 @@ public final class Diretor {
 			Oferenda.aoAcordar(level, p, m, estado(p), fase, level.getGameTime());
 			Erguidos.aoAcordar(level, p, m, estado(p), fase);
 			AlguemEsteveAqui.aoAcordar(level, p, m, estado(p), fase);
+			Bichos.aoAcordar(level, p, m, pos);
 		}
 
 		// Ele deixou algo ao lado da cama enquanto você dormia.
