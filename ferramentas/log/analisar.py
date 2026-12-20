@@ -816,6 +816,35 @@ def analisar(linhas, jogador, caminho):
         out.append('Nada nesta sessão (a cama só recusa de noite, da fase 2 em diante, com ele por perto).')
     out.append('')
 
+    # ----- dormir fora (0.9.0-alpha46) -----
+    out.append('## Dormir fora')
+    out.append('')
+    degraus = collections.Counter(m.group(1) for m in (re.match(r'^FORA deitou degrau=(\S+)', texto) for _, texto in linhas) if m)
+    fora_eventos = collections.Counter()
+    for _, texto in linhas:
+        if texto.startswith('FORA acordou_fora sem_lugar'):
+            fora_eventos['acordou fora: sem lugar'] += 1
+        elif texto.startswith('FORA acordou_fora'):
+            fora_eventos['acordou fora'] += 1
+        elif texto.startswith('FORA pe_da_cama sem_lugar'):
+            fora_eventos['ao pé da cama: sem lugar'] += 1
+        elif texto.startswith('FORA pe_da_cama visto'):
+            fora_eventos['ao pé da cama: vista'] += 1
+        elif texto.startswith('FORA pe_da_cama pos='):
+            fora_eventos['ao pé da cama'] += 1
+        elif texto.startswith('FORA noite_nao_passou'):
+            fora_eventos['a noite não passou'] += 1
+    if degraus or fora_eventos:
+        out.append('Decidido ao deitar: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(degraus.items())) + '.')
+        if fora_eventos:
+            out.append('Aconteceu: ' + ', '.join('%s %d' % (k, v) for k, v in sorted(fora_eventos.items())) + '.')
+        if fora_eventos['ao pé da cama'] >= 2 and fora_eventos['ao pé da cama: vista'] == 0:
+            out.append('')
+            out.append('**Alerta:** ela esteve ao pé da cama e ele nunca a viu: o lugar fora da tela pode estar escondido demais.')
+    else:
+        out.append('Nada nesta sessão (da fase 2 em diante, e a primeira noite longe de casa não conta).')
+    out.append('')
+
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')

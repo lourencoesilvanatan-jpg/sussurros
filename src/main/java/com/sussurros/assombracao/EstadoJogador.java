@@ -95,6 +95,11 @@ final class EstadoJogador {
 	/** O dia do jogo da última recusa, ou -1: na mesma noite a segunda tentativa sempre deixa dormir. */
 	int camaRecusouDia = -1;
 
+	// --- Dormir fora (0.9.0-alpha46, ver assombracao.DormirFora) ---
+	DormirFora.Degrau foraDegrau = DormirFora.Degrau.NADA;
+	net.minecraft.core.BlockPos foraCama; // a cama em que ele deitou com um degrau decidido, ou null
+	int foraNoiteDia = -1;
+
 	// --- Cena "Ele voltou com você" (v0.4.2a) ---
 	enum CenaCasa {
 		NENHUMA, ESPERA, SOM_FORA, PORTA, ESPERA_DENTRO, PRESENCA, ESPREITANDO, SILENCIO

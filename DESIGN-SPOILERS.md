@@ -2578,3 +2578,32 @@ As duas primeiras propostas de `pesquisa/2026-12-20-cama-bichos-trapaca-e-o-outr
 **Testes:** `TestesDaCama` (dz −13100 e −13200): as noites contadas uma a uma, duas vezes na mesma noite contando uma, o empate, a casa quebrada, o mundo antigo, a cama de fora; a recusa com a criatura perto, a segunda que deixa, fase 1, sem ninguém. `CamaTest` (JUnit, 5 casos): a escolha, a vaga nova, o motivo caso por caso, a frequência da mentira (perto de uma em dez em mil noites), o texto.
 
 **Não verificado:** a recusa no evento de verdade, de noite (o mundo de teste não tem noite própria; o teste pergunta direto); a frase na tela (nenhuma foto); em criativo (o jogador de mentira não troca de modo no meio do teste). Ninguém sabe se assusta ou se parece defeito: a pergunta do roteiro é essa. Se parecer defeito, o caminho é uma página do diário depois da primeira recusa vivida (`Ensino.pedirUmaVez`), não tirar a recusa.
+
+## Dormir fora é pior (0.9.0-alpha46, 20/12/2026)
+
+A proposta 4.2 de `pesquisa/2026-12-20-cama-bichos-trapaca-e-o-outro-lado.md`, a ideia do dono: "a casa não é segura, mas outros lugares são ainda piores". Feito com a autonomia que ele deu em 20/12 (seguir a lista sem perguntar).
+
+**A escada** (`DormirFora.degrau`, pura). Decidida ao deitar, uma vez por noite, por hash do UUID e do dia (sem o sorteio do mundo):
+
+| onde | condição | degrau |
+|---|---|---|
+| qualquer | fase < 2 | nada |
+| em casa | fase 3+, 12% | acorda fora do lugar |
+| fora | primeira noite fora de todas | nada (só conta) |
+| fora | fase 4, sozinho no servidor, 25% | a noite que não passa |
+| fora | fase 3+, a primeira vez certa, depois 60% | ela ao pé da cama |
+| fora | fase 2+ | acorda fora do lugar |
+
+- **Acorda fora do lugar:** `MODIFY_WAKE_UP_POSITION` devolve um lugar de pé a dois ou três blocos da cama, o mais escuro, à vista da cama (sem parede no meio), com chão inteiro e sem líquido. Sem lugar assim, acorda onde acordaria.
+- **Ao pé da cama:** dois ticks depois de acordar (ele já de pé), a criatura aparece a dois ou três blocos da cama, **fora da tela**, o mais longe dele, virada para a cama (modo `OCUPADO`, `olhaQuandoVisto`). Vista, vira a cabeça para ele e dissolve; sem ser vista, some em seis segundos; perto (um bloco), some. Só se não há criatura no mundo. Gasta atenção só quando vista (como a do Ocupado).
+- **A noite que não passa:** `ALLOW_RESETTING_TIME` devolve falso para ele; ao acordar, ainda de noite, sete passos saindo de perto da cama, para trás dele, cada vez mais baixos (só ele ouve). A segunda vez que deitar na mesma noite, a noite passa (`e.foraNoiteDia`). Conferido no jogo: `ServerPlayer.startSleeping` zera `TIME_SINCE_REST`, então os fantasmas não vêm. Com a noite sem passar, a tigela, os erguidos e o "alguém esteve aqui" não acontecem (eles esperam uma noite inteira; o `aoAcordar` confere `!ehNoite`).
+
+Não por comando (o forçado não conta), não em criativo, não antes do primeiro contato, não no outro lado. Linhas `FORA deitou degrau= deFora= noitesFora= fase= sozinho=`, `FORA acordou_fora`, `FORA pe_da_cama pos=|sem_lugar|visto`, `FORA noite_nao_passou`; seção no analisador.
+
+**Mudanças da proposta:** "nunca na primeira noite fora de cada lugar" virou "nunca na primeira noite fora de todas": quem dorme fora quase sempre põe uma cama nova a cada viagem, e com a regra de cada lugar nada aconteceria nunca. O 4.º degrau (o outro lado copiar o lugar de fora) fica para a versão do outro lado. A margem "durma onde dormiu ontem" não entrou: com a casa sendo a cama de mais noites, ela não é sempre verdadeira.
+
+**Referências:** a casa como único refúgio, que vaza (Darkwood, pelas resenhas: [We Got This Covered](https://wegotthiscovered.com/gaming/darkwood-review-ps4), [Destructoid](https://www.destructoid.com/review-in-progress-darkwood/)); o refúgio funciona por contraste com o que está lá fora ([PC Gamer](https://www.pcgamer.com/the-art-of-crafting-the-perfect-videogame-safe-room)); acordar num lugar que não é o certo, numa cama de casa, como o susto da passagem do sono para a vigília ([Woke Up In a Dark Nightmare](https://store.steampowered.com/app/4615660), [Among the Sleep](https://wikipedia.com/wiki/Among_the_Sleep)). Não achei guia de design para este mecanismo; a regra clara de onde ele acorda (sempre à vista da cama, sempre perto) é escolha nossa, para não parecer defeito de teleporte.
+
+**Testes:** `TestesDeDormirFora` (dz −13300 e −13400): as noites fora contadas uma a uma, a escada subindo com a fase, o lugar de acordar seguro e a dois ou três blocos, outra cama não muda nada; ela ao pé da cama com ele de costas, fora da tela, uma de cada vez. `DormirForaTest` (JUnit, 4 casos): a escada caso por caso.
+
+**Não verificado:** o acordar de verdade (o teste pergunta direto ao mesmo código); a noite que não passa no servidor de verdade (o jogo de teste tem muitos jogadores e uma hora só; a regra "sozinho" está no JUnit); como ela aparece na tela ao virar; os passos (ninguém ouviu).
