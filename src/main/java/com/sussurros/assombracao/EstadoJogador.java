@@ -100,6 +100,11 @@ final class EstadoJogador {
 	net.minecraft.core.BlockPos foraCama; // a cama em que ele deitou com um degrau decidido, ou null
 	int foraNoiteDia = -1;
 
+	// --- A casa dela (0.9.0-alpha50) ---
+	net.minecraft.core.BlockPos casaDelaPos;  // o último bloco negado
+	long casaDelaEm = -1;
+	long segueProximo;               // o bicho que segue: segundo em que procura de novo
+
 	// --- A trapaça (0.9.0-alpha49): o que o observador viu, e o que espera para acontecer ---
 	int trapacaModo = -1;                 // -1 não visto; 0 sobrevivência/aventura; 1 criativo/espectador
 	net.minecraft.world.phys.Vec3 trapacaPos;

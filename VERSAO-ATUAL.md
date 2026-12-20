@@ -1,5 +1,9 @@
 # Estado atual
 
+## 0.9.0-alpha50
+
+O que você pediu depois da sessão de 20/12: mais da casa e de quem está em volta dela. Nada do que você construiu muda de verdade, e nada te prende: tentar de novo sempre resolve.
+
 ## 0.9.0-alpha49
 
 A última das ideias de 20/12: mudar de modo de jogo, pular a hora ou se teletransportar passa a contar para o mod, começando sem acontecer nada. Para desligar, `config/sussurros-trapaca.properties` com `ligada=false`.

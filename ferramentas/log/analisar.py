@@ -883,6 +883,24 @@ def analisar(linhas, jogador, caminho):
         out.append('Nada nesta sessão.')
     out.append('')
 
+    # ----- a casa dela (0.9.0-alpha50) -----
+    out.append('## A casa dela')
+    out.append('')
+    negou = [texto for _, texto in linhas if texto.startswith('CASA_DELA negou')]
+    deixou = sum(1 for _, texto in linhas if texto.startswith('CASA_DELA deixou'))
+    olha = [texto for _, texto in linhas if 'comecou tipo=OLHA' in texto]
+    olha_visto = sum(1 for _, texto in linhas if re.search(r'resumo tipo=OLHA fim=VISTO', texto))
+    segue = sum(1 for _, texto in linhas if texto.startswith('BICHO_SEGUE comecou'))
+    if negou or olha or segue:
+        porque = collections.Counter(re.search(r'porque=(\S+)', t).group(1) for t in negou if re.search(r'porque=(\S+)', t))
+        out.append('Blocos negados: %d (%s); segunda tentativa: %d. Ela olhando a casa: %d (vista: %d). Bichos que seguiram: %d.' % (
+            len(negou), ', '.join('%s %d' % (k, v) for k, v in sorted(porque.items())) or '-', deixou, len(olha), olha_visto, segue))
+        if len(negou) >= 4 and deixou >= len(negou) - 1:
+            out.append('')
+            out.append('**Alerta:** quase toda negada foi seguida da segunda tentativa: ele estava mexendo na casa de propósito. Confira se isso pareceu defeito.')
+    else:
+        out.append('Nada nesta sessão.')
+    out.append('')
     # ----- a afronta (0.9.0-alpha25) -----
     out.append('## A afronta')
     out.append('')
